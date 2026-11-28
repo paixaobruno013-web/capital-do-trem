@@ -164,10 +164,13 @@
  window.addEventListener('offline',showOffline);
  // navigator.onLine pode continuar true quando o Wi-Fi está conectado, mas sem internet.
  // A verificação usa um endpoint externo ao cache PWA para detectar a queda real.
- let probeRunning=false,lastProbeOnline=null,lastProbeAt=0,consecutiveProbeFailures=0,backendRestricted=false,backendStatus=null;
+ const QUOTA_BLOCK_KEY='capitaldotrem_supabase_quota_blocked_until_v1';
+ const readQuotaBlockedUntil=()=>{try{return Number(localStorage.getItem(QUOTA_BLOCK_KEY)||0)||0;}catch{return 0;}};
+ let probeRunning=false,lastProbeOnline=null,lastProbeAt=0,consecutiveProbeFailures=0,backendRestricted=readQuotaBlockedUntil()>Date.now(),backendStatus=backendRestricted?402:null;
  async function verifyRealConnection(){
-  // Evita sondagens em segundo plano e limita novas consultas quando o Supabase informa restrição de quota.
+  // O bloqueio de quota persiste entre telas e reinicializações para evitar novas rajadas de chamadas.
   if(probeRunning||document.hidden)return;
+  if(readQuotaBlockedUntil()>Date.now()){backendRestricted=true;backendStatus=402;return;}
   if(backendRestricted&&Date.now()-lastProbeAt<900000)return;
   probeRunning=true;
   const controller=new AbortController();
@@ -183,6 +186,8 @@
    lastProbeAt=Date.now();
    backendStatus=response.status;
    backendRestricted=!response.ok;
+   if(response.status===402){try{localStorage.setItem(QUOTA_BLOCK_KEY,String(Date.now()+15*60*1000));}catch{}}
+   else if(response.ok){try{localStorage.removeItem(QUOTA_BLOCK_KEY);}catch{}}
    const wasOffline=document.documentElement.classList.contains('app-offline')||lastProbeOnline===false;
    consecutiveProbeFailures=0;lastProbeOnline=true;
    if(wasOffline)showOnline();else{clearTimeout(connectionDebounceTimer);connectionDebounceTimer=null;markOnline();}
