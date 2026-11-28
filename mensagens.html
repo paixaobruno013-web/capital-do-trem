@@ -512,7 +512,7 @@ function drawMessage(m){
  if($('messages').querySelector('[data-id="'+m.id+'"]'))return;
  if(soundNotificationsReady&&m.sender_id!==state.userId)playTrainHorn();
  const b=node('div','bubble'+(m.sender_id===state.userId?' mine':''));const body=node('div','message-content');appendEmojiText(body,m.content||'');b.append(body);b.dataset.id=m.id;
- if(m.view_once){const media=node('div','message-attachment');appendViewOnceAttachment(media,m,false);b.append(media);}else if(m.attachment_url&&typeof m.attachment_url==='string'&&m.attachment_url.startsWith('https://')){
+ if(m.view_once){b.append(node('div','message-attachment small','Mídia antiga de visualização única não está disponível em conversas individuais.'));}else if(m.attachment_url&&typeof m.attachment_url==='string'&&m.attachment_url.startsWith('https://')){
   const media=node('div','message-attachment');
   if(m.attachment_type==='image'){const img=node('img');img.src=m.attachment_url;protectChatMediaElement(img);img.alt='Imagem compartilhada na conversa';img.loading='lazy';media.append(img);}
   else if(m.attachment_type==='video'){const video=node('video');video.src=m.attachment_url;protectChatMediaElement(video);video.controls=true;video.preload='metadata';video.playsInline=true;media.append(video);}
