@@ -23,7 +23,7 @@ const [home, story, eventComposer, account, auth, musicUpload, uploadPolicy, pre
   read('supabase/migrations/20261111190000_video_feed_interactions.sql')
 ]);
 const researchStart = home.indexOf('<section class="page" id="pesquisa"');
-const researchEnd = home.indexOf('<section class="page" id="amigos"', researchStart);
+const researchEnd = home.indexOf('<section class="page" id="eventos"', researchStart);
 const research = researchStart >= 0 && researchEnd > researchStart ? home.slice(researchStart, researchEnd) : '';
 const checks = [
   ['atalho + de Stories fica na tela inicial', home.includes('id="home-story-add"')],
