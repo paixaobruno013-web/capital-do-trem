@@ -2080,13 +2080,15 @@ function readOfflineJson(key,fallback=[]){
   const safeUrl=value=>typeof value==='string'&&value.startsWith('https://zmjxkfjzrbbxyvgkwirv.supabase.co/storage/v1/object/public/capital-do-trem-media/')?value:'';
   const OPENING_VIDEO_RETRY_KEY='capitaldotrem_opening_video_retry_after_v1';
   const OPENING_VIDEO_LAST_PLAYED_KEY='capitaldotrem_opening_video_last_played_v1';
+  const SUPABASE_QUOTA_BLOCK_KEY='capitaldotrem_supabase_quota_blocked_until_v1';
   const openingVideoCoolingDown=()=>{try{const retryAfter=Number(localStorage.getItem(OPENING_VIDEO_RETRY_KEY)||0);return Number.isFinite(retryAfter)&&retryAfter>Date.now();}catch{return false;}};
+  const supabaseQuotaCoolingDown=()=>{try{const retryAfter=Number(localStorage.getItem(SUPABASE_QUOTA_BLOCK_KEY)||0);return Number.isFinite(retryAfter)&&retryAfter>Date.now();}catch{return false;}};
   // O vídeo remoto de 22 MB toca no máximo uma vez por aparelho a cada 24 horas.
   // Nas demais aberturas, a animação e a marca local mantêm a experiência sem baixar o arquivo novamente.
   const openingVideoPlayedRecently=()=>{try{const lastPlayed=Number(localStorage.getItem(OPENING_VIDEO_LAST_PLAYED_KEY)||0);return Number.isFinite(lastPlayed)&&lastPlayed>0&&Date.now()-lastPlayed<24*60*60*1000;}catch{return false;}};
   const profile=safeUrl(branding.profileImageUrl),opening=safeUrl(branding.openingImageUrl),openingVideo=safeUrl(branding.openingVideoUrl); 
   // Após falha do Storage (inclusive HTTP 402), evita repetir o download a cada abertura.
-  const currentOpeningImage=opening,currentOpeningVideo=openingVideo&&!openingVideoCoolingDown()&&!openingVideoPlayedRecently()?openingVideo:'';
+  const currentOpeningImage=opening,currentOpeningVideo=openingVideo&&!openingVideoCoolingDown()&&!openingVideoPlayedRecently()&&!supabaseQuotaCoolingDown()?openingVideo:'';
   if(profile){const logo=document.getElementById('site-logo');if(logo)logo.src=profile;}
   if(!skipOpeningAfterFilePicker&&opening&&!currentOpeningVideo){
   const intro=document.querySelector('.intro-smoke__brand img'),screen=document.getElementById('intro-smoke');
