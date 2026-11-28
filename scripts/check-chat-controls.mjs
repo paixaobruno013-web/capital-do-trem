@@ -77,9 +77,9 @@ const checks = [
   ['compilação Android valida SDK e alvo de API 36', /platforms;android-36/.test(androidWorkflow) && /targetSdkVersion/.test((await read(' .github/workflows/store-package-validation.yml'.trim())) )],
   ['compilação iOS usa Xcode em macOS e sincroniza Capacitor', /runs-on: macos-latest/.test(iosWorkflow) && /npx cap sync ios/.test(iosWorkflow) && /xcodebuild/.test(iosWorkflow)],
   ['Stories da comunidade não criam uma faixa de perfis duplicados', !/id="community-story-tray"/.test(home) && !/community-story-chip/.test(stories)],
-  ['Stories são vinculados à foto do perfil existente pelo ID do usuário', /dataset\.profileUserId=profile\.user_id/.test(home) && /community-profile-avatar\[data-profile-user-id\]/.test(stories)],
+  ['Stories da página inicial são vinculados ao perfil público pelo ID do usuário', /id="home-stories-list"/.test(home) && /const profileById = new Map\(publicProfiles\.map\(profile => \[profile\.user_id, profile\]\)\)/.test(stories) && /entry\.id === currentStoryUserId/.test(stories) && /openViewer\(entry\.stories/.test(stories)],
   ['foto do perfil abre os Stories com suporte a teclado', /avatar\.addEventListener\('click', open\)/.test(stories) && /avatar\.addEventListener\('keydown'/.test(stories)],
-  ['aro verde e aro de visto são aplicados na foto existente', /has-active-story/.test(stories) && /has-seen-story/.test(stories) && /\.community-profile-avatar\.has-active-story/.test(home)],
+  ['LED vermelho gira nos Stories ativos e LED branco gira ao contrário nos perfis sem Story', /homeStoryLedTravel/.test(home) && /\.home-story-ring\.no-stories::before/.test(home) && /#ed1c24/.test(home) && /#fff/.test(home) && /infinite reverse/.test(home)],
 
   ['configurações públicas da abertura ignoram cache HTTP antigo', auth.includes('/rest/v1/site_settings') && auth.includes("cache: 'no-store'") && auth.includes('Cache-Control')],
   ['vídeo de abertura usa URL estável para reaproveitar cache do arquivo enviado', home.includes('const currentOpeningImage=opening,currentOpeningVideo=openingVideo') && !home.includes('cdt_opening') && !home.includes('randomUUID')],
