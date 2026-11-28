@@ -50,6 +50,7 @@ export function initSupabase() {
         try { isSupabaseRequest = new URL(requestUrl).origin === SUPABASE_URL; } catch {}
         // Depois de um HTTP 402, interrompe chamadas adicionais do SDK por 15 minutos.
         // O monitor independente em update.js continua verificando a recuperação do serviço.
+        if (isSupabaseRequest) quotaBlockedUntil = readQuotaBlockedUntil() || quotaBlockedUntil;
         if (isSupabaseRequest && quotaBlockedUntil > Date.now()) {
           return new Response(JSON.stringify({
             message: 'Serviço temporariamente restrito por limite de uso. Nova tentativa automática em até 15 minutos.',
