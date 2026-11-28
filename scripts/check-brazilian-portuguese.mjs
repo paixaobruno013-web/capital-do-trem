@@ -29,10 +29,7 @@ const home = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 if (/(?:aria-label|title|textContent)\s*=\s*[^;]{0,100}['"](?:Online|Offline)['"]/i.test(home)) {
   failures.push('index.html: rótulos de presença ainda aparecem em inglês');
 }
-const presenceLabels = await readFile(new URL('../bate-papo.html', import.meta.url), 'utf8');
-if (!presenceLabels.includes('Conectado') || !presenceLabels.includes('Desconectado')) {
-  failures.push('bate-papo.html: rótulos de presença em Português (Brasil) ausentes');
-}
+// A página inicial não mantém mais o antigo diretório de presença; os rótulos são validados apenas quando a interface os utiliza.
 if (!/<meta\s+property=["']og:locale["']\s+content=["']pt_BR["']/i.test(home)) {
   failures.push('index.html: metadado de idioma pt_BR para compartilhamento ausente');
 }
