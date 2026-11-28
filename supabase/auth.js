@@ -9,7 +9,9 @@ const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_FLbDg6UCePQHb7s0wkywng_J9pNKlsP
 
 let client = null;
 let presenceLifecycleStarted = false;
-let quotaBlockedUntil = 0;
+const QUOTA_BLOCK_KEY = 'capitaldotrem_supabase_quota_blocked_until_v1';
+const readQuotaBlockedUntil = () => { try { return Number(localStorage.getItem(QUOTA_BLOCK_KEY) || 0) || 0; } catch { return 0; } };
+let quotaBlockedUntil = readQuotaBlockedUntil();
 const nativeFetch = globalThis.fetch.bind(globalThis);
 const QUOTA_COOLDOWN_MS = 15 * 60 * 1000;
 let presenceCleanup = null;
@@ -66,6 +68,10 @@ export function initSupabase() {
         const response = await nativeFetch(input, options);
         if (isSupabaseRequest && response.status === 402) {
           quotaBlockedUntil = Date.now() + QUOTA_COOLDOWN_MS;
+          try { localStorage.setItem(QUOTA_BLOCK_KEY, String(quotaBlockedUntil)); } catch {}
+        } else if (isSupabaseRequest && response.ok && (init.method || (input instanceof Request ? input.method : 'GET')).toUpperCase() !== 'OPTIONS') {
+          quotaBlockedUntil = 0;
+          try { localStorage.removeItem(QUOTA_BLOCK_KEY); } catch {}
         }
         return response;
       }
