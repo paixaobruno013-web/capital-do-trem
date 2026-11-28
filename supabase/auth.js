@@ -1366,6 +1366,8 @@ export async function sendPrivateMessage(conversationId,content,file=null,viewOn
   const {data:{user},error:userError}=await supabase.auth.getUser();
   if(userError)throw userError;
   if(!user)throw new Error('Entre na sua conta para enviar mensagens.');
+  if(file&&!String(file.type||'').startsWith('audio/'))throw new Error('Nas conversas individuais, envie somente texto ou áudio.');
+  viewOnce=false;
   const clean=String(content||'').trim();
   if(clean.length>2000)throw new Error('A mensagem pode ter até 2.000 caracteres.');
   if(!clean&&!file)throw new Error('Escreva uma mensagem ou escolha um arquivo.');
