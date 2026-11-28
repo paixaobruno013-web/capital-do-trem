@@ -70,10 +70,9 @@ export function initSupabase() {
         if (isSupabaseRequest && response.status === 402) {
           quotaBlockedUntil = Date.now() + QUOTA_COOLDOWN_MS;
           try { localStorage.setItem(QUOTA_BLOCK_KEY, String(quotaBlockedUntil)); } catch {}
-        } else if (isSupabaseRequest && response.ok && (init.method || (input instanceof Request ? input.method : 'GET')).toUpperCase() !== 'OPTIONS') {
-          quotaBlockedUntil = 0;
-          try { localStorage.removeItem(QUOTA_BLOCK_KEY); } catch {}
         }
+        // Uma resposta bem-sucedida de outra rota não comprova que a quota global foi liberada.
+        // Somente a sondagem independente de saúde (update.js), após o cooldown, pode remover o bloqueio.
         return response;
       }
     }
