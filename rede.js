@@ -183,7 +183,7 @@ function buildProfileMediaActions(post,item,index,url){
   const download=add(item.media_type==='video'?'⬇️ Fazer download do vídeo':'⬇️ Fazer download da foto',async()=>{download.disabled=true;try{const ext=(item.storage_path.split('.').pop()||(item.media_type==='video'?'mp4':'jpg')).toLowerCase();await downloadPostMedia(url,'capital-do-trem-'+post.id+'-'+(index+1)+'.'+ext,item.media_type)}catch(e){notice('global-status',e.message||'Não foi possível baixar a mídia.')}finally{download.disabled=false}});
  };
 }
-function renderProfile(p,stats,own){const avatar=$('profile-avatar');if(avatar)setAvatar(avatar,p);const verifiedSeal=$('profile-verified-seal');if(verifiedSeal){verifiedSeal.hidden=true;if(p.account_type==='artist')supabase.from('artists').select('id').eq('user_id',p.user_id).eq('status','published').maybeSingle().then(({data,error})=>{verifiedSeal.hidden=!!error||!data}).catch(()=>{verifiedSeal.hidden=true})}const cover=$('profile-cover');if(cover){if(p.cover_url){cover.src=p.cover_url;cover.style.objectFit='cover'}else{cover.removeAttribute('src');cover.style.objectFit='cover'}makeProfileImageOpenable(cover,'foto de capa',own?()=>{const input=$('edit-cover');if(input){const editor=$('profile-edit');if(editor)editor.open=true;input.dataset.directImageChange='1';input.click()}}:null)}makeProfileImageOpenable(avatar,'foto de perfil',own?()=>{const input=$('edit-avatar');if(input){const editor=$('profile-edit');if(editor)editor.open=true;input.dataset.directImageChange='1';input.click()}}:null);for(const [id,value] of [['profile-name',p.display_name||'Usuário Uai'],['profile-handle','@'+(p.username||'')],['profile-city',p.city||'Cidade não informada'],['profile-bio',p.bio||''],['stat-posts',stats.posts],['stat-followers',stats.followers],['stat-following',stats.following]]){const el=$(id);if(el)el.textContent=value};for(const [id,kind,label] of [['stat-followers','followers','Abrir lista de seguidores'],['stat-following','following','Abrir lista de perfis seguidos']]){const count=$(id),wrap=$(id+'-wrap');if(count&&wrap){wrap.setAttribute('role','button');wrap.setAttribute('tabindex','0');wrap.setAttribute('aria-label',label);wrap.onclick=()=>showFollowDirectory(kind,p.user_id);wrap.onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();showFollowDirectory(kind,p.user_id)}}}}const editor=$('profile-edit');if(editor)editor.hidden=!own;const imageHint=$('profile-image-edit-hint');if(imageHint)imageHint.hidden=!own;const actions=$('profile-actions');if(actions){actions.replaceChildren();if(own){const edit=document.createElement('button');edit.type='button';edit.className='btn primary';edit.textContent='✏️ Editar perfil';edit.addEventListener('click',()=>{const editor=$('profile-edit'),menu=$('profile-settings-menu');if(menu)menu.open=true;if(editor){editor.hidden=false;editor.open=true;editor.scrollIntoView({behavior:'smooth',block:'center'});}});actions.append(edit);}else{const follow=document.createElement('button');follow.type='button';follow.className='btn primary';follow.textContent='Seguir';follow.addEventListener('click',()=>toggleFollow(p.user_id,follow));const chat=document.createElement('a');chat.className='btn';chat.textContent='💬 Conversar';chat.href='./mensagens.html?user='+encodeURIComponent(p.user_id);actions.append(follow,chat);}}}
+function renderProfile(p,stats,own){const avatar=$('profile-avatar');if(avatar)setAvatar(avatar,p);const verifiedSeal=$('profile-verified-seal');if(verifiedSeal){verifiedSeal.hidden=true;if(p.account_type==='artist')supabase.from('artists').select('id').eq('user_id',p.user_id).eq('status','published').maybeSingle().then(({data,error})=>{verifiedSeal.hidden=!!error||!data}).catch(()=>{verifiedSeal.hidden=true})}const cover=$('profile-cover');if(cover){if(p.cover_url){cover.src=p.cover_url;cover.style.objectFit='cover'}else{cover.removeAttribute('src');cover.style.objectFit='cover'}makeProfileImageOpenable(cover,'foto de capa',own?()=>{const input=$('edit-cover');if(input){const editor=$('profile-edit');if(editor)editor.open=true;input.dataset.directImageChange='1';input.click()}}:null)}makeProfileImageOpenable(avatar,'foto de perfil',own?()=>{const input=$('edit-avatar');if(input){const editor=$('profile-edit');if(editor)editor.open=true;input.dataset.directImageChange='1';input.click()}}:null);for(const [id,value] of [['profile-name',p.display_name||'Usuário Uai'],['profile-handle','@'+(p.username||'')],['profile-city',p.city||'Cidade não informada'],['profile-bio',p.bio||''],['stat-posts',stats.posts],['stat-followers',stats.followers],['stat-following',stats.following]]){const el=$(id);if(el)el.textContent=value};for(const [id,kind,label] of [['stat-followers','followers','Abrir lista de seguidores'],['stat-following','following','Abrir lista de perfis seguidos']]){const count=$(id),wrap=$(id+'-wrap');if(count&&wrap){wrap.setAttribute('aria-label',label);wrap.setAttribute('aria-expanded','false');wrap.onclick=()=>showFollowDirectory(kind,p.user_id,wrap)}}const editor=$('profile-edit');if(editor)editor.hidden=!own;const imageHint=$('profile-image-edit-hint');if(imageHint)imageHint.hidden=!own;const actions=$('profile-actions');if(actions){actions.replaceChildren();if(own){const edit=document.createElement('button');edit.type='button';edit.className='btn primary';edit.textContent='✏️ Editar perfil';edit.addEventListener('click',()=>{const editor=$('profile-edit'),menu=$('profile-settings-menu');if(menu)menu.open=true;if(editor){editor.hidden=false;editor.open=true;editor.scrollIntoView({behavior:'smooth',block:'center'});}});actions.append(edit);}else{const follow=document.createElement('button');follow.type='button';follow.className='btn primary';follow.textContent='Seguir';follow.addEventListener('click',()=>toggleFollow(p.user_id,follow));const chat=document.createElement('a');chat.className='btn';chat.textContent='💬 Conversar';chat.href='./mensagens.html?user='+encodeURIComponent(p.user_id);actions.append(follow,chat);}}}
 async function getStats(userId){
  const [posts,followers,following]=await Promise.all([
   supabase.from('posts').select('id',{count:'exact',head:true}).eq('author_id',userId).eq('status','published'),
@@ -194,50 +194,131 @@ async function getStats(userId){
  return{posts:posts.error?0:(posts.count||0),followers:followers.error?0:(followers.count||0),following:following.error?0:(following.count||0)};
 }
 
-async function showFollowDirectory(kind,userId){
+let activeFollowDirectoryTrigger=null;
+async function showFollowDirectory(kind,userId,trigger){
  const title=kind==='followers'?'Seguidores':'Seguindo';
+ if(activeFollowDirectoryTrigger&&activeFollowDirectoryTrigger!==trigger)activeFollowDirectoryTrigger.setAttribute('aria-expanded','false');
+ activeFollowDirectoryTrigger=trigger||null;
  let dialog=document.getElementById('profile-follow-directory');
- if(!dialog){dialog=document.createElement('section');dialog.id='profile-follow-directory';dialog.className='card';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','profile-follow-directory-title');dialog.style.cssText='position:fixed;z-index:1200;inset:8% 14px auto;margin:auto;width:min(520px,calc(100% - 28px));max-height:84vh;overflow:auto;background:var(--panel,#111);border:1px solid var(--red,#ed1c24);border-radius:18px;padding:18px;box-shadow:0 18px 60px #000c';document.body.append(dialog);}
+ if(!dialog){
+  dialog=document.createElement('section');
+  dialog.id='profile-follow-directory';
+  dialog.className='card';
+  dialog.setAttribute('role','dialog');
+  dialog.setAttribute('aria-modal','true');
+  dialog.setAttribute('aria-labelledby','profile-follow-directory-title');
+  dialog.tabIndex=-1;
+  dialog.style.cssText='position:fixed;z-index:1200;inset:8% 14px auto;margin:auto;width:min(520px,calc(100% - 28px));max-height:84vh;overflow:auto;background:var(--panel,#111);border:1px solid var(--red,#ed1c24);border-radius:18px;padding:18px;box-shadow:0 18px 60px #000c';
+  dialog.hidden=true;
+  document.body.append(dialog);
+ }
  dialog.replaceChildren();
- const heading=document.createElement('h2');heading.id='profile-follow-directory-title';heading.textContent=title;
- const close=document.createElement('button');close.type='button';close.className='btn';close.textContent='Fechar';close.addEventListener('click',()=>{dialog.hidden=true;});
- const status=document.createElement('p');status.className='muted';status.textContent='Carregando perfis…';
- const search=document.createElement('input');search.type='search';search.placeholder='Buscar por nome ou @usuário…';search.setAttribute('aria-label','Buscar '+title.toLowerCase());search.autocomplete='off';
- const list=document.createElement('div');list.className='follow-directory-list';dialog.append(heading,close,search,status,list);dialog.hidden=false;
+ const heading=document.createElement('h2');
+ heading.id='profile-follow-directory-title';
+ heading.textContent=title;
+ const close=document.createElement('button');
+ close.type='button';
+ close.className='btn';
+ close.textContent='Fechar';
+ const closeDirectory=()=>{
+  dialog.hidden=true;
+  trigger?.setAttribute('aria-expanded','false');
+  if(activeFollowDirectoryTrigger===trigger)activeFollowDirectoryTrigger=null;
+  trigger?.focus();
+ };
+ close.addEventListener('click',closeDirectory);
+ dialog.onkeydown=event=>{if(event.key==='Escape'){event.preventDefault();closeDirectory()}};
+ const status=document.createElement('p');
+ status.className='muted';
+ status.setAttribute('role','status');
+ status.setAttribute('aria-live','polite');
+ status.textContent='Carregando perfis…';
+ const search=document.createElement('input');
+ search.type='search';
+ search.placeholder='Buscar por nome ou @usuário…';
+ search.setAttribute('aria-label','Buscar '+title.toLowerCase());
+ search.autocomplete='off';
+ const list=document.createElement('div');
+ list.className='follow-directory-list';
+ dialog.append(heading,close,search,status,list);
+ dialog.hidden=false;
+ trigger?.setAttribute('aria-expanded','true');
+ close.focus();
  try{
   const column=kind==='followers'?'follower_id':'followed_id';
-  const ids=[];const pageSize=500;let from=0;
+  const ids=[];
+  const pageSize=500;
+  let from=0;
   while(true){
    const relation=await supabase.from('profile_follows').select(column).eq(kind==='followers'?'followed_id':'follower_id',userId).range(from,from+pageSize-1);
    if(relation.error)throw relation.error;
-   const batch=(relation.data||[]).map(row=>row[column]).filter(Boolean);ids.push(...batch);
+   const batch=(relation.data||[]).map(row=>row[column]).filter(Boolean);
+   ids.push(...batch);
    if(batch.length<pageSize)break;
    from+=pageSize;
   }
-  if(!ids.length){status.textContent=kind==='followers'?'Este perfil ainda não tem seguidores.':'Este perfil ainda não segue outros usuários.';search.hidden=true;return;}
+  const uniqueIds=[...new Set(ids)];
+  if(!uniqueIds.length){
+   status.textContent=kind==='followers'?'Este perfil ainda não tem seguidores.':'Este perfil ainda não segue outros usuários.';
+   search.hidden=true;
+   return;
+  }
   const peopleRows=[];
-  for(let i=0;i<ids.length;i+=100){
-   const people=await supabase.from('profiles').select('user_id,display_name,username,city,avatar_type,avatar_url,avatar_data').in('user_id',ids.slice(i,i+100)).eq('is_public',true);
+  for(let i=0;i<uniqueIds.length;i+=100){
+   const people=await supabase.from('profiles').select('user_id,display_name,username,city,avatar_type,avatar_url,avatar_data').in('user_id',uniqueIds.slice(i,i+100)).eq('is_public',true);
    if(people.error)throw people.error;
    peopleRows.push(...(people.data||[]));
   }
   const people=peopleRows.sort((a,b)=>(a.display_name||a.username||'').localeCompare(b.display_name||b.username||'','pt-BR'));
+  if(!people.length){
+   status.textContent='Não há perfis públicos disponíveis nesta lista.';
+   search.hidden=true;
+   return;
+  }
   function renderMatches(){
-   const query=search.value.trim().toLocaleLowerCase('pt-BR');list.replaceChildren();let shown=0;
+   const query=search.value.trim().toLocaleLowerCase('pt-BR');
+   list.replaceChildren();
+   let shown=0;
    for(const person of people){
-    const name=person.display_name||'Usuário Uai';const username='@'+(person.username||'');
+    const name=person.display_name||'Usuário Uai';
+    const username='@'+(person.username||'');
     if(query&&!((name+' '+username+' '+(person.city||'')).toLocaleLowerCase('pt-BR').includes(query)))continue;
-    const row=document.createElement('a');row.className='user-row';row.href='./rede.html?perfil='+encodeURIComponent(person.user_id);row.style.cssText='display:flex;align-items:center;gap:12px;padding:10px 0;color:inherit;text-decoration:none;border-bottom:1px solid var(--line,#333)';
-    const avatar=document.createElement('img');avatar.width=44;avatar.height=44;avatar.style.cssText='width:44px;height:44px;border-radius:50%;object-fit:cover';setAvatar(avatar,person);
-    const copy=document.createElement('span');copy.className='grow';const label=document.createElement('strong');label.textContent=name;
-    const meta=document.createElement('small');meta.className='muted';meta.textContent=username+(person.city?' · '+person.city:'');
-    copy.append(label,document.createElement('br'),meta);row.append(avatar,copy);list.append(row);shown++;
+    const row=document.createElement('a');
+    row.className='user-row';
+    row.href='./rede.html?perfil='+encodeURIComponent(person.user_id);
+    row.style.cssText='display:flex;align-items:center;gap:12px;padding:10px 0;color:inherit;text-decoration:none;border-bottom:1px solid var(--line,#333)';
+    const avatar=document.createElement('img');
+    avatar.width=44;
+    avatar.height=44;
+    avatar.style.cssText='width:44px;height:44px;border-radius:50%;object-fit:cover';
+    setAvatar(avatar,person);
+    const copy=document.createElement('span');
+    copy.className='grow';
+    const label=document.createElement('strong');
+    label.textContent=name;
+    const meta=document.createElement('small');
+    meta.className='muted';
+    meta.textContent=username+(person.city?' · '+person.city:'');
+    copy.append(label,document.createElement('br'),meta);
+    row.append(avatar,copy);
+    list.append(row);
+    shown++;
    }
-   if(!shown){const empty=document.createElement('p');empty.className='muted';empty.textContent='Nenhum perfil encontrado com essa pesquisa.';list.append(empty);}
+   if(!shown){
+    const empty=document.createElement('p');
+    empty.className='muted';
+    empty.textContent='Nenhum perfil encontrado com essa pesquisa.';
+    list.append(empty);
+   }
    status.textContent=shown+' perfil(is) encontrado(s).';
   }
-  search.addEventListener('input',renderMatches);renderMatches();
- }catch(error){status.textContent=error?.message||'Não foi possível carregar essa lista agora.';}
+  search.addEventListener('input',renderMatches);
+  renderMatches();
+ }catch(error){
+  status.textContent=Number(error?.status)===402
+   ?'O serviço de dados está temporariamente restrito. A lista poderá ser carregada quando o serviço for liberado.'
+   :(error?.message||'Não foi possível carregar essa lista agora.');
+ }
 }
 
 let profileLoadStage='inicialização';
