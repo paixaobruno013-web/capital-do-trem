@@ -10,7 +10,7 @@ const [index, profileHtml, profileJs, auth, migration, accessMigration, sw, prep
 const checks = [
   ['tela inicial mantém a capa original instalada por padrão', index.includes("var(--cdt-personal-home-cover,url('./assets/favela-header.webp'))")],
   ['tela inicial oferece menu de três pontos e seletor de imagem', index.includes('id="home-area-cover-menu"') && index.includes('id="home-area-cover-file"')],
-  ['área Músicas não exibe capa e mantém catálogo e playlists de áudio', !index.includes('id="music-section-banner-image"') && !index.includes('src="./assets/banner-speakers.webp"') && index.includes('id="published-song-catalog"') && index.includes('id="music-playlists-list"')],
+  ['área Músicas exibe a arte original dos alto-falantes e mantém catálogo de áudio', index.includes('id="music-section-banner-image"') && index.includes('src="./assets/banner-speakers.webp"') && index.includes('id="published-song-catalog"') && index.includes('id="music-playlists-list"')],
   ['área Músicas preserva a arte oficial fixa sem seletor pessoal independente', !index.includes('id="music-area-cover-menu"') && !index.includes('id="music-area-cover-file"')],
   ['restauração independente da capa pessoal fica restrita à tela inicial', index.includes('home-area-cover-reset') && !index.includes('music-area-cover-reset')],
   ['preferências de capa pessoal continuam restritas ao cabeçalho inicial', index.includes('getMyAreaCovers()') && index.includes('saveMyAreaCover(\'home\',file)') && index.includes('resetMyAreaCover(\'home\')') && !index.includes('musicImage') && !index.includes('musicInput')],

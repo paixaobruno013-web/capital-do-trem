@@ -1130,9 +1130,12 @@ body:not(.light) header::before,body.light header::before{background-image:linea
  <div id="home-feed-list" class="home-feed-list" aria-live="polite"><p class="muted">Carregando publicações da comunidade…</p></div>
 </section>
 <div class="home-shortcuts reference-shortcuts" aria-label="Atalhos principais"><button type="button" data-go="musicas"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="music-note-stem" d="M10 17V5.2L21 3v12"/><circle cx="7" cy="18" r="3.2"/><circle cx="18" cy="16" r="3.2"/></svg>Músicas</button><button type="button" data-go="comunidade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm8 0a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM8 13c-3.5 0-6 1.8-6 4v3h11v-3c0-2.2-2.5-4-5-4zm8 0c-.6 0-1.2.1-1.8.2 1.7 1 2.8 2.3 2.8 3.8v3h5v-3c0-2.2-2.5-4-6-4z"/></svg>Comunidade</button><button type="button" data-go="artistas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v3h4v3a5 5 0 0 1-5 5 5 5 0 0 1-3 2.8V20h5v2H6v-2h5v-3.2A5 5 0 0 1 8 14a5 5 0 0 1-5-5V6h4V3zm10 5v4a3 3 0 0 0 2-3V8h-2zM5 8v1a3 3 0 0 0 2 3V8H5z"/></svg>Ranking</button><a href="./conta.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.5-2-3.5-2.4 1a7.8 7.8 0 0 0-1.7-1L15 3H9l-.4 3a7.8 7.8 0 0 0-1.7 1l-2.4-1-2 3.5 2 1.5a7.8 7.8 0 0 0 0 2l-2 1.5 2 3.5 2.4-1a7.8 7.8 0 0 0 1.7 1L9 21h6l.4-3a7.8 7.8 0 0 0 1.7-1l2.4 1 2-3.5-2.1-1.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>Configurações</a></div></section>
-<!-- Interface simplificada: sem banner musical nem área Eventos; catálogo e dados existentes preservados. -->
+<!-- Interface principal com Feed, Músicas, Pesquisa e Comunidade; catálogo e dados existentes preservados. -->
 <section class="page" id="musicas">
 <div class="music-brandbar" aria-label="Capital do Trem ao vivo"><strong>CAPITAL DO TREM</strong><span><i aria-hidden="true"></i> AO VIVO</span></div>
+<section class="music-section-banner" aria-label="AQUI A MÚSICA NÃO PARA!">
+ <img id="music-section-banner-image" src="./assets/banner-speakers.webp" alt="AQUI A MÚSICA NÃO PARA! — alto-falantes do Capital do Trem" loading="eager" decoding="async" fetchpriority="high">
+</section>
 <p class="music-tagline">Seu universo do Funk. Sua comunidade. Seu som.</p>
 <nav class="music-quick-actions" aria-label="Atalhos para enviar música" hidden>
 <a href="#music-upload-file"><strong>＋ Arquivo</strong><span>Enviar áudio</span></a>
@@ -1203,6 +1206,10 @@ body:not(.light) header::before,body.light header::before{background-image:linea
  </section>
 </section>
 <section class="page" id="amigos"><div class="card"><h2>🤝 Fazer amigos</h2><p class="muted">A área Fazer Amigos agora fica logo abaixo do bate-papo Fala Trem, para facilitar o acesso à comunidade.</p><a class="btn" href="./bate-papo.html#fazer-amigos">Abrir Fazer Amigos no Koe Fala Tu</a></div></section>
+<section class="page" id="comunidade">
+<div class="card"><h2>👥 Nossa comunidade</h2><p class="muted">Um espaço para usuários Uai, artistas e todos que fazem parte do Capital do Trem. Cada pessoa escolhe se quer deixar seu perfil visível.</p><a class="btn" href="./conta.html">Criar minha conta / Meu perfil</a></div>
+<div class="card"><h3>Perfis públicos</h3><div id="community-profiles" class="list" aria-live="polite"><p class="muted">Os perfis públicos aparecerão aqui quando o banco estiver conectado.</p></div></div>
+</section>
 <section class="page" id="social"><div class="card"><h2>❤️ Ação social</h2><p>Um espaço para divulgar campanhas solidárias, arrecadações e iniciativas comunitárias.</p><p class="muted">As campanhas oficiais serão publicadas após implantação de moderação e canal administrativo. Para sugerir uma ação, envie uma apresentação com objetivo, responsável, data e local.</p><a class="btn instagram-button" href="https://www.instagram.com/capital.do.trem" target="_blank" rel="noopener">Apresentar uma ação social</a></div></section>
 <section class="page" id="artistas"><section class="card" id="radar-funk-consciente" aria-labelledby="radar-funk-title">
 <h2 id="radar-funk-title">🔎 Explorar — vídeos e novidades</h2>
@@ -1629,7 +1636,48 @@ window.addEventListener('offline',()=>updateConnectionStatus());
 window.addEventListener('online',()=>updateConnectionStatus(true));
 updateConnectionStatus();
 
-// O diretório de Comunidade foi retirado conforme escopo reduzido.
+// Diretório de perfis: lista apenas participantes que optaram por visibilidade pública.
+(async()=>{
+ const container=document.getElementById('community-profiles');
+ try{
+  const module=await import('./supabase/auth.js');module.initSupabase();
+  const profiles=await module.getPublicProfiles();
+  let onlineIds=await module.getOnlineUserIds();
+  container.replaceChildren();
+  if(!profiles.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Ainda não há perfis públicos. Crie sua conta e escolha aparecer na comunidade!';container.append(empty);return;}
+  const onlineNodes=new Map();
+  for(const profile of profiles){
+   const card=document.createElement('article');card.className='item community-profile-card';
+   const avatar=document.createElement('div');avatar.className='community-profile-avatar';avatar.dataset.profileUserId=profile.user_id;avatar.setAttribute('aria-label','Foto de perfil de '+(profile.display_name||'participante'));
+   if(profile.avatar_type==='photo'&&typeof profile.avatar_url==='string'&&profile.avatar_url.startsWith('https://')){const image=document.createElement('img');image.src=profile.avatar_url;image.alt='Foto de '+(profile.display_name||'participante');image.loading='eager';image.decoding='async';image.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%;display:block';image.addEventListener('error',()=>{image.remove();avatar.textContent=Array.from((profile.display_name||'U').trim())[0]?.toLocaleUpperCase('pt-BR')||'U';},{once:true});avatar.append(image);}
+   else avatar.textContent=profile.avatar_type==='character'?'🎭':Array.from((profile.display_name||'U').trim())[0]?.toLocaleUpperCase('pt-BR')||'U';
+   const copy=document.createElement('div');copy.className='community-profile-copy';
+   const name=document.createElement('strong');name.textContent=profile.display_name||'Participante do Capital do Trem';
+   const handle=document.createElement('p');handle.className='muted';handle.style.margin='2px 0 6px';handle.textContent='@'+(profile.username||'usuario');
+   const meta=document.createElement('div');meta.className='community-profile-meta';
+   const role=document.createElement('span');role.className='community-profile-role';role.textContent=profile.account_type==='artist'?'Artista / DJ':'Usuário Uai';meta.append(role);if(profile.account_type==='artist'){const verified=document.createElement('span');verified.className='verified-badge';verified.textContent='✓';verified.setAttribute('role','img');verified.setAttribute('aria-label','Artista verificado');meta.append(verified);}
+   const status=document.createElement('span');status.className='community-online-dot'+(onlineIds.has(profile.user_id)?' is-online':'');status.setAttribute('role','img');status.setAttribute('aria-label',onlineIds.has(profile.user_id)?'Conectado':'Desconectado');status.title=onlineIds.has(profile.user_id)?'Conectado':'Desconectado';
+   const statusText=document.createElement('span');statusText.className='community-online-label';statusText.textContent=onlineIds.has(profile.user_id)?'Conectado':'Desconectado';
+   meta.append(status,statusText);onlineNodes.set(profile.user_id,{dot:status,label:statusText});
+   copy.append(name,handle,meta);
+   if(profile.city){const city=document.createElement('p');city.className='muted community-profile-city';city.textContent=profile.city;copy.append(city);}
+   if(profile.bio){const bio=document.createElement('p');bio.className='community-profile-bio';bio.textContent=profile.bio;copy.append(bio);}
+   card.append(avatar,copy);container.append(card);
+  }
+  window.setInterval(async()=>{
+   if(!navigator.onLine||document.hidden)return;
+   try{
+    onlineIds=await module.getOnlineUserIds();
+    for(const [userId,nodes] of onlineNodes){
+     const online=onlineIds.has(userId);
+     nodes.dot.classList.toggle('is-online',online);
+     nodes.dot.setAttribute('aria-label',online?'Conectado':'Desconectado');
+     nodes.dot.title=online?'Conectado':'Desconectado';nodes.label.textContent=online?'Conectado':'Desconectado';
+    }
+   }catch(error){/* Mantém o último status válido quando a rede oscilar. */}
+  },45000);
+ }catch(error){const message=document.createElement('p');message.className='muted';message.textContent='Não foi possível carregar o diretório agora. Confira sua conexão e tente novamente.';container.replaceChildren(message);}
+})();
 // Diretório Fazer Amigos migrado para a parte inferior do bate-papo Fala Trem.
 // Vitrine pública: mostra apenas artistas aprovados pela equipe.
 (async()=>{
