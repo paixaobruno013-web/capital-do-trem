@@ -13,6 +13,7 @@ assert.match(auth, /let quotaBlockedUntil = readQuotaBlockedUntil\(\)/);
 assert.match(auth, /localStorage\.setItem\(QUOTA_BLOCK_KEY, String\(quotaBlockedUntil\)\)/);
 assert.match(auth, /quotaBlockedUntil > Date\.now\(\)/, 'o circuito deve interromper chamadas do SDK durante a cota bloqueada');
 assert.match(auth, /response\.status === 402/);
+assert.doesNotMatch(auth, /localStorage\.removeItem\(QUOTA_BLOCK_KEY\)/, 'uma chamada bem-sucedida isolada do SDK não pode liberar o bloqueio global de quota');
 assert.match(auth, /quotaBlockedUntil = Date\.now\(\) \+ QUOTA_COOLDOWN_MS/);
 assert.match(auth, /status: 402/, 'o circuito deve devolver erro compatível sem repetir a chamada de rede');
 assert.match(update, /window\.CapitalDoTremHealth\s*=/, 'API de saúde deve estar exposta');
