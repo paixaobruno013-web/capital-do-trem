@@ -170,7 +170,7 @@
  async function verifyRealConnection(){
   // O bloqueio de quota persiste entre telas e reinicializações para evitar novas rajadas de chamadas.
   if(probeRunning||document.hidden)return;
-  if(readQuotaBlockedUntil()>Date.now()){backendRestricted=true;backendStatus=402;lastProbeAt=Date.now();return;}
+  if(readQuotaBlockedUntil()>Date.now()){backendRestricted=true;backendStatus=402;return;}
   if(backendRestricted&&Date.now()-lastProbeAt<900000)return;
   probeRunning=true;
   const controller=new AbortController();
