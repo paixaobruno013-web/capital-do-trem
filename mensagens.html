@@ -633,7 +633,7 @@ $('compose').addEventListener('submit',async e=>{
  try{
   if(activeGroup){let uploaded=null;if(selectedPrivateFile)uploaded=await uploadChatAttachment(selectedPrivateFile);const sent=await sendChatMessage(value,uploaded);drawGroupMessage(sent);}
   else{const sent=await sendPrivateMessage(active.id,value,selectedPrivateFile,false);drawMessage(sent);}
-  $('message').value='';$('private-view-once').checked=false;clearPrivateFile();if(sharedDraft){sharedDraft='';const hint=$('shared-content-hint');if(hint)hint.hidden=true;history.replaceState({},'',window.location.pathname);}$('status').textContent='Mensagem enviada.';
+  $('message').value='';clearPrivateFile();if(sharedDraft){sharedDraft='';const hint=$('shared-content-hint');if(hint)hint.hidden=true;history.replaceState({},'',window.location.pathname);}$('status').textContent='Mensagem enviada.';
  }catch(err){$('status').textContent=err.message||'Não foi possível enviar.';}
  finally{$('send').disabled=false;$('private-attach').disabled=false;$('private-emoji-toggle').disabled=false;privateMicButton.disabled=false;$('message').disabled=false;privateFileInput.disabled=false;privateProgress.hidden=true;}
 });
