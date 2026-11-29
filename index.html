@@ -1044,8 +1044,6 @@ body:not(.light) header::before,body.light header::before{background-image:linea
 #profile-cover,#profile-avatar{cursor:pointer}
 @media(max-width:759px){header .home-area-cover-menu{top:6px;right:6px}.personal-area-cover-menu>summary{width:34px;height:34px;font-size:22px}}
 </style>
-<style id="research-people-styles">
-#research-people-query{margin:8px 0 12px}.research-people-results{display:grid;gap:9px}.research-person{display:flex;align-items:center;gap:10px;min-width:0;padding:10px;border:1px solid rgba(237,28,36,.28);border-radius:13px;background:var(--panel2)}.research-person-avatar{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#171717;color:#fff;font-weight:900}.research-person-avatar img{width:100%;height:100%;object-fit:cover}.research-person-copy{display:grid;gap:3px;flex:1;min-width:0}.research-person-copy a{color:var(--fg);font-weight:800;text-decoration:none;overflow-wrap:anywhere}.research-person-copy small{color:var(--muted)}.research-person-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.research-person-actions .btn{min-height:36px;padding:7px 9px;font-size:12px}@media(max-width:430px){.research-person{flex-wrap:wrap}.research-person-actions{width:100%;padding-left:56px;justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -1090,7 +1088,6 @@ body:not(.light) header::before,body.light header::before{background-image:linea
 <button class="active" data-page="inicio" aria-controls="inicio" aria-current="page">⌂ Feed</button>
 <a class="nav-chat" href="./bate-papo.html" aria-label="Abrir FALA UAI">💬 Chat</a>
 <button data-page="musicas" aria-controls="musicas">♫ Músicas</button>
-<button data-page="pesquisa" aria-controls="pesquisa">⌕ Pesquisas</button>
 
 <a class="nav-profile" href="./rede.html" aria-label="Abrir meu perfil">👤 Perfil</a>
 </nav>
@@ -1141,7 +1138,7 @@ body:not(.light) header::before,body.light header::before{background-image:linea
 <div class="home-youtube-grid" aria-live="polite"></div>
 </section>
 <div class="home-shortcuts reference-shortcuts" aria-label="Atalhos principais"><button type="button" data-go="musicas"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="music-note-stem" d="M10 17V5.2L21 3v12"/><circle cx="7" cy="18" r="3.2"/><circle cx="18" cy="16" r="3.2"/></svg>Músicas</button><button type="button" data-go="comunidade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm8 0a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM8 13c-3.5 0-6 1.8-6 4v3h11v-3c0-2.2-2.5-4-5-4zm8 0c-.6 0-1.2.1-1.8.2 1.7 1 2.8 2.3 2.8 3.8v3h5v-3c0-2.2-2.5-4-6-4z"/></svg>Comunidade</button><button type="button" data-go="eventos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h2v3h6V2h2v3h3v17H4V5h3V2zm-1 8v10h12V10H6zm2 2h3v3H8v-3z"/></svg>Eventos</button><button type="button" data-go="artistas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v3h4v3a5 5 0 0 1-5 5 5 5 0 0 1-3 2.8V20h5v2H6v-2h5v-3.2A5 5 0 0 1 8 14a5 5 0 0 1-5-5V6h4V3zm10 5v4a3 3 0 0 0 2-3V8h-2zM5 8v1a3 3 0 0 0 2 3V8H5z"/></svg>Ranking</button><a href="./conta.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.5-2-3.5-2.4 1a7.8 7.8 0 0 0-1.7-1L15 3H9l-.4 3a7.8 7.8 0 0 0-1.7 1l-2.4-1-2 3.5 2 1.5a7.8 7.8 0 0 0 0 2l-2 1.5 2 3.5 2.4-1a7.8 7.8 0 0 0 1.7 1L9 21h6l.4-3a7.8 7.8 0 0 0 1.7-1l2.4 1 2-3.5-2.1-1.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>Configurações</a></div></section>
-<!-- Interface principal com Feed, Músicas, Pesquisa, Comunidade e Eventos; conteúdos aprovados preservados. -->
+<!-- Interface principal com Feed, Músicas e áreas comunitárias; Pesquisa temporariamente desativada. -->
 <section class="page" id="musicas">
 <div class="music-brandbar" aria-label="Capital do Trem ao vivo"><strong>CAPITAL DO TREM</strong><span><i aria-hidden="true"></i> AO VIVO</span></div>
 <section class="music-section-banner" aria-label="AQUI A MÚSICA NÃO PARA!">
@@ -1205,17 +1202,6 @@ body:not(.light) header::before,body.light header::before{background-image:linea
 
 
 </div></section>
-<section class="page" id="pesquisa" aria-labelledby="research-title">
- <section class="card research-panel">
-  <span class="eyebrow">ENCONTRE SUA TURMA</span>
-  <h2 id="research-title">🔎 Pesquisar pessoas</h2>
-  <p class="muted">Encontre perfis públicos que já fazem parte do Capital do Trem.</p>
-  <label for="research-people-query">Buscar por nome ou @usuário</label>
-  <input id="research-people-query" type="search" inputmode="search" autocomplete="off" placeholder="Digite um nome ou usuário..." aria-controls="research-people-results">
-  <p id="research-people-status" class="muted" role="status" aria-live="polite">Carregando perfis públicos...</p>
-  <div id="research-people-results" class="research-people-results" aria-live="polite"></div>
- </section>
-</section>
 <section class="page" id="eventos">
 <div class="card"><h2>📍 Logo ali</h2><p class="muted">Encontre shows, bailes, encontros e ações sociais próximos de onde você está.</p><button class="btn" id="find-nearby">Usar localização do meu celular</button><p id="location-status" class="muted" aria-live="polite">Sua localização só será acessada se você tocar no botão e autorizar o GPS. As coordenadas serão usadas para abrir o Google Maps e não serão salvas pelo Capital do Trem.</p><a id="nearby-map" class="btn alt" href="#" target="_blank" rel="noopener" hidden>Abrir mapa com opções próximas</a></div>
 <div class="card"><h2>📅 Agenda do Capital do Trem</h2><p class="muted">Shows, bailes, encontros e atividades culturais divulgadas pela comunidade.</p><p class="muted">📸 Cartazes, data, local e compartilhamento em um formato de divulgação visual.</p><div id="public-events" aria-live="polite"><p class="muted">A agenda compartilhada será carregada quando o banco estiver conectado.</p></div><p class="muted">Qualquer conta autenticada pode publicar um evento no painel visual, com foto, corte, efeitos, música, data e GPS. Os eventos ativos aparecem na tela inicial, acima dos vídeos do YouTube.</p><button class="btn" id="event-social-open" type="button">＋ Publicar evento</button><p class="muted">Qualquer pessoa com conta pode publicar: aniversário, encontro, show, baile ou ação social.</p><a class="btn alt" href="./conta.html">Minha conta</a>
@@ -1245,18 +1231,8 @@ body:not(.light) header::before,body.light header::before{background-image:linea
 <div class="card"><h3>Perfis públicos</h3><div id="community-profiles" class="list" aria-live="polite"><p class="muted">Os perfis públicos aparecerão aqui quando o banco estiver conectado.</p></div></div>
 </section>
 <section class="page" id="social"><div class="card"><h2>❤️ Ação social</h2><p>Um espaço para divulgar campanhas solidárias, arrecadações e iniciativas comunitárias.</p><p class="muted">As campanhas oficiais serão publicadas após implantação de moderação e canal administrativo. Para sugerir uma ação, envie uma apresentação com objetivo, responsável, data e local.</p><a class="btn instagram-button" href="https://www.instagram.com/capital.do.trem" target="_blank" rel="noopener">Apresentar uma ação social</a></div></section>
-<section class="page" id="artistas"><section class="card" id="radar-funk-consciente" aria-labelledby="radar-funk-title">
-<h2 id="radar-funk-title">🔎 Explorar — vídeos e novidades</h2>
-<p class="muted">Um só lugar para descobrir humor, criadores, música e notícias do Funk Consciente.</p>
-<div class="radar-explore-grid">
-<a class="radar-explore-tile" href="https://www.youtube.com/results?search_query=videos+engracados+brasil+shorts" target="_blank" rel="noopener noreferrer"><span>😂 Vídeos engraçados</span><small>Humor e vídeos curtos</small></a>
-<a class="radar-explore-tile" href="https://www.youtube.com/results?search_query=funk+consciente+clipes+musica" target="_blank" rel="noopener noreferrer"><span>🎵 Músicas</span><small>Funk, clipes e lançamentos</small></a>
-<a class="radar-explore-tile" href="https://news.google.com/search?q=funk%20consciente&hl=pt-BR&gl=BR&ceid=BR%3Apt-419" target="_blank" rel="noopener noreferrer"><span>📰 Notícias e informações</span><small>Cultura e atualidades</small></a>
-<a class="radar-explore-tile" href="https://www.youtube.com/results?search_query=funk+consciente+entrevistas+projetos+sociais" target="_blank" rel="noopener noreferrer"><span>🤝 Funk Consciente</span><small>Entrevistas, projetos e ações sociais</small></a>
-<a class="radar-explore-tile" href="https://www.youtube.com/results?search_query=criadores+influenciadores+brasil+shorts" target="_blank" rel="noopener noreferrer"><span>🎭 Influenciadores</span><small>Criadores e tendências</small></a>
-</div>
-<div id="explore-video-library" aria-live="polite"><p class="muted">Carregando os vídeos enviados…</p></div>
-</section>
+<section class="page" id="artistas">
+<div class="card"><h2>🎤 Artistas do Capital</h2></section>
 
 <div class="card"><h2>🎤 Artistas do Capital</h2><p class="muted">Um espaço para apresentar talentos da nossa cena, conhecer novos sons e fortalecer quem faz música na comunidade.</p><p class="muted">Os perfis enviados pela área Minha conta aparecem aqui depois da aprovação da equipe. Para enviar sua ficha e foto com segurança, use o formulário oficial da sua conta.</p><a class="btn" href="./conta.html">Acessar minha conta e enviar ficha artística</a><h3>Artistas em destaque</h3><div id="public-artists" class="list" aria-live="polite"><p class="muted">A vitrine de artistas será carregada quando o banco estiver conectado.</p></div></div>
 <div class="card"><h3>📣 Apresente seu trabalho</h3>
@@ -2361,22 +2337,8 @@ function readOfflineJson(key,fallback=[]){
 })();
 </script>
 
-<style id="explore-video-library-style">
-.explore-video-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
-.explore-video-card{min-width:0;padding:11px;border:1px solid var(--line);border-radius:13px;background:var(--panel2)}
-.explore-video-card h3{font-size:14px;margin:0 0 8px}
-.explore-video-stage{position:relative;aspect-ratio:9/16;max-height:420px;display:grid;place-items:center;overflow:hidden;border-radius:9px;background:#000}
-.explore-video-play{position:relative;width:100%;height:100%;border:0;background:#080808;color:#fff;font-weight:800}
-.explore-video-play img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.78}
-.explore-video-play:not(:has(img)){background:linear-gradient(145deg,#23090b,#080808)}
-.explore-video-play{isolation:isolate}
-.explore-video-play::after{content:"";position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(transparent 45%,#0009);color:#fff;text-shadow:0 2px 8px #000}
-.explore-video-iframe{width:100%;height:100%;border:0;background:#000}
-.explore-video-card>a{display:inline-block;margin-top:9px;color:var(--fg);font-size:12px;font-weight:700}
-@media(max-width:520px){.explore-video-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.explore-video-card{padding:7px}.explore-video-stage{max-height:320px}}
 </style>
 
-<script type="module" src="./youtube-feed.js"></script>
 <script src="./update.js" defer></script>
 
 <script>
@@ -2692,57 +2654,6 @@ document.querySelectorAll('.home-youtube-load[data-youtube-id]').forEach(button=
 <script type="module" src="./capital-ai.js"></script>
 <script type="module" src="./stories-ui.js"></script>
 <script type="module" src="./home-feed.js"></script>
-<script type="module">
-(async()=>{
- const query=document.getElementById('research-people-query');
- const results=document.getElementById('research-people-results');
- const status=document.getElementById('research-people-status');
- if(!query||!results||!status)return;
- const esc=value=>String(value||'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
- let profiles=[],me=null,following=new Set();
- try{
-  const auth=await import('./supabase/auth.js');
-  const session=await auth.getCurrentSession();me=session?.user||null;
-  profiles=await auth.getPublicProfiles();
-  if(me){
-   const supabase=auth.initSupabase();
-   const {data,error}=await supabase.from('profile_follows').select('followed_id').eq('follower_id',me.id).limit(500);
-   if(error)throw error;
-   following=new Set((data||[]).map(item=>item.followed_id));
-  }
-  render();
- }catch(error){
-  status.textContent='Não foi possível carregar os perfis agora. Verifique sua conexão e tente novamente.';
-  console.info('Pesquisa de perfis indisponível:',error?.message||error);
- }
- function render(){
-  const term=query.value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/^@/,'');
-  const matches=profiles.filter(p=>p.user_id!==me?.id&&(!term||[p.display_name,p.username].some(v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(term)))).slice(0,60);
-  results.replaceChildren();
-  status.textContent=matches.length?matches.length+' perfil(is) encontrado(s).':(term?'Nenhum perfil público encontrado com essa busca.':'Ainda não há outros perfis públicos para mostrar.');
-  for(const profile of matches){
-   const row=document.createElement('article');row.className='research-person';
-   const avatar=document.createElement('div');avatar.className='research-person-avatar';
-   const url=profile.avatar_url||'';
-   if(url.startsWith('https://')||url.startsWith('data:image/')){const img=document.createElement('img');img.src=url;img.alt='';img.loading='lazy';avatar.append(img);}else avatar.textContent=(profile.display_name||'U').trim().charAt(0).toUpperCase();
-   const copy=document.createElement('div');copy.className='research-person-copy';
-   const name=document.createElement('a');name.href='./rede.html?perfil='+encodeURIComponent(profile.user_id);name.textContent=profile.display_name||'Usuário Uai';
-   const handle=document.createElement('small');handle.textContent='@'+(profile.username||'usuario');
-   copy.append(name,handle);
-   const actions=document.createElement('div');actions.className='research-person-actions';
-   const follow=document.createElement('button');follow.type='button';follow.className='btn alt';follow.textContent=following.has(profile.user_id)?'Seguindo':'Seguir';
-   follow.disabled=!me;
-   follow.title=me?'':'Entre na sua conta para seguir perfis';
-   follow.addEventListener('click',async()=>{
-    if(!me)return;follow.disabled=true;
-    try{const supabase=(await import('./supabase/auth.js')).initSupabase();if(following.has(profile.user_id)){const {error}=await supabase.from('profile_follows').delete().eq('follower_id',me.id).eq('followed_id',profile.user_id);if(error)throw error;following.delete(profile.user_id);follow.textContent='Seguir';}else{const {error}=await supabase.from('profile_follows').insert({follower_id:me.id,followed_id:profile.user_id});if(error)throw error;following.add(profile.user_id);follow.textContent='Seguindo';}}catch(error){status.textContent='Não foi possível atualizar o seguimento. Tente novamente.';}finally{follow.disabled=false;}
-   });
-   const chat=document.createElement('a');chat.className='btn primary';chat.href='./mensagens.html?user='+encodeURIComponent(profile.user_id);chat.textContent='💬 Conversar';
-   actions.append(follow,chat);row.append(avatar,copy,actions);results.append(row);
-  }
- }
- query.addEventListener('input',render);
-})();
 </script>
 <script type="module" src="./music-upload.js"></script>
 <script type="module">
