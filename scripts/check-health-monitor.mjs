@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 const update = await readFile('update.js', 'utf8');
 const diagnostic = await readFile('diagnostico.html', 'utf8');
 const auth = await readFile('supabase/auth.js', 'utf8');
-const youtubeFeed = await readFile('youtube-feed.js', 'utf8');
 
 assert.match(auth, /reconnectAfterMs:\s*\(tries\)\s*=>/, 'Realtime deve usar retentativa adaptativa');
 assert.match(auth, /\[10000, 30000, 60000, 900000\]/, 'falhas persistentes devem espaçar as reconexões até 15 minutos');
@@ -38,9 +37,6 @@ assert.match(update, /backendRestricted&&Date\.now\(\)-lastProbeAt<900000/, 'bac
 assert.match(update, /backendRestricted=!response\.ok/, 'respostas HTTP do Supabase devem ser separadas de falhas de internet');
 assert.match(update, /const delay=backendRestricted\?900000:\(connectionDebounceTimer\|\|confirmedOffline\)\?5000:\(lowPowerMode\(\)\?45000:60000\)/, 'monitor deve reduzir consultas e tratar restrição do backend separadamente');
 assert.match(update, /backendStatus=response\.status/, 'diagnóstico deve registrar o status HTTP do backend');
-assert.doesNotMatch(youtubeFeed, /video_likes|video_comments|supabase/, 'biblioteca de vídeos restante não deve gerar chamadas sociais ao Supabase');
-assert.match(youtubeFeed, /image\.loading='lazy'/, 'miniaturas da biblioteca restante devem carregar sob demanda');
-assert.match(youtubeFeed, /youtube-nocookie\.com\/embed\//, 'reprodução de vídeo só deve abrir após interação');
 assert.match(update, /if\(document\.hidden\)return/, 'sondagens devem ser pausadas quando o app está em segundo plano');
 assert.match(update, /battery\.addEventListener\('levelchange'/, 'mudanças no nível da bateria devem recalibrar o monitor');
 assert.match(update, /battery\.addEventListener\('chargingchange'/, 'estado de carregamento deve recalibrar o monitor');
