@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
-const [home, story, eventComposer, account, auth, musicUpload, uploadPolicy, prepare, eventPolicy, songPolicy, directSongPolicy, artistAccountPolicy, approvalPolicy, uploadChangePolicy, schema, adminPanel, androidConfig, iosConfig, youtubeFeed, videoPolicy] = await Promise.all([
+const [home, story, eventComposer, account, auth, musicUpload, uploadPolicy, prepare, eventPolicy, songPolicy, directSongPolicy, artistAccountPolicy, approvalPolicy, uploadChangePolicy, schema, adminPanel, androidConfig, iosConfig, videoPolicy] = await Promise.all([
   read('index.html'),
   read('home-story-composer.js'),
   read('event-social-composer.js'),
@@ -19,12 +19,8 @@ const [home, story, eventComposer, account, auth, musicUpload, uploadPolicy, pre
   read('admin.html'),
   read('scripts/configure-android-media.py'),
   read('scripts/prepare-ios-info.py'),
-  read('youtube-feed.js'),
   read('supabase/migrations/20261111190000_video_feed_interactions.sql')
 ]);
-const researchStart = home.indexOf('<section class="page" id="pesquisa"');
-const researchEnd = home.indexOf('<section class="page" id="eventos"', researchStart);
-const research = researchStart >= 0 && researchEnd > researchStart ? home.slice(researchStart, researchEnd) : '';
 const checks = [
   ['atalho + de Stories fica na tela inicial', home.includes('id="home-story-add"')],
   ['modal de Stories fica embutido na tela inicial', home.includes('id="home-story-composer"')],
@@ -55,10 +51,9 @@ const checks = [
   ['proprietário não consegue alterar status nem auditoria da música', approvalPolicy.includes('new.moderation_note is distinct from old.moderation_note') && approvalPolicy.includes('new.moderated_by is distinct from old.moderated_by') && schema.includes('songs_update_own_or_admin')],
   ['pacote Android/iOS inclui os compositores de Stories e Eventos', prepare.includes("'home-story-composer.js'") && prepare.includes("'event-social-composer.js'") && prepare.includes("'conta.html'")],
   ['GPS tem permissões nativas configuradas no Android e iOS', androidConfig.includes('android.permission.ACCESS_FINE_LOCATION') && androidConfig.includes('android.permission.ACCESS_COARSE_LOCATION') && iosConfig.includes('NSLocationWhenInUseUsageDescription')],
-  ['Explorar reúne atalhos de humor, criadores, música, notícias e Funk Consciente', home.includes('id="radar-funk-consciente"') && home.includes('Explorar — vídeos e novidades') && home.includes('videos+engracados+brasil+shorts') && home.includes('criadores+influenciadores+brasil+shorts') && home.includes('funk+consciente+clipes+musica') && home.includes('news.google.com/search?q=funk') && home.includes('funk+consciente+entrevistas+projetos+sociais')],
+  ['Pesquisa e vídeos da área foram temporariamente removidos; vídeos do Feed permanecem', !home.includes('id="pesquisa"') && !home.includes('data-page="pesquisa"') && !home.includes('id="research-people-query"') && !home.includes('id="radar-funk-consciente"') && !home.includes('id="explore-video-library"') && !home.includes('./youtube-feed.js') && home.includes('class="card home-youtube"') && home.includes('id="youtube-feed-status"')],
   ['atalho independente Estúdio/câmera removido da navegação principal', !home.includes('href="./estudio.html"') && !home.includes('📸 Estúdio')],
-  ['Pesquisa mantém a busca de pessoas e não incorpora vídeos; Explorar concentra os vídeos', research.includes('Pesquisar pessoas') && research.includes('research-people-query') && !/youtube|instagram|<video|random-video|video-discovery/i.test(research) && youtubeFeed.includes('25 Shorts do YouTube') && home.includes('<script type="module" src="./youtube-feed.js"></script>')],
-  ['busca de pessoas na Pesquisa não inicia requisições nem pré-carrega mídia de vídeo', research.includes('research-people-query') && !/youtube|instagram|<video|<iframe|random-video|video-discovery|youtube-feed/i.test(research) && !research.includes('preload') && !research.includes('autoplay')],
+
   ['curtidas e comentários usam tabelas com RLS e propriedade por usuário', videoPolicy.includes('create table if not exists public.video_likes') && videoPolicy.includes('create table if not exists public.video_comments') && videoPolicy.includes('enable row level security') && videoPolicy.includes('auth.uid()')],
   ['câmera frontal/traseira e efeitos permanecem dentro do modal de Stories', home.includes('id="home-story-flip-button"') && home.includes('data-story-effect="night"') && home.includes('id="home-story-composer"') && story.includes("facingMode = facingMode === 'environment' ? 'user' : 'environment'")],
   ['encerramento da câmera aguarda o MediaRecorder finalizar o último trecho', story.includes("activeRecorder.addEventListener('stop', releaseCameraResources, { once: true })") && story.includes('activeRecorder.stop();')],
