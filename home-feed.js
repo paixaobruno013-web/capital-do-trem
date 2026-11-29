@@ -59,7 +59,7 @@ if(root&&form){
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')pauseFeedVideos();});
  window.addEventListener('pagehide',pauseFeedVideos);
  const feedVideoObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{for(const entry of entries){const video=entry.target;if(entry.isIntersecting&&entry.intersectionRatio>=0.6&&feedAutoplayAllowed()){const others=[...document.querySelectorAll('.home-feed-media[data-feed-autoplay]')].filter(item=>item!==video);for(const other of others)other.pause();video.pause();}else{video.pause();}}},{threshold:[0,0.6,1]}):null;
- function observeFeedVideo(video){video.muted=true;video.playsInline=true;video.preload='none';video.controls=true;video.dataset.feedAutoplay='true';if(feedVideoObserver)feedVideoObserver.observe(video);}
+ function observeFeedVideo(video){video.muted=true;video.playsInline=true;video.preload='none';video.controls=false;video.dataset.feedAutoplay='true';if(feedVideoObserver)feedVideoObserver.observe(video);}
  async function signedMedia(rows){
   const map=new Map(),groups=new Map();
   for(const row of rows){const bucket=row.bucket_id||'capital-do-trem-social';const list=groups.get(bucket)||[];list.push(row);groups.set(bucket,list)}
@@ -108,9 +108,15 @@ if(root&&form){
      const gallery=document.createElement('div');gallery.className='home-feed-post-gallery';gallery.setAttribute('aria-label',postMedia.length+' mídias. Deslize para o lado para ver todas.');
      for(const item of postMedia){
       const slide=document.createElement('div');slide.className='home-feed-post-slide';
-      const el=document.createElement(item.media_type==='video'?'video':'img');el.className='home-feed-media';el.src=item.url;el.loading='lazy';
-      if(item.media_type==='video')observeFeedVideo(el);else{el.alt=item.alt_text||post.content||'Foto publicada na comunidade';el.tabIndex=0;el.title='Toque para ampliar (opcional)';el.addEventListener('click',()=>{const viewer=document.createElement('div');viewer.style.cssText='position:fixed;inset:0;z-index:9999;background:#000e;display:grid;place-items:center;padding:16px';const image=document.createElement('img');image.src=item.url;image.alt=el.alt;image.style.cssText='max-width:100%;max-height:100%;object-fit:contain';const close=document.createElement('button');close.type='button';close.textContent='Fechar';close.style.cssText='position:absolute;top:16px;right:16px;padding:10px 14px;border:1px solid #fff;border-radius:22px;background:#111;color:#fff';close.addEventListener('click',()=>viewer.remove());viewer.addEventListener('click',event=>{if(event.target===viewer)viewer.remove()});viewer.append(image,close);document.body.append(viewer)});}
-      slide.append(el);gallery.append(slide);
+      const el=document.createElement(item.media_type==='video'?'video':'img');el.className='home-feed-media';
+      if(item.media_type==='video'){
+       // Vídeos do Feed só transferem bytes depois de uma ação explícita do usuário.
+       const videoUrl=item.url;el.preload='none';el.controls=false;el.playsInline=true;el.style.cssText='display:block;width:100%;aspect-ratio:16/9;background:#080808;object-fit:contain';observeFeedVideo(el);
+       const loadButton=document.createElement('button');loadButton.type='button';loadButton.textContent='▶ Toque para carregar e assistir vídeo';loadButton.setAttribute('aria-label','Carregar e assistir vídeo');loadButton.style.cssText='display:block;width:100%;min-height:44px;margin-top:6px;border:1px solid #ed1c24;border-radius:10px;background:#171717;color:#fff;font-weight:700';
+       loadButton.addEventListener('click',()=>{loadButton.disabled=true;loadButton.textContent='Carregando vídeo…';el.controls=true;el.preload='metadata';el.addEventListener('canplay',()=>{loadButton.remove();el.play().catch(()=>{status.textContent='Vídeo carregado. Toque em reproduzir para assistir.';});},{once:true});el.addEventListener('error',()=>{loadButton.disabled=false;loadButton.textContent='Tentar carregar vídeo novamente';status.textContent='Não foi possível carregar este vídeo. Tente novamente.';},{once:true});el.src=videoUrl;el.load();});
+       slide.append(el,loadButton);
+      }else{el.src=item.url;el.loading='lazy';el.alt=item.alt_text||post.content||'Foto publicada na comunidade';el.tabIndex=0;el.title='Toque para ampliar (opcional)';el.addEventListener('click',()=>{const viewer=document.createElement('div');viewer.style.cssText='position:fixed;inset:0;z-index:9999;background:#000e;display:grid;place-items:center;padding:16px';const image=document.createElement('img');image.src=item.url;image.alt=el.alt;image.style.cssText='max-width:100%;max-height:100%;object-fit:contain';const close=document.createElement('button');close.type='button';close.textContent='Fechar';close.style.cssText='position:absolute;top:16px;right:16px;padding:10px 14px;border:1px solid #fff;border-radius:22px;background:#111;color:#fff';close.addEventListener('click',()=>viewer.remove());viewer.addEventListener('click',event=>{if(event.target===viewer)viewer.remove()});viewer.append(image,close);document.body.append(viewer)});slide.append(el);}
+      gallery.append(slide);
      }
      card.append(gallery);
     }
