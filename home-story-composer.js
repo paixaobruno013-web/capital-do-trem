@@ -364,7 +364,20 @@ async function toggleRecording() {
     const recordingStream = startFilteredRecording();
     const mimeType = ['video/mp4;codecs=h264','video/mp4','video/webm;codecs=vp8','video/webm']
       .find(type => MediaRecorder.isTypeSupported?.(type));
-    recorder = new MediaRecorder(recordingStream, mimeType ? { mimeType } : undefined);
+    // Limita a taxa de bits dos novos vídeos gravados no app para reduzir
+    // o tamanho do arquivo sem recomprimir vídeos já existentes ou da galeria.
+    const recorderOptions = {
+      ...(mimeType ? { mimeType } : {}),
+      videoBitsPerSecond: 2500000,
+      audioBitsPerSecond: 128000
+    };
+    try {
+      recorder = new MediaRecorder(recordingStream, recorderOptions);
+    } catch (optionsError) {
+      // Alguns navegadores aceitam MediaRecorder, mas rejeitam opções de bitrate.
+      // Mantém a gravação compatível usando apenas o MIME já negociado.
+      recorder = new MediaRecorder(recordingStream, mimeType ? { mimeType } : undefined);
+    }
     chunks = [];
     recorder.ondataavailable = event => { if (event.data?.size) chunks.push(event.data); };
     recorder.onerror = () => {
