@@ -41,6 +41,26 @@ async function cropImageToSquare(file){
  return new File([blob],'capital-do-trem-feed-cortada.jpg',{type:'image/jpeg',lastModified:Date.now()});
  }finally{URL.revokeObjectURL(url);}
 }
+async function optimizeNewFeedJpeg(file){
+ if(file?.type!=='image/jpeg'||file.size<2*1024*1024)return file;
+ const url=URL.createObjectURL(file),image=new Image();
+ let canvas=null;
+ try{
+  await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error('Não foi possível preparar a foto.'));image.src=url;});
+  const maxSide=1920,scale=Math.min(1,maxSide/Math.max(image.naturalWidth,image.naturalHeight));
+  if(scale===1&&file.size<4*1024*1024)return file;
+  canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+  canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+  const context=canvas.getContext('2d');if(!context)return file;
+  context.drawImage(image,0,0,canvas.width,canvas.height);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.84));
+  if(!blob||blob.size>=file.size)return file;
+  const baseName=String(file.name||'capital-do-trem-foto.jpg').replace(/\\.[^.]+$/,'');
+  return new File([blob],baseName+'.jpg',{type:'image/jpeg',lastModified:Date.now()});
+ }catch(error){console.warn('Otimização opcional da foto ignorada; o original selecionado será enviado.',error);return file;}
+ finally{URL.revokeObjectURL(url);if(canvas){canvas.width=0;canvas.height=0;}}
+}
 if(root&&form){
  let currentUser=null;
  const safe=(value)=>String(value??'');
@@ -150,9 +170,10 @@ if(root&&form){
    const text=caption.value.trim();let files=[...selectedFiles];
    if(!text&&!files.length){status.textContent='Escreva uma mensagem ou escolha fotos/vídeo.';return}
    if(alsoStory&&files.length!==1){status.textContent='Para compartilhar também nos Stories, selecione apenas uma foto ou um vídeo.';return}
-   if(alsoStory&&files[0]&&files[0].size>(files[0].type.startsWith('video/')?20:8)*1024*1024){status.textContent=files[0].type.startsWith('video/')?'Para compartilhar também no Story, o vídeo deve ter até 20 MB.':'Para compartilhar também no Story, a foto deve ter até 8 MB.';return}
    if(cropSelectedImage&&!editedImageFiles.length&&files.some(file=>file.type.startsWith('image/'))){try{const photos=files.filter(file=>file.type.startsWith('image/'));let done=0;status.textContent='Preparando o corte das fotos…';files=await Promise.all(files.map(async file=>{if(!file.type.startsWith('image/'))return file;done++;status.textContent='Cortando foto '+done+' de '+photos.length+'…';return cropImageToSquare(file);}));}catch(error){status.textContent=error.message||'Não foi possível cortar as fotos.';return}}
    if(editedImageFiles.length){let editIndex=0;files=files.map(file=>file.type.startsWith('image/')?(editedImageFiles[editIndex++]||file):file);}
+   if(files.some(file=>file.type==='image/jpeg'&&file.size>=2*1024*1024)){let done=0;const total=files.filter(file=>file.type==='image/jpeg'&&file.size>=2*1024*1024).length;status.textContent='Otimizando fotos novas sem alterar os arquivos originais do aparelho…';files=await Promise.all(files.map(async file=>{if(file.type!=='image/jpeg'||file.size<2*1024*1024)return file;done++;status.textContent='Otimizando foto '+done+' de '+total+'…';return optimizeNewFeedJpeg(file);}));}
+   if(alsoStory&&files[0]&&files[0].size>(files[0].type.startsWith('video/')?20:8)*1024*1024){status.textContent=files[0].type.startsWith('video/')?'Para compartilhar também no Story, o vídeo deve ter até 20 MB.':'Para compartilhar também no Story, a foto deve ter até 8 MB.';return}
    if(selectedFeedSongId&&(!files.length||!files.some(file=>file.type.startsWith('image/')))){status.textContent='Para anexar música no Feed, escolha também uma foto.';return}
    for(const file of files){const max=file.type.startsWith('image/')?10*1024*1024:50*1024*1024;if(file.size>max){status.textContent='Arquivo muito grande para publicar: '+file.name;return}}
    const button=form.querySelector('button[type=submit]');button.disabled=true;if(storyPublishButton)storyPublishButton.disabled=true;status.textContent='Publicando…';
