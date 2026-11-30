@@ -39,3 +39,9 @@ Esta pasta inicia a infraestrutura alternativa do CAPITAL DO TREM. Ela é separa
 ## Validação automatizada
 
 O workflow `web-check.yml` executa `scripts/check-cloudflare-fallback.mjs` para validar o endpoint de saúde, bindings D1/R2 e a separação em relação ao Supabase. Essa checagem é estática; não substitui provisionamento nem teste real na conta Cloudflare.
+
+## Migration D1 inicial
+
+O arquivo migrations/0001_core.sql prepara as primeiras tabelas centrais e índices, com IDs de usuário opacos. Ele ainda não foi aplicado. O mapa completo, os módulos fora do primeiro lote e os critérios de aceitação estão em MIGRATION-PLAN.md.
+
+O Wrangler está configurado para localizar as migrations em migrations/. Depois de criar o D1 e preencher o database_id, a aplicação deverá ser feita pelo responsável do projeto com o comando de migrations do Wrangler, e validada antes de conectar telas. Não executar no projeto Supabase.
