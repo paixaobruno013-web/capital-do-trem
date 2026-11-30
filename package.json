@@ -14,7 +14,8 @@
     "test:music": "node scripts/check-music-experience.mjs",
     "test:live-update": "node scripts/check-live-update.mjs",
     "audit:backend": "node scripts/audit-backend-dependencies.mjs",
-    "test:backend-audit": "node scripts/check-backend-audit.mjs"
+    "test:backend-audit": "node scripts/check-backend-audit.mjs",
+    "test:ios-pwa": "node scripts/check-ios-pwa.mjs"
   },
   "dependencies": {
     "@capacitor/android": "8.6.0",
