@@ -2343,13 +2343,24 @@ export async function getAdminPrivateGallery() {
     .order('created_at', { ascending: false })
     .limit(200);
   if (error) throw error;
-  return await Promise.all((data || []).map(async item => {
-    const { data: signed, error: signedError } = await supabase.storage
-      .from('capital-do-trem-private-gallery')
-      .createSignedUrl(item.storage_path, 15 * 60);
-    if (signedError) throw signedError;
-    return { ...item, signed_url: signed.signedUrl };
-  }));
+  // Retorna somente metadados. A URL temporária é criada sob demanda,
+  // quando a foto se aproxima da tela ou o administrador pede um vídeo.
+  return data || [];
+}
+
+export async function getAdminPrivateGalleryItemUrl(storagePath) {
+  const supabase = initSupabase();
+  if (!(await isCurrentUserAdmin())) throw new Error('Somente o administrador pode abrir mídias privadas.');
+  const path = String(storagePath || '');
+  if (!path || path.startsWith('/') || path.split('/').includes('..')) {
+    throw new Error('Caminho de mídia inválido.');
+  }
+  const { data, error } = await supabase.storage
+    .from('capital-do-trem-private-gallery')
+    .createSignedUrl(path, 15 * 60);
+  if (error) throw error;
+  if (!data?.signedUrl) throw new Error('Não foi possível gerar o link temporário da mídia.');
+  return data.signedUrl;
 }
 
 export async function uploadAdminPrivateGalleryItem(file) {
