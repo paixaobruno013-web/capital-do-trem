@@ -33,6 +33,23 @@ A inspeção somente leitura do projeto de produção identificou 45 tabelas pú
 
 A amostra de contagens retornada pelo painel inclui 64 músicas, 6 publicações, 5 perfis, 3 Stories de usuários, 118 instalações e 71 registros de reprodução. Contagens podem mudar e não são um backup.
 
+## Dependências adicionais confirmadas
+
+A inspeção do módulo `supabase/auth.js` confirmou que ele centraliza cadastro, login por senha, OAuth Google, recuperação de senha, sessão, perfis, upload de mídia, perfil de artista, eventos, moderação e presença. Outros módulos do aplicativo também fazem chamadas diretas ao cliente Supabase; portanto, trocar somente esse módulo não seria suficiente.
+
+O projeto de produção possui atualmente 7 Edge Functions ativas:
+- `lives-api`
+- `youtube-channel-feed`
+- `lives-webhook`
+- `expire-private-gallery`
+- `delete-account`
+- `calls-api`
+- `capital-do-trem-pwa-icon`
+
+Cada função precisa ser classificada como manter no Supabase temporariamente, reimplementar no destino ou substituir por outro serviço. Em especial, funções de chamadas/lives, exclusão de conta e expiração de galeria exigem revisão de segurança antes de qualquer mudança.
+
+Foi adicionado o comando local `npm run audit:backend`, que faz uma varredura estática de referências a Auth, Database, RPC, Storage, Realtime e Edge Functions nos arquivos de código. Ele informa arquivos e contagens sem imprimir linhas de código ou possíveis segredos. O resultado é um inventário inicial, não uma prova de cobertura completa.
+
 ## Bloqueios técnicos que precisam ser resolvidos antes de qualquer cópia real
 
 ### 1. Identidade e senhas
