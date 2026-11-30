@@ -2040,7 +2040,7 @@ function readOfflineJson(key,fallback=[]){
    card.append(cover,title);
    if(song.producer_name){const producer=document.createElement('p');producer.className='muted';producer.textContent='🎚️ Produção: '+song.producer_name;card.append(producer);}
    if(song.description){const desc=document.createElement('p');desc.textContent=song.description;card.append(desc);}
-   const audioUrl=safeHttpsUrl(song.audio_url);const downloadUrl=safeHttpsUrl(song.download_url)||audioUrl;
+   const audioUrl=safeHttpsUrl(song.audio_url);
    if(audioUrl){
     const audio=document.createElement('audio');audio.controls=false;audio.preload='none';audio.hidden=true;audio.src=audioUrl;audio.addEventListener('play',()=>{
       container.querySelectorAll('audio').forEach(other=>{if(other!==audio&&!other.paused)other.pause();});
@@ -2068,7 +2068,7 @@ function readOfflineJson(key,fallback=[]){
     title.addEventListener('click',openTrack);title.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openTrack();}});
     const listen=document.createElement('button');listen.type='button';listen.className='btn primary music-play-button';listen.textContent='▶';listen.title='Tocar música';listen.addEventListener('click',openTrack);card.append(listen,audio);
    }else{const unavailable=document.createElement('p');unavailable.className='muted';unavailable.textContent='Áudio temporariamente indisponível.';card.append(unavailable);}
-   if(downloadUrl){const download=document.createElement('a');download.className='btn alt';download.href=downloadUrl;download.rel='noopener';download.textContent='⬇ Baixar música';download.setAttribute('aria-label','Baixar '+song.title);download.style.display='inline-block';download.style.margin='4px 0';card.append(download);}
+   if(song.id){const download=document.createElement('button');download.type='button';download.className='btn alt';download.textContent='⬇ Baixar música';download.setAttribute('aria-label','Baixar '+song.title);download.style.display='inline-block';download.style.margin='4px 0';download.addEventListener('click',async()=>{if(download.disabled)return;download.disabled=true;download.textContent='Preparando download…';try{const url=await api.getSongDownloadUrl(song.id);window.location.assign(url);download.textContent='Download iniciado';}catch(error){download.textContent='Tentar baixar novamente';if(playlistStatus)playlistStatus.textContent=error.message||'Não foi possível preparar o download.';}finally{download.disabled=false;}});card.append(download);}
    if(audioUrl&&song.id){
     const offlineButton=document.createElement('button');offlineButton.type='button';offlineButton.className='btn alt';offlineButton.style.margin='4px';offlineButton.textContent=offlineTrack?.blob?'✓ Salva para ouvir offline':'⇩ Guardar para ouvir offline';
     offlineButton.setAttribute('aria-label','Guardar '+song.title+' no aparelho para ouvir sem internet');
