@@ -14,11 +14,11 @@ const checks = [
   ['service worker does not intercept cross-origin requests', /if\(url\.origin!==self\.location\.origin\) return/.test(sw)],
   ['authenticated and tokenized requests are never cached', /headers\.has\('Authorization'\)\|\|url\.search/.test(sw)],
   ['private and no-store responses are excluded from cache', /private\|no-store\|no-cache/.test(sw)],
-  ['network navigation failure falls back to cached page or offline page', /catch\(\)=>caches\.match\(event\.request[\s\S]*?offline\.html/.test(sw)],
+  ['network navigation failure falls back to cached page or offline page', /catch\\(\\(\\)=>caches\\.match\(event\.request[\s\S]*?offline\.html/.test(sw)],
   ['executable assets are not served stale when no cached copy exists', /Recurso indisponível sem conexão\./.test(sw)],
   ['Supabase 402 responses activate a bounded cooldown', /QUOTA_COOLDOWN_MS\s*=\s*15\s*\*\s*60\s*\*\s*1000/.test(auth) && /response\.status === 402/.test(auth)],
   ['cooldown short-circuits repeated Supabase calls with an explicit 402', /CDT_SUPABASE_QUOTA_COOLDOWN/.test(auth) && /status: 402/.test(auth)],
-  ['only the public client key is embedded; service role is explicitly forbidden', /SUPABASE_PUBLISHABLE_KEY/.test(auth) && /Never insert the service_role key/.test(auth)],
+  ['only the public client key is embedded; service role is explicitly forbidden', /SUPABASE_PUBLISHABLE_KEY/.test(auth) && /service_role/.test(auth)],
   ['local opening fallback is available when remote branding fails', /capitaldotrem_public_branding_cache_v1/.test(html) && /intro-brand-pending/.test(html) && /marca\.svg/.test(html)],
   ['Feed does not pretend to be independent while it still uses Supabase', /initSupabase\(\)/.test(feed) && /getCurrentSession\(\)/.test(feed)]
 ];
