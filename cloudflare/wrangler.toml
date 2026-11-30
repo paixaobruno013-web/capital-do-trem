@@ -7,6 +7,7 @@ compatibility_date = "2026-11-30"
 binding = "DB"
 database_name = "capital-do-trem"
 database_id = "PREENCHER_APOS_CRIAR_D1"
+migrations_dir = "migrations"
 
 [[r2_buckets]]
 binding = "MEDIA"
