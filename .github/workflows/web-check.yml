@@ -226,6 +226,10 @@ jobs:
 
       - name: Check screen organization
         run: node scripts/check-screen-organization.mjs
+      - name: Verificar experiência completa do catálogo musical
+        run: node scripts/check-music-experience.mjs
+      - name: Verificar recursos locais sem conexão
+        run: node scripts/check-offline-experience.mjs
       - name: Verificar modernização visual de Música e FALA UAI
         run: node scripts/check-modern-ui.mjs
       - name: Verificar estabilidade do envio e reprodução de músicas
