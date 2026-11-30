@@ -708,33 +708,80 @@ async function loadChatModeration(){
  }catch(error){area.replaceChildren(node('p','muted','Não foi possível carregar a moderação do Koe Fala Tu agora. Confira a conexão e as permissões do banco e tente atualizar a fila.'));}
 }
 
+let privateGalleryObserver=null;
 async function loadPrivateGallery(){
  const area=document.getElementById('private-gallery-list');
  const status=document.getElementById('private-gallery-status');
+ privateGalleryObserver?.disconnect();privateGalleryObserver=null;
  area.replaceChildren();status.textContent='Carregando conteúdo privado…';
  try{
   const items=await auth.getAdminPrivateGallery();
   if(!items.length){area.append(node('p','muted','O álbum está vazio no momento.'));status.textContent='Nenhuma foto ou vídeo ativo. Os itens expiram em 48 horas.';return;}
+  const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+   for(const entry of entries){if(!entry.isIntersecting)continue;const task=entry.target.__loadPrivateMedia;observer.unobserve(entry.target);if(task)task();}
+  },{rootMargin:'260px 0px',threshold:0}):null;
+  privateGalleryObserver=observer;
   for(const item of items){
    const card=node('article','private-gallery-card');
-   const media=item.mime_type.startsWith('video/')?node('video',''):node('img','');
-   media.src=item.signed_url;
-   if(media.tagName==='VIDEO'){media.controls=true;media.playsInline=true;media.preload='metadata';media.setAttribute('aria-label','Vídeo privado enviado por '+(item.sender_display_name||'Participante'));}
-   else {media.alt='Foto privada enviada por '+(item.sender_display_name||'Participante');media.loading='lazy';}
+   const isVideo=item.mime_type.startsWith('video/');
+   const media=node(isVideo?'video':'img','');
+   let signedUrl='';
+   let loadingPromise=null;
+   const open=node('a','btn secondary','Abrir mídia');
+   open.target='_blank';open.rel='noopener noreferrer';open.setAttribute('aria-disabled','true');
+   open.addEventListener('click',event=>{if(!signedUrl){event.preventDefault();}});
+   const mediaStatus=node('p','meta','');
+   const loadMedia=async()=>{
+    if(signedUrl)return signedUrl;
+    if(loadingPromise)return loadingPromise;
+    loadingPromise=(async()=>{
+     try{
+      const url=await auth.getAdminPrivateGalleryItemUrl(item.storage_path);
+      signedUrl=url;open.href=url;open.removeAttribute('aria-disabled');
+      media.src=url;
+      if(isVideo){media.preload='metadata';media.load();}
+      return url;
+     }catch(error){
+      mediaStatus.textContent=error?.message||'Não foi possível carregar esta mídia.';
+      throw error;
+     }finally{loadingPromise=null;}
+    })();
+    return loadingPromise;
+   };
+   if(isVideo){
+    media.controls=true;media.playsInline=true;media.preload='none';
+    media.setAttribute('aria-label','Vídeo privado enviado por '+(item.sender_display_name||'Participante'));
+    const loadButton=node('button','secondary','▶ Carregar vídeo');
+    loadButton.type='button';
+    loadButton.addEventListener('click',async()=>{
+     loadButton.disabled=true;loadButton.textContent='Carregando vídeo…';
+     try{await loadMedia();loadButton.remove();mediaStatus.textContent='Vídeo pronto. Toque em reproduzir para assistir.';}
+     catch{loadButton.disabled=false;loadButton.textContent='Tentar carregar vídeo novamente';}
+    });
+    card.append(media,loadButton);
+   }else{
+    media.alt='Foto privada enviada por '+(item.sender_display_name||'Participante');
+    media.loading='lazy';media.decoding='async';
+    const schedule=()=>loadMedia().catch(()=>{});
+    if(observer){media.__loadPrivateMedia=schedule;observer.observe(media);}else schedule();
+    card.append(media);
+   }
+   media.style.cssText='display:block;width:100%;max-height:240px;object-fit:contain;border-radius:9px;background:#080808';
+   media.addEventListener('contextmenu',event=>event.preventDefault());
    const sender=node('strong','',item.sender_display_name||'Participante');
    const date=node('p','meta','Recebido em '+new Date(item.created_at).toLocaleString('pt-BR'));
    const expiry=node('p','meta','Expira em '+new Date(item.expires_at).toLocaleString('pt-BR'));
    const actions=node('div','actions');
-   const open=node('a','btn secondary','Abrir mídia');open.href=item.signed_url;open.target='_blank';open.rel='noopener noreferrer';
-   const remove=node('button','secondary','Excluir');remove.addEventListener('click',async()=>{
+   const remove=node('button','secondary','Excluir');
+   remove.addEventListener('click',async()=>{
     if(!window.confirm('Excluir definitivamente esta mídia do álbum privado?'))return;
     remove.disabled=true;
     try{await auth.deleteAdminPrivateGalleryItem(item.id);await loadPrivateGallery();}
     catch(error){status.textContent=error?.message||'Não foi possível excluir esta mídia.';remove.disabled=false;}
    });
-   actions.append(open,remove);card.append(media,sender,date,expiry,actions);area.append(card);
+   actions.append(open,remove);card.append(sender,date,expiry,mediaStatus,actions);area.append(card);
   }
-  status.textContent=items.length+' arquivo(s) privado(s) ativo(s). Links temporários expiram em 15 minutos; o conteúdo expira em 48 horas.';
+  status.textContent=items.length+' arquivo(s) privado(s) ativo(s). Fotos geram link temporário ao se aproximarem da tela; vídeos somente quando solicitados. Os links expiram em 15 minutos e o conteúdo em 48 horas.';
  }catch(error){area.replaceChildren(node('p','muted','Não foi possível abrir o álbum.'));status.textContent=error?.message||'Falha ao carregar o álbum privado.';}
 }
 const privateGalleryFile=document.getElementById('private-gallery-file');
