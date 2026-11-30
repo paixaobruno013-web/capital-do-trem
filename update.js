@@ -179,7 +179,7 @@
    if(!navigator.onLine){backendRestricted=false;backendStatus=null;throw new Error('Dispositivo sem rede');}
    const response=await fetch('https://zmjxkfjzrbbxyvgkwirv.supabase.co/auth/v1/health?cdt_probe='+Date.now(),{
     method:'GET',mode:'cors',cache:'no-store',credentials:'omit',redirect:'follow',
-    headers:{apikey:'sb_publishable_FLbDg6UCePQHb7s0wkywng_J9pNKls'},signal:controller.signal
+    headers:{apikey:'sb_publishable_FLbDg6UCePQHb7s0wkywng_J9pNKlsP'},signal:controller.signal
    });
    // Qualquer resposta HTTP confirma que a internet funciona. HTTP 402/5xx indica
    // indisponibilidade do backend, não falta de internet no aparelho.
