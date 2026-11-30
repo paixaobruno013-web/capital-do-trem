@@ -602,6 +602,21 @@ export async function getSongPlaybackUrl(songId) {
   return data.signedUrl;
 }
 
+// Gera o link de download somente quando a pessoa toca em “Baixar música”.
+export async function getSongDownloadUrl(songId) {
+  const supabase = initSupabase();
+  if (!songId) throw new Error('Música sem identificador.');
+  const { data: song, error: songError } = await supabase.from('songs')
+    .select('storage_path').eq('id', songId).eq('status', 'published').maybeSingle();
+  if (songError) throw songError;
+  if (!song?.storage_path) throw new Error('Esta música não está disponível para download.');
+  const { data, error } = await supabase.storage.from('capital-do-trem-audio')
+    .createSignedUrl(song.storage_path, 60 * 60, { download: true });
+  if (error) throw error;
+  if (!data?.signedUrl) throw new Error('Não foi possível preparar o download desta música.');
+  return data.signedUrl;
+}
+
 export async function uploadMySong({ file, title, artistName, producerName = '', description = '', onProgress = null }) {
   const supabase = initSupabase();
   const { data: { user }, error: userError } = await supabase.auth.getUser();
@@ -760,15 +775,11 @@ export async function getPublishedSongs() {
   for (let from = 0; from < items.length; from += pageSize) {
     const batch = items.slice(from, from + pageSize);
     const paths = batch.map(song => song.storage_path);
-    // A reprodução é essencial para selecionar uma faixa no Feed e nos Stories.
-    // O link de download é complementar: uma falha nele não pode bloquear o catálogo.
-    const [streamResult, downloadResult] = await Promise.all([
-      storage.createSignedUrls(paths, 60 * 60),
-      storage.createSignedUrls(paths, 60 * 60, { download: true }).catch(error => ({ data: null, error }))
-    ]);
-    if (streamResult.error) throw streamResult.error;
-    const signedByPath = new Map((streamResult.data || []).map(item => [item.path, item.signedUrl]));
-    const downloadByPath = new Map((downloadResult.data || []).map(item => [item.path, item.signedUrl]));
+    // O catálogo prepara apenas links de reprodução. Links de download são
+    // assinados sob demanda, quando a pessoa solicita baixar uma faixa.
+    const { data: streamData, error: streamError } = await storage.createSignedUrls(paths, 60 * 60);
+    if (streamError) throw streamError;
+    const signedByPath = new Map((streamData || []).map(item => [item.path, item.signedUrl]));
     for (const song of batch) {
       const audioUrl = signedByPath.get(song.storage_path);
       // Uma falha isolada ao gerar o link de download não deve esconder uma
@@ -780,8 +791,7 @@ export async function getPublishedSongs() {
         artist_name:song.artist_name,
         producer_name:song.producer_name || '',
         description:song.description,
-        audio_url:audioUrl,
-        download_url:downloadByPath.get(song.storage_path) || audioUrl
+        audio_url:audioUrl
       });
     }
   }
