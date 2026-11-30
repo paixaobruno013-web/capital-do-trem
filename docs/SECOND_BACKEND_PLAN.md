@@ -98,3 +98,27 @@ Não habilitar escrita dupla no app ainda. Sem mecanismo de outbox/idempotência
 - Supabase de produção: preservado e não alterado por este trabalho.
 - Appwrite/R2: ainda não provisionados; aguardam criação/conexão das contas pelo proprietário.
 - Aplicativo de produção: continua usando Supabase.
+
+
+## Trilhos de entrega: Android APK e iPhone Safari/PWA
+
+As duas experiências serão validadas separadamente, mantendo o backend alternativo isolado até a homologação.
+
+### Android APK
+- Compilar com Capacitor/Android SDK em CI e validar instalação/abertura em aparelho real antes de chamar qualquer pacote de definitivo.
+- Gerar APK assinado somente com keystore e senha guardadas em GitHub Actions Secrets; nunca gravar credenciais no repositório ou em logs.
+- Validar assinatura, package id, versão, permissões, abertura a frio, retomada após câmera/seletor de arquivos, reprodução de áudio e atualização/rollback.
+- Não distribuir pacote de teste como versão final. A chave de assinatura deve ser preservada com backup seguro pelo proprietário; sem ela, atualizações futuras podem não instalar sobre a versão já distribuída.
+
+### iPhone Safari/PWA
+- A trilha de iPhone é a PWA aberta no Safari e adicionada à Tela de Início; isso não é um APK nem um aplicativo iOS nativo assinado.
+- Validar manifesto, ícone Apple touch, safe areas, instalação, login, navegação, cache/offline e retorno de rede no Safari real em iPhone.
+- O service worker não pode armazenar respostas autenticadas, URLs com tokens ou respostas marcadas como private/no-store/no-cache.
+- Recursos exclusivos do Capacitor devem permanecer desativados no Safari. A atualização da PWA deve ocorrer por publicação web e revalidação de cache, sem tentar executar o SDK nativo.
+- Recursos de iOS nativo como push, áudio em segundo plano e APIs de sistema não podem ser prometidos apenas por existir uma PWA; devem ser testados no Safari e descritos conforme as limitações reais do iOS.
+
+### Portões de segurança comuns
+- Os testes estáticos do iOS/PWA são expostos por `npm run test:ios-pwa`; a auditoria isolada do backend por `npm run audit:backend` e `npm run test:backend-audit`.
+- Um build verde no CI não substitui instalação e teste físico em Android e iPhone.
+- Nenhum artefato é considerado definitivo antes de verificar a origem do build, assinatura Android, integridade dos arquivos, privacidade do cache e funcionamento com o backend de homologação.
+- A publicação/corte para Appwrite/R2 exige projeto de homologação do proprietário, credenciais inseridas diretamente nos segredos do provedor, testes de autorização negativos e aprovação separada. Até lá, Supabase permanece como backend de produção.
