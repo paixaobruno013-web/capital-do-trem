@@ -234,6 +234,8 @@ jobs:
         run: node scripts/check-second-line-resilience.mjs
       - name: Verificar infraestrutura alternativa Cloudflare
         run: node scripts/check-cloudflare-fallback.mjs
+      - name: Verificar schema inicial e plano de migração D1
+        run: node scripts/check-cloudflare-schema.mjs
       - name: Verificar modernização visual de Música e FALA UAI
         run: node scripts/check-modern-ui.mjs
       - name: Verificar estabilidade do envio e reprodução de músicas
