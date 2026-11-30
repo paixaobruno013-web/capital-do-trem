@@ -22,6 +22,8 @@ jobs:
           node-version: 22
       - name: Instalar dependências
         run: npm install
+      - name: Testar auditoria isolada de dependências do backend
+        run: npm run test:backend-audit
       - name: Gerar arquivos web
         run: npm run build:web
       - name: Executar auditoria estática de segurança
