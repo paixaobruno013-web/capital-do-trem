@@ -17,7 +17,7 @@ const checks = [
   ['Galeria do grupo mantém filtragem de foto e vídeo', /getChatMessages\(100\)/.test(chat) && /attachment_type/.test(chat)],
   ['Galeria privada consulta somente a conversa selecionada', /getPrivateMessages\(active\.id\)/.test(messages) && /private-media-gallery/.test(messages)],
   ['Atualização invalida cache anterior do PWA', Number(sw.match(/capital-do-trem-v(\d+)/)?.[1]||0)>=348],
-  ['catálogo de músicas continua disponível se falhar apenas o link de download', /downloadResult.*catch\(error => \(\{ data: null, error \}\)\)/s.test(auth) && /streamResult\.error/.test(auth)]
+  ['catálogo de músicas continua disponível com links de download gerados somente sob demanda', auth.includes('export async function getSongDownloadUrl') && auth.includes('createSignedUrl(song.storage_path, 60 * 60, { download: true })') && !auth.includes('downloadResult') && !auth.includes('downloadByPath') && auth.includes('createSignedUrls(paths, 60 * 60)')],
 ];
 const failed = checks.filter(([,ok])=>!ok);
 for (const [name,ok] of checks) console.log((ok?'✓ ':'✗ ')+name);
