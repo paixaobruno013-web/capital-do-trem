@@ -14,7 +14,7 @@ const checks = [
   ['service worker does not intercept cross-origin requests', /if\(url\.origin!==self\.location\.origin\) return/.test(sw)],
   ['authenticated and tokenized requests are never cached', /headers\.has\('Authorization'\)\|\|url\.search/.test(sw)],
   ['private and no-store responses are excluded from cache', /private\|no-store\|no-cache/.test(sw)],
-  ['network navigation failure falls back to cached page or offline page', /catch\\(\\(\\)=>caches\\.match\(event\.request[\s\S]*?offline\.html/.test(sw)],
+  ['network navigation failure falls back to cached page or offline page', sw.includes("catch(()=>caches.match(event.request") && sw.includes("caches.match('./offline.html')")],
   ['executable assets are not served stale when no cached copy exists', /Recurso indisponível sem conexão\./.test(sw)],
   ['Supabase 402 responses activate a bounded cooldown', /QUOTA_COOLDOWN_MS\s*=\s*15\s*\*\s*60\s*\*\s*1000/.test(auth) && /response\.status === 402/.test(auth)],
   ['cooldown short-circuits repeated Supabase calls with an explicit 402', /CDT_SUPABASE_QUOTA_COOLDOWN/.test(auth) && /status: 402/.test(auth)],
