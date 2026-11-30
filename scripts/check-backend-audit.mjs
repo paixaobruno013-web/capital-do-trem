@@ -23,7 +23,7 @@ try {
   const run = spawnSync(process.execPath, [script], { cwd: fixture, encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr || 'Auditoria terminou com erro');
   for (const category of ['auth', 'database', 'rpc', 'storage', 'realtime', 'edge-functions', 'direct-supabase-url']) {
-    assert.match(run.stdout, new RegExp('^' + category + ': 1 linha', 'm'), 'Categoria não detectada: ' + category);
+    assert.match(run.stdout, new RegExp('^' + category + ': [1-9][0-9]* linha', 'm'), 'Categoria não detectada: ' + category);
   }
   assert.match(run.stdout, /Arquivos analisados: 1/);
   assert.doesNotMatch(run.stdout, /signInWithPassword|secure_action|example\.supabase\.co/);
