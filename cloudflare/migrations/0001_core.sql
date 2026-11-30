@@ -75,12 +75,12 @@ CREATE TABLE IF NOT EXISTS songs (
 CREATE INDEX IF NOT EXISTS songs_status_created_idx ON songs(status,created_at DESC);
 CREATE INDEX IF NOT EXISTS songs_user_created_idx ON songs(user_id,created_at DESC);
 CREATE TABLE IF NOT EXISTS song_likes (
-  song_id TEXT NOT NULL, user_id TEXT NOT NULL,
+  song_id TEXT NOT NULL REFERENCES songs(id) ON DELETE CASCADE, user_id TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   PRIMARY KEY(song_id,user_id)
 );
 CREATE TABLE IF NOT EXISTS song_comments (
-  id TEXT PRIMARY KEY, song_id TEXT NOT NULL, author_id TEXT NOT NULL,
+  id TEXT PRIMARY KEY, song_id TEXT NOT NULL REFERENCES songs(id) ON DELETE CASCADE, author_id TEXT NOT NULL,
   author_name TEXT NOT NULL DEFAULT 'Usuário Uai',
   content TEXT NOT NULL CHECK(length(content) BETWEEN 1 AND 1000),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
@@ -108,7 +108,7 @@ CREATE TABLE IF NOT EXISTS private_conversations (
 CREATE INDEX IF NOT EXISTS private_conversations_one_idx ON private_conversations(participant_one,status,updated_at DESC);
 CREATE INDEX IF NOT EXISTS private_conversations_two_idx ON private_conversations(participant_two,status,updated_at DESC);
 CREATE TABLE IF NOT EXISTS private_messages (
-  id TEXT PRIMARY KEY, conversation_id TEXT NOT NULL, sender_id TEXT NOT NULL,
+  id TEXT PRIMARY KEY, conversation_id TEXT NOT NULL REFERENCES private_conversations(id) ON DELETE CASCADE, sender_id TEXT NOT NULL,
   content TEXT NOT NULL CHECK(length(content) BETWEEN 1 AND 2000),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
@@ -148,31 +148,31 @@ CREATE TABLE IF NOT EXISTS playlists (
 CREATE UNIQUE INDEX IF NOT EXISTS playlists_owner_name_unique ON playlists(user_id,lower(name));
 CREATE INDEX IF NOT EXISTS playlists_owner_updated_idx ON playlists(user_id,updated_at DESC);
 CREATE TABLE IF NOT EXISTS playlist_songs (
-  playlist_id TEXT NOT NULL, song_id TEXT NOT NULL,
+  playlist_id TEXT NOT NULL REFERENCES playlists(id) ON DELETE CASCADE, song_id TEXT NOT NULL REFERENCES songs(id) ON DELETE CASCADE,
   position INTEGER NOT NULL DEFAULT 0 CHECK(position >= 0),
   added_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   PRIMARY KEY(playlist_id,song_id)
 );
 CREATE INDEX IF NOT EXISTS playlist_songs_order_idx ON playlist_songs(playlist_id,position,added_at);
 CREATE TABLE IF NOT EXISTS post_likes (
-  post_id TEXT NOT NULL, user_id TEXT NOT NULL,
+  post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE, user_id TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   PRIMARY KEY(post_id,user_id)
 );
 CREATE TABLE IF NOT EXISTS post_comments (
-  id TEXT PRIMARY KEY, post_id TEXT NOT NULL, author_id TEXT NOT NULL,
+  id TEXT PRIMARY KEY, post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE, author_id TEXT NOT NULL,
   author_name TEXT NOT NULL DEFAULT 'Usuário Uai',
   content TEXT NOT NULL CHECK(length(content) BETWEEN 1 AND 1000),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 CREATE INDEX IF NOT EXISTS post_comments_post_created_idx ON post_comments(post_id,created_at);
 CREATE TABLE IF NOT EXISTS saved_posts (
-  user_id TEXT NOT NULL, post_id TEXT NOT NULL,
+  user_id TEXT NOT NULL, post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   PRIMARY KEY(user_id,post_id)
 );
 CREATE TABLE IF NOT EXISTS post_mentions (
-  post_id TEXT NOT NULL, mentioned_user_id TEXT NOT NULL, mentioned_by TEXT NOT NULL,
+  post_id TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE, mentioned_user_id TEXT NOT NULL, mentioned_by TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   PRIMARY KEY(post_id,mentioned_user_id), CHECK(mentioned_user_id <> mentioned_by)
 );
