@@ -13,7 +13,8 @@
     "test:chat": "node scripts/check-chat-controls.mjs && node scripts/check-chat-attachments.mjs && node scripts/check-view-once-chat.mjs && node scripts/check-chat-media-download-guard.mjs && node scripts/check-playlists-fala-uai.mjs",
     "test:music": "node scripts/check-music-experience.mjs",
     "test:live-update": "node scripts/check-live-update.mjs",
-    "audit:backend": "node scripts/audit-backend-dependencies.mjs"
+    "audit:backend": "node scripts/audit-backend-dependencies.mjs",
+    "test:backend-audit": "node scripts/check-backend-audit.mjs"
   },
   "dependencies": {
     "@capacitor/android": "8.6.0",
