@@ -2,11 +2,11 @@ name = "capital-do-trem-api"
 main = "src/index.js"
 compatibility_date = "2026-11-30"
 
-# Antes do deploy, criar o banco D1 e o bucket R2 e preencher o database_id.
+# Banco D1 criado na conta Cloudflare para a segunda linha.
 [[d1_databases]]
 binding = "DB"
 database_name = "capital-do-trem"
-database_id = "PREENCHER_APOS_CRIAR_D1"
+database_id = "42148fa2-a8f3-4dd7-9a10-4e6fbb4a7fb0"
 migrations_dir = "migrations"
 
 [[r2_buckets]]
