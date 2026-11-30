@@ -35,3 +35,7 @@ Esta pasta inicia a infraestrutura alternativa do CAPITAL DO TREM. Ela é separa
 - Mídia privada deve usar URLs assinadas e expiração curta.
 - Só considerar a segunda linha independente após os módulos essenciais deixarem de chamar o Supabase e os testes reais passarem.
 - Se a conta Cloudflare exigir ação do proprietário, solicitar apenas a etapa necessária; nunca pedir senha ou token no chat.
+
+## Validação automatizada
+
+O workflow `web-check.yml` executa `scripts/check-cloudflare-fallback.mjs` para validar o endpoint de saúde, bindings D1/R2 e a separação em relação ao Supabase. Essa checagem é estática; não substitui provisionamento nem teste real na conta Cloudflare.
