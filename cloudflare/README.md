@@ -7,6 +7,7 @@ Esta pasta prepara a infraestrutura alternativa do CAPITAL DO TREM, separada do 
 - Worker: endpoint `GET /api/health`.
 - Autenticação: primeira implementação de verificação de ID tokens Firebase (RS256/JWKS), com validação de issuer, audience, expiração, emissão, subject e auth_time.
 - Perfil: endpoints protegidos `GET /api/me/profile` e `PATCH /api/me/profile`; o cliente não escolhe o user_id e não pode alterar account_type nem campos administrativos.
+- Feed: endpoint público somente de leitura `GET /api/feed`, com paginação, limite de 30 itens e filtro obrigatório para publicações publicadas de perfis públicos.
 - CORS: lista restrita de origens web/Capacitor; preflight OPTIONS validado.
 - D1: binding `DB` configurado no `wrangler.toml` para o banco `capital-do-trem`, criado pelo proprietário na Cloudflare.
 - Schema: duas migrations versionadas, com 32 tabelas e índices; ainda não aplicadas ao banco remoto.
