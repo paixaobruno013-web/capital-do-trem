@@ -78,7 +78,7 @@ try {
     method: "OPTIONS", headers: { origin: "https://paixaobruno013-web.github.io", "access-control-request-method": "DELETE" }
   }), { DB: database });
   assert.equal(deletePreflight.status, 204);
-  assert.match(deletePreflight.headers.get("access-control-allow-methods") || "", /\\bDELETE\\b/);
+  assert.match(deletePreflight.headers.get("access-control-allow-methods") || "", /\bDELETE\b/);
 
   const comments = await worker.fetch(new Request("https://api.example.test/api/posts/post-1/comments"), { DB: database });
   assert.equal(comments.status, 200);
