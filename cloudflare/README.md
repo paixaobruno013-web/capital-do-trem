@@ -11,7 +11,7 @@ Esta pasta prepara a infraestrutura alternativa do CAPITAL DO TREM, separada do 
 - CORS: lista restrita de origens web/Capacitor; preflight OPTIONS validado.
 - D1: binding `DB` configurado no `wrangler.toml` para o banco `capital-do-trem`, criado pelo proprietário na Cloudflare.
 - Schema: duas migrations versionadas, com 32 tabelas e índices; ainda não aplicadas ao banco remoto.
-- Testes: testes automatizados do Worker incluem health, falta de D1, bloqueio anônimo, CORS, assinatura JWT e rejeição de audience incorreta. A execução no GitHub Actions ainda precisa ser confirmada.
+- Testes: testes automatizados do Worker incluem health, falta de D1, bloqueio anônimo, CORS, assinatura JWT, rejeição de audience incorreta, bloqueio de autoelevação administrativa e paginação/privacidade do Feed. A execução completa do GitHub Actions passou com 66/66 etapas no commit `de5989e`; isso valida o código no CI, não a publicação nem o ambiente real.
 - R2: deliberadamente fora da configuração porque a ativação apresentada ao proprietário exigia uma etapa de assinatura/cartão. Não ativar nem adicionar cartão.
 - Feed, Stories, músicas, chat e mídia: ainda não migrados funcionalmente.
 - Worker: ainda não publicado; o endpoint de saúde ainda não foi testado ao vivo.
