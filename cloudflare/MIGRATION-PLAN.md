@@ -14,11 +14,11 @@ O snapshot supabase/schema.sql e as migrations incrementais mostram estas áreas
 - Recursos adicionais: eventos, tópicos de discussão, presença, instalações, galeria privada, transmissões e gravações.
 
 ## Componentes propostos
-- Cloudflare Worker: única API pública; autentica cada pedido, valida payloads, aplica autorização por dono/papel e registra auditoria.
+- Cloudflare Worker: única API pública; a primeira verificação de ID tokens Firebase (RS256/JWKS) e a API protegida de perfil foram implementadas no código. As demais rotas ainda precisam de autenticação/autorização por dono/papel, validação de payloads e auditoria.
 - D1: dados relacionais. As migrations 0001 e 0002 preparam 32 tabelas sem expor D1 ao navegador.
 - Armazenamento de mídia: ainda sem provedor definido. R2 não será ativado enquanto exigir assinatura/cartão; não usar URLs públicas improvisadas nem gravar mídia sensível em D1.
 - Durable Objects/WebSockets: presença e mensagens em tempo real, depois que os fluxos de autorização estiverem implementados.
-- Autenticação (candidata): Firebase Authentication no plano Spark, somente para identidade (e-mail/senha e Google); não usar Firestore, Storage nem SMS. A documentação oficial informa que o Spark não exige meio de pagamento para os produtos sem custo. A escolha ainda depende de criar/configurar o projeto Firebase do proprietário. O Worker deverá validar cada ID token (RS256, kid, exp, iat, aud, iss, sub e auth_time) antes de acessar D1. Não reutilizar tokens Supabase, não armazenar senhas em texto puro e não colocar segredos no APK.
+- Autenticação (implementação inicial no código): Firebase Authentication no plano Spark, somente para identidade (e-mail/senha e Google); não usar Firestore, Storage nem SMS. O Worker usa `jose` com JWKS remoto e valida assinatura RS256, issuer, audience, exp, iat, sub e auth_time. Ainda falta o proprietário criar/configurar o projeto Firebase, definir `FIREBASE_PROJECT_ID` no Worker e executar testes reais no ambiente Cloudflare. Não reutilizar tokens Supabase, não armazenar senhas em texto puro e não colocar segredos no APK.
 
 ## Fases e critérios de saída
 1. Provisionamento: D1 já foi criado na conta Cloudflare; falta aplicar migrations, publicar Worker e confirmar /api/health. Armazenamento de mídia fica separado até existir opção gratuita sem cartão.
@@ -57,4 +57,4 @@ Referências oficiais:
 - Logar IDs de requisição e eventos de segurança sem registrar senha, token ou conteúdo privado.
 
 ## Estado atual honesto
-As duas migrations D1 estão versionadas e cobrem 32 tabelas; não foram aplicadas ao banco. O D1 já foi criado na conta Cloudflare, mas o Worker não foi publicado e /api/health não foi testado ao vivo. O armazenamento de mídia permanece sem provedor escolhido. A aplicação continua dependente do Supabase nos módulos existentes. Nenhuma independência ou prontidão está sendo declarada.
+As duas migrations D1 estão versionadas e cobrem 32 tabelas; não foram aplicadas ao banco. O Worker agora tem autenticação Firebase inicial e API de perfil no código, mas ainda não foi publicado; /api/health não foi testado ao vivo. A execução dos testes no CI precisa ser confirmada. O armazenamento de mídia permanece sem provedor escolhido. A aplicação continua dependente do Supabase nos módulos existentes. Nenhuma independência ou prontidão está sendo declarada.
