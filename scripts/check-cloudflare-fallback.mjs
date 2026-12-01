@@ -10,7 +10,7 @@ const [worker, config, guide] = await Promise.all([
 const checks = [
   ['Worker exposes a health endpoint', /url\.pathname === "\/api\/health"/.test(worker)],
   ['health check verifies D1 with a real query', /SELECT 1 AS ready/.test(worker)],
-  ['unconfigured infrastructure fails closed with 503', /state: "not_configured"/.test(worker) && /\}, 503\)/.test(worker)],
+  ['unconfigured infrastructure fails closed with 503', /state: "not_configured"/.test(worker) && /\}, 503, request\)/.test(worker)],
   ['database failures do not masquerade as healthy', /state: "database_unavailable"/.test(worker)],
   ['D1 binding is declared', /binding = "DB"/.test(config)],
   ['second line does not require paid R2 activation', !/binding = "MEDIA"/.test(config) && /media: "not_configured"/.test(worker)],
