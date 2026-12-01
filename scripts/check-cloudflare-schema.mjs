@@ -13,6 +13,11 @@ for (const table of required) assert.match(combinedMigration,new RegExp('CREATE 
 assert.match(config,/binding = "DB"/);
 assert.doesNotMatch(config,/binding = "MEDIA"/);
 assert.match(worker,/\/api\/health/);
+assert.match(worker,/jwtVerify\(token, FIREBASE_KEYS/,'Worker deve verificar tokens Firebase com jose');
+assert.match(worker,/algorithms: \["RS256"\]/,'Somente RS256 deve ser aceito');
+assert.match(worker,/issuer: FIREBASE_ISSUER\(projectId\)/,'Issuer Firebase deve ser validado');
+assert.match(worker,/audience: projectId/,'Audience Firebase deve ser validada');
+assert.match(worker,/url\.pathname === "\/api\/me\/profile"/,'API protegida de perfil ausente');
 assert.match(plan,/não foi aplicada a um banco/i);
 assert.doesNotMatch(migration,/service_role|SUPABASE_SERVICE_ROLE/i);
 console.log(required.length+'/32 tabelas previstas nas migrations D1; bindings, health check e limites documentados.');
