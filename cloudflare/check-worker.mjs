@@ -40,13 +40,20 @@ const database = {
 
 const health = await worker.fetch(
   new Request("https://api.example.test/api/health"),
-  { DB: database }
+  { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem" }
 );
 assert.equal(health.status, 200);
 const healthBody = await health.json();
 assert.equal(healthBody.database, "reachable");
 assert.equal(healthBody.schema, "ready");
 assert.equal(healthBody.tables_found, REQUIRED_TABLES.length);
+
+const authMissingHealth = await worker.fetch(
+  new Request("https://api.example.test/api/health"),
+  { DB: database }
+);
+assert.equal(authMissingHealth.status, 503);
+assert.equal((await authMissingHealth.json()).state, "auth_not_configured");
 
 const noDatabase = await worker.fetch(
   new Request("https://api.example.test/api/health"),
