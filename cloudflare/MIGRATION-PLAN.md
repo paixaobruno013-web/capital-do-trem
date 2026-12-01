@@ -23,7 +23,7 @@ O snapshot supabase/schema.sql e as migrations incrementais mostram estas áreas
 ## Fases e critérios de saída
 1. Provisionamento: D1 já foi criado na conta Cloudflare; falta aplicar migrations, publicar Worker e confirmar /api/health. Armazenamento de mídia fica separado até existir opção gratuita sem cartão.
 2. Autenticação: cadastro/login, verificação de e-mail, recuperação, sessões seguras, logout e revogação; testes de acesso anônimo, usuário comum e administrador.
-3. Perfis e Feed: leitura pública somente do conteúdo publicado; escrita/edição/exclusão apenas pelo dono, com controles administrativos separados; mídia privada não pode ser acessada por URL previsível.
+3. Perfis e Feed: leitura pública paginada do conteúdo publicado de perfis públicos implementada no Worker; falta integrar a tela do app e implementar escrita/edição/exclusão apenas pelo dono, com controles administrativos separados; mídia privada não pode ser acessada por URL previsível.
 4. Stories e música: expiração real, uploads com limites de tamanho/MIME, aprovação e rejeição de faixas, playlists e player persistente.
 5. Chat: isolamento entre conversas, convites/aceite, bloqueios, moderação, anexos e WebSocket autenticado; testar tentativa de leitura por terceiro.
 6. Migração de dados: exportar do Supabase apenas quando disponível, importar em lote com contagens e checksums, manter cópia de segurança e relatório de divergências. Não apagar a origem.
