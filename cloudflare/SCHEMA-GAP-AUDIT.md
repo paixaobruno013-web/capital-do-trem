@@ -40,3 +40,11 @@ A presença de tabelas não significa que os recursos estejam implementados:
 - A autenticação Firebase ainda depende da criação/configuração do projeto e do `FIREBASE_PROJECT_ID` no ambiente Cloudflare.
 - O Feed, perfis, música, chat e mídia ainda não foram integrados funcionalmente à interface do aplicativo; os módulos atuais continuam usando Supabase.
 - Não há independência confirmada nem liberação para o público. A branch principal permanece intacta.
+
+## Avanço do cliente isolado — 01/12/2026
+
+- Foi criado `cloudflare-client.mjs`, um cliente HTTP isolado para as rotas existentes do Worker: saúde, Feed público paginado, perfil público/privado, criação de publicação, curtidas e comentários.
+- O cliente exige HTTPS para hosts remotos, recebe o token Firebase por função injetada, não armazena credenciais e não inicializa nem modifica o Supabase.
+- O arquivo foi incluído no pacote web preparado pelo build. O teste `scripts/check-cloudflare-client.mjs` cobre rotas, token, validação de IDs, falhas HTTP e ausência de sessão.
+- O workflow executou com sucesso no run 3134, commit `b5e59379480ab2320e0ca4acb9dd7df0e6c121d1`: https://github.com/paixaobruno013-web/capital-do-trem/actions/runs/46665072386
+- Limite importante: o cliente ainda não é importado pelas telas do aplicativo e não há URL de Worker nem sessão Firebase de produção. Portanto, esse avanço é preparação testada, não integração ativa nem contingência operacional.
