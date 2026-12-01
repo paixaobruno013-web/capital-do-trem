@@ -1,13 +1,15 @@
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
-const [migration, worker, config, plan] = await Promise.all([
+const [migration, migration2, worker, config, plan] = await Promise.all([
   readFile('cloudflare/migrations/0001_core.sql','utf8'),
+  readFile('cloudflare/migrations/0002_complete_schema_gaps.sql','utf8'),
   readFile('cloudflare/src/index.js','utf8'),
   readFile('cloudflare/wrangler.toml','utf8'),
   readFile('cloudflare/MIGRATION-PLAN.md','utf8')
 ]);
 const required = ['profiles','admin_users','artists','events','posts','site_settings','songs','song_likes','song_comments','chat_messages','private_conversations','private_messages','private_blocks','admin_stories','user_stories','playlists','playlist_songs','post_likes','post_comments','saved_posts','post_mentions','chat_group_members','app_installations','user_presence','calls','call_participants','call_invites','private_gallery_items','supporter_media','discussion_topics','discussion_topic_members','discussion_topic_messages'];
-for (const table of required) assert.match(migration,new RegExp('CREATE TABLE IF NOT EXISTS '+table+'\\b','i'),'Tabela ausente: '+table);
+const combinedMigration = migration + '\\n' + migration2;
+for (const table of required) assert.match(combinedMigration,new RegExp('CREATE TABLE IF NOT EXISTS '+table+'\\b','i'),'Tabela ausente: '+table);
 assert.match(config,/binding = "DB"/);
 assert.doesNotMatch(config,/binding = "MEDIA"/);
 assert.match(worker,/\/api\/health/);
