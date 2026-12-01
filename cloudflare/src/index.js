@@ -49,8 +49,10 @@ async function authenticate(request, env) {
       audience: projectId,
       requiredClaims: ["sub", "iat", "exp", "auth_time"]
     });
+    const now = Math.floor(Date.now() / 1000);
     if (typeof payload.sub !== "string" || payload.sub.length < 1 || payload.sub.length > 128) return null;
-    if (typeof payload.auth_time !== "number" || payload.auth_time > Math.floor(Date.now() / 1000)) return null;
+    if (typeof payload.iat !== "number" || payload.iat > now + 60) return null;
+    if (typeof payload.auth_time !== "number" || payload.auth_time > now + 60) return null;
     return { userId: payload.sub };
   } catch {
     return null;
