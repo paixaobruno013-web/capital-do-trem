@@ -18,7 +18,7 @@ O snapshot supabase/schema.sql e as migrations incrementais mostram estas áreas
 - D1: dados relacionais. As migrations 0001 e 0002 preparam 32 tabelas sem expor D1 ao navegador.
 - Armazenamento de mídia: ainda sem provedor definido. R2 não será ativado enquanto exigir assinatura/cartão; não usar URLs públicas improvisadas nem gravar mídia sensível em D1.
 - Durable Objects/WebSockets: presença e mensagens em tempo real, depois que os fluxos de autorização estiverem implementados.
-- Serviço de autenticação: decisão obrigatória antes de habilitar endpoints. Não reutilizar tokens Supabase, não armazenar senhas em texto puro e não colocar segredos no APK. Precisamos definir provedor, verificação de e-mail, recuperação de conta, sessão e revogação.
+- Autenticação (candidata): Firebase Authentication no plano Spark, somente para identidade (e-mail/senha e Google); não usar Firestore, Storage nem SMS. A documentação oficial informa que o Spark não exige meio de pagamento para os produtos sem custo. A escolha ainda depende de criar/configurar o projeto Firebase do proprietário. O Worker deverá validar cada ID token (RS256, kid, exp, iat, aud, iss, sub e auth_time) antes de acessar D1. Não reutilizar tokens Supabase, não armazenar senhas em texto puro e não colocar segredos no APK.
 
 ## Fases e critérios de saída
 1. Provisionamento: D1 já foi criado na conta Cloudflare; falta aplicar migrations, publicar Worker e confirmar /api/health. Armazenamento de mídia fica separado até existir opção gratuita sem cartão.
@@ -38,6 +38,14 @@ Perfis, administradores, artistas, eventos, publicações, configurações, cat�
 
 ## Ainda não implementado funcionalmente
 Mídias de Feed e suas relações completas, anexos de chat, autorização e armazenamento da galeria privada de 48h, moderação avançada, chamadas de voz/vídeo (pausadas), transmissões ao vivo/gravações, APIs de tópicos e administração de apoiadores. Parte das tabelas já existe, mas nenhum desses fluxos deve ser considerado migrado sem endpoints e testes.
+
+## Configuração pendente de autenticação
+O Firebase Auth Spark é a opção candidata porque oferece autenticação por e-mail e provedores sociais no plano sem custo, sem exigir cartão para esses recursos. O app deverá usar Firebase apenas como emissor de identidade; os dados de negócio continuam no D1 e a mídia não vai para Firebase Storage. O projeto Firebase, domínio autorizado, métodos de login, API key pública e Project ID ainda não foram configurados. Não implementar endpoints protegidos até concluir a validação de tokens no Worker.
+
+Referências oficiais:
+- https://firebase.google.com/docs/projects/billing/firebase-pricing-plans
+- https://firebase.google.com/docs/auth/admin/verify-id-tokens
+- https://firebase.google.com/docs/reference/rest/auth/
 
 ## Segurança obrigatória
 - Nunca confiar em user_id, papel de administrador ou propriedade enviados pelo navegador.
