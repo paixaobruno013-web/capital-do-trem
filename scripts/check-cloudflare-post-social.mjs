@@ -51,6 +51,14 @@ try {
     .setExpirationTime(now + 3600)
     .sign(privateKey);
 
+  const malformedLikeId = await worker.fetch(new Request("https://api.example.test/api/posts/%ZZ/like"), { DB: database });
+  assert.equal(malformedLikeId.status, 400);
+  assert.equal((await malformedLikeId.json()).error, "invalid_post_id");
+
+  const malformedCommentId = await worker.fetch(new Request("https://api.example.test/api/posts/%ZZ/comments"), { DB: database });
+  assert.equal(malformedCommentId.status, 400);
+  assert.equal((await malformedCommentId.json()).error, "invalid_post_id");
+
   const social = await worker.fetch(new Request("https://api.example.test/api/posts/post-1/like"), { DB: database });
   assert.equal(social.status, 200);
   assert.equal((await social.json()).like_count, 4);
@@ -107,7 +115,7 @@ try {
   }), { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem" });
   assert.equal(forgedComment.status, 400);
 
-  console.log("Cloudflare Feed social: contagem pública, estado pessoal da curtida autenticado, CORS DELETE, curtida/descurtida e autoria dos comentários verificados.");
+  console.log("Cloudflare Feed social: contagem pública, estado pessoal da curtida autenticado, CORS DELETE, rejeição de IDs malformados, curtida/descurtida e autoria dos comentários verificados.");
 } finally {
   globalThis.fetch = originalFetch;
 }
