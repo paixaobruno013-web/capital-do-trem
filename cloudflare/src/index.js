@@ -1,10 +1,105 @@
+import { createRemoteJWKSet, jwtVerify } from "jose";
+
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
   "cache-control": "no-store"
 };
+const FIREBASE_ISSUER = (projectId) => `https://securetoken.google.com/${projectId}`;
+const FIREBASE_KEYS = createRemoteJWKSet(
+  new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com")
+);
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
+}
+
+function getBearerToken(request) {
+  const value = request.headers.get("authorization") || "";
+  const match = /^Bearer ([A-Za-z0-9._~-]+)$/i.exec(value);
+  return match?.[1] || null;
+}
+
+async function authenticate(request, env) {
+  const projectId = env.FIREBASE_PROJECT_ID;
+  const token = getBearerToken(request);
+  if (!projectId || !token) return null;
+
+  try {
+    const { payload } = await jwtVerify(token, FIREBASE_KEYS, {
+      algorithms: ["RS256"],
+      issuer: FIREBASE_ISSUER(projectId),
+      audience: projectId,
+      requiredClaims: ["sub", "iat", "exp", "auth_time"]
+    });
+    if (typeof payload.sub !== "string" || payload.sub.length < 1 || payload.sub.length > 128) return null;
+    if (typeof payload.auth_time !== "number" || payload.auth_time > Math.floor(Date.now() / 1000)) return null;
+    return { userId: payload.sub };
+  } catch {
+    return null;
+  }
+}
+
+function validProfileInput(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const allowed = new Set(["display_name", "bio", "city", "is_public"]);
+  return Object.keys(value).every((key) => allowed.has(key)) &&
+    (value.display_name === undefined || (typeof value.display_name === "string" && value.display_name.trim().length <= 80)) &&
+    (value.bio === undefined || (typeof value.bio === "string" && value.bio.length <= 500)) &&
+    (value.city === undefined || (typeof value.city === "string" && value.city.length <= 100)) &&
+    (value.is_public === undefined || typeof value.is_public === "boolean") &&
+    Object.keys(value).length > 0;
+}
+
+async function readJson(request, maxBytes = 4096) {
+  const declared = Number(request.headers.get("content-length") || 0);
+  if (declared > maxBytes) return null;
+  const text = await request.text();
+  if (new TextEncoder().encode(text).byteLength > maxBytes) return null;
+  try { return JSON.parse(text); } catch { return null; }
+}
+
+async function profileRoutes(request, env, user) {
+  if (!env.DB) return json({ error: "database_unavailable" }, 503);
+
+  if (request.method === "GET") {
+    await env.DB.prepare(
+      "INSERT INTO profiles (user_id) VALUES (?) ON CONFLICT(user_id) DO NOTHING"
+    ).bind(user.userId).run();
+    const profile = await env.DB.prepare(
+      "SELECT user_id, display_name, account_type, bio, city, is_public, avatar_type, avatar_url, cover_url, created_at, updated_at FROM profiles WHERE user_id = ?"
+    ).bind(user.userId).first();
+    return profile ? json({ profile }) : json({ error: "profile_unavailable" }, 503);
+  }
+
+  if (request.method === "PATCH") {
+    const body = await readJson(request);
+    if (!validProfileInput(body)) return json({ error: "invalid_profile_payload" }, 400);
+
+    await env.DB.prepare(
+      "INSERT INTO profiles (user_id) VALUES (?) ON CONFLICT(user_id) DO NOTHING"
+    ).bind(user.userId).run();
+
+    const fields = [];
+    const values = [];
+    for (const key of ["display_name", "bio", "city", "is_public"]) {
+      if (body[key] !== undefined) {
+        fields.push(`${key} = ?`);
+        values.push(key === "is_public" ? (body[key] ? 1 : 0) : body[key].trim?.() ?? body[key]);
+      }
+    }
+    fields.push("updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')");
+    values.push(user.userId);
+    await env.DB.prepare(
+      `UPDATE profiles SET ${fields.join(", ")} WHERE user_id = ?`
+    ).bind(...values).run();
+
+    const profile = await env.DB.prepare(
+      "SELECT user_id, display_name, account_type, bio, city, is_public, avatar_type, avatar_url, cover_url, created_at, updated_at FROM profiles WHERE user_id = ?"
+    ).bind(user.userId).first();
+    return json({ profile });
+  }
+
+  return json({ error: "method_not_allowed" }, 405);
 }
 
 export default {
@@ -12,15 +107,7 @@ export default {
     const url = new URL(request.url);
 
     if (request.method === "GET" && url.pathname === "/api/health") {
-      if (!env.DB) {
-        return json({
-          ok: false,
-          service: "capital-do-trem-api",
-          state: "not_configured",
-          message: "O banco D1 ainda não está vinculado."
-        }, 503);
-      }
-
+      if (!env.DB) return json({ ok: false, service: "capital-do-trem-api", state: "not_configured" }, 503);
       try {
         await env.DB.prepare("SELECT 1 AS ready").first();
         return json({
@@ -28,14 +115,21 @@ export default {
           service: "capital-do-trem-api",
           state: "ready",
           database: "reachable",
+          authentication: env.FIREBASE_PROJECT_ID ? "configured" : "not_configured",
           media: "not_configured"
         });
       } catch {
-        return json({
-          ok: false,
-          service: "capital-do-trem-api",
-          state: "database_unavailable"
-        }, 503);
+        return json({ ok: false, service: "capital-do-trem-api", state: "database_unavailable" }, 503);
+      }
+    }
+
+    if (url.pathname === "/api/me/profile") {
+      const user = await authenticate(request, env);
+      if (!user) return json({ error: "unauthorized" }, 401);
+      try {
+        return await profileRoutes(request, env, user);
+      } catch {
+        return json({ error: "profile_operation_failed" }, 500);
       }
     }
 
