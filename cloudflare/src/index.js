@@ -12,12 +12,12 @@ export default {
     const url = new URL(request.url);
 
     if (request.method === "GET" && url.pathname === "/api/health") {
-      if (!env.DB || !env.MEDIA) {
+      if (!env.DB) {
         return json({
           ok: false,
           service: "capital-do-trem-api",
           state: "not_configured",
-          message: "D1 e R2 ainda precisam ser vinculados."
+          message: "O banco D1 ainda não está vinculado."
         }, 503);
       }
 
@@ -28,7 +28,7 @@ export default {
           service: "capital-do-trem-api",
           state: "ready",
           database: "reachable",
-          media: "bound"
+          media: "not_configured"
         });
       } catch {
         return json({
