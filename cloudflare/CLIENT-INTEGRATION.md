@@ -43,3 +43,23 @@ A inspeção do Feed atual encontrou uma dependência direta que impede uma troc
 5. Fazer a troca por sinalizador explícito e reversível, sem executar migração automática de dados.
 
 **Critério de bloqueio:** não ativar a segunda linha na interface enquanto não houver URL de Worker publicado, D1 migrado, Firebase validado e testes reais de leitura/escrita. Isso evita uma tela híbrida inconsistente e preserva a primeira linha.
+
+
+## Auditoria de prontidão das rotas — 01/12/2026 (segunda passada)
+
+A inspeção do Worker e das migrations identificou mais dois bloqueios funcionais que precisam ser resolvidos antes de ligar a interface:
+
+- **Publicação/moderação:** `POST /api/posts` grava novas publicações com status `pending`, enquanto `GET /api/feed` lista somente `published`. Ainda não existe rota administrativa protegida para aprovar/rejeitar publicações nem fluxo de moderação conectado. Portanto, o envio pode retornar sucesso sem a publicação aparecer no Feed.
+- **Administração:** a tabela `admin_users` existe no D1, mas o Worker atual não consulta essa tabela nem implementa autorização/rotas administrativas. Não se deve considerar a função de administrador migrada.
+- **Mídia:** o Feed atual do app usa URLs assinadas do Supabase Storage. O Worker não tem rotas de upload, entrega ou assinatura de mídia, e R2 permanece intencionalmente desativado. O Feed Cloudflare atual é apenas textual.
+- **Health check:** `/api/health` verifica conectividade D1, presença das tabelas e formato do identificador Firebase; não comprova que cadastro/login, moderação, uploads ou as funções sociais estão operacionais de ponta a ponta.
+
+### Critérios adicionais antes de qualquer ativação
+
+1. Implementar moderação com autorização verificada no servidor a partir de `admin_users`; nunca aceitar papel administrativo enviado pelo navegador.
+2. Definir se publicações do usuário entram em revisão ou são publicadas diretamente; a resposta da API e a interface devem refletir exatamente esse estado.
+3. Escolher armazenamento de mídia sem cartão e implementar upload/entrega segura antes de migrar fotos, vídeos, avatares ou capas.
+4. Criar testes de integração que provem: usuário comum não administra; administrador autorizado modera; publicação aprovada aparece no Feed; publicação pendente/rejeitada não aparece.
+5. Expandir o health check ou criar verificações separadas para dependências operacionais, sem tratar a presença das tabelas como prova de funcionalidade.
+
+Esses itens foram registrados como lacunas do código existente. Nenhuma rota de produção foi ativada e a primeira linha Supabase continua preservada.
