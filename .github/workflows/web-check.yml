@@ -238,6 +238,7 @@ jobs:
         run: |
           node --check cloudflare/src/index.js
           node scripts/check-cloudflare-worker.mjs
+          node cloudflare/check-worker.mjs
       - name: Verificar infraestrutura alternativa Cloudflare
         run: node scripts/check-cloudflare-fallback.mjs
       - name: Verificar schema inicial e plano de migração D1
