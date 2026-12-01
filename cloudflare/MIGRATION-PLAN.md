@@ -57,4 +57,4 @@ Referências oficiais:
 - Logar IDs de requisição e eventos de segurança sem registrar senha, token ou conteúdo privado.
 
 ## Estado atual honesto
-As duas migrations D1 estão versionadas e cobrem 32 tabelas; não foram aplicadas ao banco. O Worker agora tem autenticação Firebase inicial e API de perfil no código, mas ainda não foi publicado; /api/health não foi testado ao vivo. A execução dos testes no CI precisa ser confirmada. O armazenamento de mídia permanece sem provedor escolhido. A aplicação continua dependente do Supabase nos módulos existentes. Nenhuma independência ou prontidão está sendo declarada.
+As duas migrations D1 estão versionadas e cobrem 32 tabelas; não foram aplicadas ao banco. O Worker agora tem autenticação Firebase inicial e API de perfil no código, mas ainda não foi publicado; /api/health não foi testado ao vivo. A primeira execução completa do CI passou com 66/66 etapas no commit `de5989e`; o ambiente real ainda não foi publicado nem testado. O armazenamento de mídia permanece sem provedor escolhido. A aplicação continua dependente do Supabase nos módulos existentes. Nenhuma independência ou prontidão está sendo declarada.
