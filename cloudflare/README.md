@@ -7,11 +7,11 @@ Esta pasta prepara a infraestrutura alternativa do CAPITAL DO TREM, separada do 
 - Worker: endpoint `GET /api/health`.
 - Autenticação: primeira implementação de verificação de ID tokens Firebase (RS256/JWKS), com validação de issuer, audience, expiração, emissão, subject e auth_time.
 - Perfil: endpoints protegidos `GET /api/me/profile` e `PATCH /api/me/profile`; o cliente não escolhe o user_id e não pode alterar account_type nem campos administrativos. Endpoint público `GET /api/profiles/:userId` só retorna campos básicos quando `is_public = 1`.
-- Feed: endpoint público somente de leitura `GET /api/feed`, com paginação, limite de 30 itens e filtro obrigatório para publicações publicadas de perfis públicos. `POST /api/posts` exige token Firebase, usa o autor do token (nunca o enviado pelo cliente) e cria a publicação como `pending` para moderação.
+- Feed: `GET /api/feed` lista somente publicações aprovadas de perfis públicos, com paginação e limite de 30. `POST /api/posts` exige token Firebase e cria publicação `pending`, usando o autor do token. Interações: `GET /api/posts/:id/like` e `GET /api/posts/:id/comments` expõem contagens/lista apenas para posts públicos; `POST`/`DELETE /api/posts/:id/like` e `POST /api/posts/:id/comments` exigem autenticação Firebase. O autor do comentário vem do token e do perfil no D1; campos extras enviados pelo cliente são rejeitados.
 - CORS: lista restrita de origens web/Capacitor; preflight OPTIONS validado.
 - D1: binding `DB` configurado no `wrangler.toml` para o banco `capital-do-trem`, criado pelo proprietário na Cloudflare.
 - Schema: duas migrations versionadas, com 32 tabelas e índices; ainda não aplicadas ao banco remoto.
-- Testes: testes automatizados do Worker incluem health, falta de D1, bloqueio anônimo, CORS, assinatura JWT, rejeição de audience incorreta, bloqueio de autoelevação administrativa e paginação/privacidade do Feed. A execução completa do GitHub Actions passou com 66/66 etapas no commit `de5989e`; isso valida o código no CI, não a publicação nem o ambiente real.
+- Testes: verificações automatizadas cobrem health, as 32 tabelas, falta de D1, configuração de autenticação, bloqueio anônimo, CORS, assinatura JWT, rejeição de audience incorreta, bloqueio de autoelevação administrativa, paginação/privacidade do Feed e interações de curtidas/comentários. A aprovação no CI valida apenas o código simulado; não comprova publicação nem funcionamento no ambiente Cloudflare real.
 - R2: deliberadamente fora da configuração porque a ativação apresentada ao proprietário exigia uma etapa de assinatura/cartão. Não ativar nem adicionar cartão.
 - Feed, Stories, músicas, chat e mídia: ainda não migrados funcionalmente.
 - Worker: ainda não publicado; o endpoint de saúde ainda não foi testado ao vivo.
@@ -21,7 +21,7 @@ Esta pasta prepara a infraestrutura alternativa do CAPITAL DO TREM, separada do 
 1. Criar/configurar o projeto Firebase no plano sem custo e ativar somente e-mail/senha e Google, sem telefone/SMS.
 2. Configurar no Worker a variável pública de ambiente `FIREBASE_PROJECT_ID` com o ID exato do projeto Firebase. Não enviar esse valor como senha; ele é identificador de projeto.
 3. Configurar o domínio de retorno autorizado do aplicativo no Firebase.
-4. Aplicar as migrations D1 e publicar o Worker depois de o CI passar.
+4. Aplicar as migrations D1 e publicar o Worker depois de o CI passar. As rotas sociais novas ainda não estão conectadas à interface.
 5. Confirmar `/api/health` e testar cadastro/login antes de ligar o app ao endpoint.
 
 Não compartilhar senhas, tokens de acesso, chaves privadas ou códigos de recuperação no chat. Não ativar Firebase Storage/Firestore nem R2 nesta etapa.
