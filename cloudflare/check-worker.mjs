@@ -200,6 +200,14 @@ try {
 
   const postDatabase = {
     prepare(sql) {
+      if (sql.includes("INSERT INTO profiles")) {
+        return {
+          bind(userId) {
+            assert.equal(userId, "firebase-user-123", "perfil base usa o ID do token validado");
+            return { run: async () => ({ success: true }) };
+          }
+        };
+      }
       assert.match(sql, /INSERT INTO posts/);
       assert.match(sql, /'pending'/, "publicações novas entram em análise");
       return {
