@@ -141,6 +141,30 @@ async function publicFeedRoute(request, env) {
   }, 200, request);
 }
 
+async function createPostRoute(request, env, user) {
+  if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
+  if (!(request.headers.get("content-type") || "").toLowerCase().startsWith("application/json")) {
+    return json({ error: "content_type_must_be_json" }, 415, request);
+  }
+
+  const body = await readJson(request, 8192);
+  if (!body || typeof body !== "object" || Array.isArray(body) ||
+      Object.keys(body).length !== 1 || Object.keys(body)[0] !== "content" ||
+      typeof body.content !== "string") {
+    return json({ error: "invalid_post_payload" }, 400, request);
+  }
+
+  const content = body.content.trim();
+  if (content.length < 1 || content.length > 1500) return json({ error: "invalid_post_content" }, 400, request);
+
+  const id = crypto.randomUUID();
+  await env.DB.prepare(
+    "INSERT INTO posts (id, author_id, content, status) VALUES (?, ?, ?, 'pending')"
+  ).bind(id, user.userId, content).run();
+
+  return json({ post: { id, content, status: "pending" } }, 201, request);
+}
+
 async function publicProfileRoute(request, env, userId) {
   if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
   if (!userId || userId.length > 128 || userId.includes("/")) return json({ error: "invalid_profile_id" }, 400, request);
@@ -228,6 +252,16 @@ export default {
         return await publicFeedRoute(request, env);
       } catch {
         return json({ error: "feed_unavailable" }, 503, request);
+      }
+    }
+
+    if (request.method === "POST" && url.pathname === "/api/posts") {
+      const user = await authenticate(request, env);
+      if (!user) return json({ error: "unauthorized" }, 401, request);
+      try {
+        return await createPostRoute(request, env, user);
+      } catch {
+        return json({ error: "post_creation_failed" }, 503, request);
       }
     }
 
