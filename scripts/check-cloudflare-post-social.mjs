@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import worker from "../cloudflare/src/index.js";
-import { exportJWK, generateKeyPair, SignJWT } from "jose";
+import { exportJWK, generateKeyPair, SignJWT } from "../cloudflare/node_modules/jose/dist/webapi/index.js";
 
 const { publicKey, privateKey } = await generateKeyPair("RS256", { modulusLength: 2048 });
 const jwk = await exportJWK(publicKey);
