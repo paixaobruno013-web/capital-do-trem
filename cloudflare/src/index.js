@@ -389,21 +389,29 @@ export default {
     if (url.pathname.startsWith("/api/posts/")) {
       const segments = url.pathname.split("/").filter(Boolean);
       if (segments.length === 4 && segments[0] === "api" && segments[1] === "posts" && segments[3] === "like") {
+        let postId;
+        try { postId = decodeURIComponent(segments[2]); } catch {
+          return json({ error: "invalid_post_id" }, 400, request);
+        }
         const user = request.method === "GET"
           ? (getBearerToken(request) ? await authenticate(request, env) : null)
           : await authenticate(request, env);
         if (request.method !== "GET" && !user) return json({ error: "unauthorized" }, 401, request);
         try {
-          return await postSocialRoute(request, env, decodeURIComponent(segments[2]), user);
+          return await postSocialRoute(request, env, postId, user);
         } catch {
           return json({ error: "post_social_unavailable" }, 503, request);
         }
       }
       if (segments.length === 4 && segments[0] === "api" && segments[1] === "posts" && segments[3] === "comments") {
+        let postId;
+        try { postId = decodeURIComponent(segments[2]); } catch {
+          return json({ error: "invalid_post_id" }, 400, request);
+        }
         const user = request.method === "POST" ? await authenticate(request, env) : null;
         if (request.method === "POST" && !user) return json({ error: "unauthorized" }, 401, request);
         try {
-          return await postCommentsRoute(request, env, decodeURIComponent(segments[2]), user);
+          return await postCommentsRoute(request, env, postId, user);
         } catch {
           return json({ error: "post_comments_unavailable" }, 503, request);
         }
