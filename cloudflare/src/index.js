@@ -85,12 +85,13 @@ async function profileRoutes(request, env, user) {
     const profile = await env.DB.prepare(
       "SELECT user_id, display_name, account_type, bio, city, is_public, avatar_type, avatar_url, cover_url, created_at, updated_at FROM profiles WHERE user_id = ?"
     ).bind(user.userId).first();
-    return profile ? json({ profile }) : json({ error: "profile_unavailable" }, 503);
+    return profile ? json({ profile }, 200, request) : json({ error: "profile_unavailable" }, 503, request);
   }
 
   if (request.method === "PATCH") {
+    if (!(request.headers.get("content-type") || "").toLowerCase().startsWith("application/json")) return json({ error: "content_type_must_be_json" }, 415, request);
     const body = await readJson(request);
-    if (!validProfileInput(body)) return json({ error: "invalid_profile_payload" }, 400);
+    if (!validProfileInput(body)) return json({ error: "invalid_profile_payload" }, 400, request);
 
     await env.DB.prepare(
       "INSERT INTO profiles (user_id) VALUES (?) ON CONFLICT(user_id) DO NOTHING"
@@ -113,10 +114,10 @@ async function profileRoutes(request, env, user) {
     const profile = await env.DB.prepare(
       "SELECT user_id, display_name, account_type, bio, city, is_public, avatar_type, avatar_url, cover_url, created_at, updated_at FROM profiles WHERE user_id = ?"
     ).bind(user.userId).first();
-    return json({ profile });
+    return json({ profile }, 200, request);
   }
 
-  return json({ error: "method_not_allowed" }, 405);
+  return json({ error: "method_not_allowed" }, 405, request);
 }
 
 export default {
