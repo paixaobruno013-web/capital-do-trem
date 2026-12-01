@@ -13,7 +13,7 @@ const checks = [
   ['unconfigured infrastructure fails closed with 503', /state: "not_configured"/.test(worker) && /\}, 503\)/.test(worker)],
   ['database failures do not masquerade as healthy', /state: "database_unavailable"/.test(worker)],
   ['D1 binding is declared', /binding = "DB"/.test(config)],
-  ['R2 media binding is declared', /binding = "MEDIA"/.test(config)],
+  ['second line does not require paid R2 activation', !/binding = "MEDIA"/.test(config) && /media: "not_configured"/.test(worker)],
   ['no Supabase client or secret is imported into the alternative Worker', !/supabase|service_role|SUPABASE_SERVICE_ROLE/i.test(worker)],
   ['migration guide explicitly blocks declaring independence before integration tests', /Só considerar a segunda linha independente após/.test(guide)]
 ];
