@@ -18,6 +18,8 @@ assert.match(worker,/algorithms: \["RS256"\]/,'Somente RS256 deve ser aceito');
 assert.match(worker,/issuer: FIREBASE_ISSUER\(projectId\)/,'Issuer Firebase deve ser validado');
 assert.match(worker,/audience: projectId/,'Audience Firebase deve ser validada');
 assert.match(worker,/url\.pathname === "\/api\/me\/profile"/,'API protegida de perfil ausente');
+assert.match(worker,/url\.pathname === "\/api\/posts"/,'API de criação de publicações ausente');
+assert.match(worker,/INSERT INTO posts \(id, author_id, content, status\) VALUES \(\?, \?, \?, 'pending'\)/,'Publicações devem entrar em moderação');
 assert.match(worker,/url\.pathname === "\/api\/feed"/,'API pública do Feed ausente');
 assert.match(worker,/url\.pathname\.startsWith\("\/api\/profiles\/"\)/,'API pública de perfis ausente');
 assert.match(worker,/WHERE user_id = \? AND is_public = 1/,'Perfis privados não podem ser expostos');
