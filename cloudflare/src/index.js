@@ -175,6 +175,105 @@ async function createPostRoute(request, env, user) {
   return json({ post: { id, content, status: "pending" } }, 201, request);
 }
 
+async function postSocialRoute(request, env, postId, user = null) {
+  if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
+  if (!postId || postId.length > 128 || postId.includes("/")) {
+    return json({ error: "invalid_post_id" }, 400, request);
+  }
+
+  const post = await env.DB.prepare(
+    "SELECT p.id FROM posts p INNER JOIN profiles pr ON pr.user_id = p.author_id WHERE p.id = ? AND p.status = 'published' AND pr.is_public = 1"
+  ).bind(postId).first();
+  if (!post) return json({ error: "post_not_found" }, 404, request);
+
+  if (request.method === "GET") {
+    const [likes, comments, ownLike] = await Promise.all([
+      env.DB.prepare("SELECT COUNT(*) AS total FROM post_likes WHERE post_id = ?").bind(postId).first(),
+      env.DB.prepare("SELECT COUNT(*) AS total FROM post_comments WHERE post_id = ?").bind(postId).first(),
+      user
+        ? env.DB.prepare("SELECT 1 AS liked FROM post_likes WHERE post_id = ? AND user_id = ?").bind(postId, user.userId).first()
+        : Promise.resolve(null)
+    ]);
+    return json({
+      post_id: postId,
+      like_count: Number(likes?.total || 0),
+      comment_count: Number(comments?.total || 0),
+      liked_by_me: Boolean(ownLike)
+    }, 200, request);
+  }
+
+  if (!user) return json({ error: "unauthorized" }, 401, request);
+
+  if (request.method === "POST") {
+    await env.DB.prepare(
+      "INSERT OR IGNORE INTO post_likes (post_id, user_id) VALUES (?, ?)"
+    ).bind(postId, user.userId).run();
+    return json({ post_id: postId, liked: true }, 200, request);
+  }
+
+  if (request.method === "DELETE") {
+    await env.DB.prepare(
+      "DELETE FROM post_likes WHERE post_id = ? AND user_id = ?"
+    ).bind(postId, user.userId).run();
+    return json({ post_id: postId, liked: false }, 200, request);
+  }
+
+  return json({ error: "method_not_allowed" }, 405, request);
+}
+
+async function postCommentsRoute(request, env, postId, user = null) {
+  if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
+  if (!postId || postId.length > 128 || postId.includes("/")) {
+    return json({ error: "invalid_post_id" }, 400, request);
+  }
+
+  const post = await env.DB.prepare(
+    "SELECT p.id FROM posts p INNER JOIN profiles pr ON pr.user_id = p.author_id WHERE p.id = ? AND p.status = 'published' AND pr.is_public = 1"
+  ).bind(postId).first();
+  if (!post) return json({ error: "post_not_found" }, 404, request);
+
+  if (request.method === "GET") {
+    const rawLimit = new URL(request.url).searchParams.get("limit") || "30";
+    if (!/^[0-9]{1,2}$/.test(rawLimit) || Number(rawLimit) < 1 || Number(rawLimit) > 50) {
+      return json({ error: "invalid_limit" }, 400, request);
+    }
+    const result = await env.DB.prepare(
+      "SELECT id, post_id, author_id, author_name, content, created_at FROM post_comments WHERE post_id = ? ORDER BY created_at ASC, id ASC LIMIT ?"
+    ).bind(postId, Number(rawLimit)).all();
+    return json({ items: Array.isArray(result?.results) ? result.results : [] }, 200, request);
+  }
+
+  if (request.method === "POST") {
+    if (!user) return json({ error: "unauthorized" }, 401, request);
+    if (!(request.headers.get("content-type") || "").toLowerCase().startsWith("application/json")) {
+      return json({ error: "content_type_must_be_json" }, 415, request);
+    }
+    const body = await readJson(request, 4096);
+    if (!body || typeof body !== "object" || Array.isArray(body) ||
+        Object.keys(body).length !== 1 || Object.keys(body)[0] !== "content" ||
+        typeof body.content !== "string") {
+      return json({ error: "invalid_comment_payload" }, 400, request);
+    }
+    const content = body.content.trim();
+    if (!content || content.length > 1000) return json({ error: "invalid_comment_content" }, 400, request);
+
+    await env.DB.prepare("INSERT INTO profiles (user_id) VALUES (?) ON CONFLICT(user_id) DO NOTHING")
+      .bind(user.userId).run();
+    const profile = await env.DB.prepare("SELECT display_name FROM profiles WHERE user_id = ?")
+      .bind(user.userId).first();
+    const id = crypto.randomUUID();
+    const authorName = String(profile?.display_name || "Usuário Uai").slice(0, 80);
+    await env.DB.prepare(
+      "INSERT INTO post_comments (id, post_id, author_id, author_name, content) VALUES (?, ?, ?, ?, ?)"
+    ).bind(id, postId, user.userId, authorName, content).run();
+    return json({
+      comment: { id, post_id: postId, author_id: user.userId, author_name: authorName, content }
+    }, 201, request);
+  }
+
+  return json({ error: "method_not_allowed" }, 405, request);
+}
+
 async function publicProfileRoute(request, env, userId) {
   if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
   if (!userId || userId.length > 128 || userId.includes("/")) return json({ error: "invalid_profile_id" }, 400, request);
@@ -284,6 +383,28 @@ export default {
         return await createPostRoute(request, env, user);
       } catch {
         return json({ error: "post_creation_failed" }, 503, request);
+      }
+    }
+
+    if (url.pathname.startsWith("/api/posts/")) {
+      const segments = url.pathname.split("/").filter(Boolean);
+      if (segments.length === 4 && segments[0] === "api" && segments[1] === "posts" && segments[3] === "like") {
+        const user = request.method === "GET" ? null : await authenticate(request, env);
+        if (request.method !== "GET" && !user) return json({ error: "unauthorized" }, 401, request);
+        try {
+          return await postSocialRoute(request, env, decodeURIComponent(segments[2]), user);
+        } catch {
+          return json({ error: "post_social_unavailable" }, 503, request);
+        }
+      }
+      if (segments.length === 4 && segments[0] === "api" && segments[1] === "posts" && segments[3] === "comments") {
+        const user = request.method === "POST" ? await authenticate(request, env) : null;
+        if (request.method === "POST" && !user) return json({ error: "unauthorized" }, 401, request);
+        try {
+          return await postCommentsRoute(request, env, decodeURIComponent(segments[2]), user);
+        } catch {
+          return json({ error: "post_comments_unavailable" }, 503, request);
+        }
       }
     }
 
