@@ -4,24 +4,37 @@ Esta pasta prepara a infraestrutura alternativa do CAPITAL DO TREM, separada do 
 
 ## Estado real confirmado no repositório
 
-- Worker: implementado somente o endpoint público `GET /api/health`.
+- Worker: endpoint `GET /api/health`.
+- Autenticação: primeira implementação de verificação de ID tokens Firebase (RS256/JWKS), com validação de issuer, audience, expiração, emissão, subject e auth_time.
+- Perfil: endpoints protegidos `GET /api/me/profile` e `PATCH /api/me/profile`; o cliente não escolhe o user_id e não pode alterar account_type nem campos administrativos.
+- CORS: lista restrita de origens web/Capacitor; preflight OPTIONS validado.
 - D1: binding `DB` configurado no `wrangler.toml` para o banco `capital-do-trem`, criado pelo proprietário na Cloudflare.
 - Schema: duas migrations versionadas, com 32 tabelas e índices; ainda não aplicadas ao banco remoto.
+- Testes: testes automatizados do Worker incluem health, falta de D1, bloqueio anônimo, CORS, assinatura JWT e rejeição de audience incorreta. A execução no GitHub Actions ainda precisa ser confirmada.
 - R2: deliberadamente fora da configuração porque a ativação apresentada ao proprietário exigia uma etapa de assinatura/cartão. Não ativar nem adicionar cartão.
-- Autenticação, perfis, Feed, Stories, músicas, chat e mídia: ainda não migrados funcionalmente.
+- Feed, Stories, músicas, chat e mídia: ainda não migrados funcionalmente.
 - Worker: ainda não publicado; o endpoint de saúde ainda não foi testado ao vivo.
 
-## Próximas etapas
+## Configuração pendente do proprietário
 
-1. Validar automaticamente o código e as migrations localmente no GitHub Actions.
-2. Configurar um provedor de identidade gratuito sem SMS/cartão, somente depois de o proprietário criar o projeto e habilitar os métodos escolhidos.
-3. Implementar verificação de identidade no Worker antes de qualquer endpoint protegido.
-4. Aplicar as migrations ao D1 remoto e conferir as tabelas.
-5. Publicar o Worker e confirmar `/api/health` com resposta `ok: true`.
-6. Implementar APIs por etapas: perfil e Feed primeiro; depois Stories e música; chat por último.
-7. Escolher armazenamento de mídia gratuito sem cartão antes de habilitar uploads. Não usar URLs públicas improvisadas nem armazenar mídia sensível diretamente em D1.
-8. Integrar o app módulo por módulo com feature flag e fallback, preservando a primeira linha.
-9. Fazer testes reais Android e iPhone Safari antes de declarar a segunda linha pronta.
+1. Criar/configurar o projeto Firebase no plano sem custo e ativar somente e-mail/senha e Google, sem telefone/SMS.
+2. Configurar no Worker a variável pública de ambiente `FIREBASE_PROJECT_ID` com o ID exato do projeto Firebase. Não enviar esse valor como senha; ele é identificador de projeto.
+3. Configurar o domínio de retorno autorizado do aplicativo no Firebase.
+4. Aplicar as migrations D1 e publicar o Worker depois de o CI passar.
+5. Confirmar `/api/health` e testar cadastro/login antes de ligar o app ao endpoint.
+
+Não compartilhar senhas, tokens de acesso, chaves privadas ou códigos de recuperação no chat. Não ativar Firebase Storage/Firestore nem R2 nesta etapa.
+
+## Próximas etapas técnicas
+
+1. Confirmar os testes do Worker no GitHub Actions.
+2. Publicar o Worker e validar autenticação no ambiente Cloudflare.
+3. Concluir o perfil (avatar/capa e permissões administrativas) com armazenamento de mídia definido.
+4. Implementar APIs de Feed com publicação, curtidas e comentários; em seguida Stories e catálogo musical.
+5. Escolher armazenamento de mídia gratuito sem cartão antes de habilitar uploads. Não usar URLs públicas improvisadas nem armazenar mídia sensível diretamente em D1.
+6. Implementar chat somente após autenticação, autorização e isolamento de conversas estarem testados.
+7. Integrar o app módulo por módulo com feature flag e fallback, preservando a primeira linha.
+8. Fazer testes reais Android e iPhone Safari antes de declarar a segunda linha pronta.
 
 ## Segurança obrigatória
 
@@ -33,10 +46,6 @@ Esta pasta prepara a infraestrutura alternativa do CAPITAL DO TREM, separada do 
 - Administração: autorização verificada no servidor; bootstrap único e controlado pelo proprietário.
 - Não registrar senhas, tokens ou conteúdo privado em logs.
 
-## Validação automatizada
-
-O workflow `.github/workflows/web-check.yml` valida os arquivos do Worker, o schema e executa as migrations em SQLite em memória. Essas verificações automatizadas não aplicam migrations ao D1 remoto, não publicam o Worker e não substituem o teste real da API.
-
 ## Regra de prontidão
 
-A segunda linha só será considerada pronta quando as migrations estiverem aplicadas, o Worker publicado e saudável, a autenticação e as APIs protegidas estiverem implementadas, os módulos essenciais do app estiverem integrados e os testes reais tiverem passado. Até lá, a primeira linha permanece preservada e nenhuma independência do Supabase será declarada.
+A segunda linha só será considerada pronta quando as migrations estiverem aplicadas, o Worker publicado e saudável, autenticação e APIs protegidas estiverem configuradas, os módulos essenciais do app estiverem integrados e os testes reais tiverem passado. Até lá, a primeira linha permanece preservada e nenhuma independência do Supabase será declarada.
