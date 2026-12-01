@@ -212,6 +212,14 @@ export default {
       }
     }
 
+    if (request.method === "GET" && url.pathname === "/api/feed") {
+      try {
+        return await publicFeedRoute(request, env);
+      } catch {
+        return json({ error: "feed_unavailable" }, 503, request);
+      }
+    }
+
     if (url.pathname === "/api/me/profile") {
       const user = await authenticate(request, env);
       if (!user) return json({ error: "unauthorized" }, 401, request);
