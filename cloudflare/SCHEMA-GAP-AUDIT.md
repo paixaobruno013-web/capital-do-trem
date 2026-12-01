@@ -1,39 +1,42 @@
 # Auditoria de lacunas do schema — segunda linha
 
-Data da leitura: 2026-11-30
+Data da atualização: 2026-12-01
 Branch: `work/segunda-linha-visual-aprovada-2026-11-30`
 
-## Resultado da comparação
+## Cobertura de tabelas
 
-A leitura automática do snapshot `supabase/schema.sql` identificou 28 declarações de tabelas distintas. A migration inicial `cloudflare/migrations/0001_core.sql` contém 24 tabelas. A comparação literal encontrou oito entidades do snapshot que ainda não aparecem na migration D1.
+O snapshot Supabase contém 32 tabelas relevantes quando consideradas as declarações incrementais. A migration inicial D1 (`0001_core.sql`) preparava 24. A migration `0002_complete_schema_gaps.sql` acrescenta as oito estruturas que faltavam:
 
-A diferença entre 28 e 24 não deve ser interpretada como uma simples subtração: algumas tabelas da migration D1 são complementares e foram introduzidas por migrations incrementais ou pela modelagem do novo backend. A comparação é um inventário de cobertura, não uma prova de equivalência estrutural.
-
-## Tabelas ainda ausentes no D1
-
-- `calls`
-- `call_participants`
-- `call_invites`
+- `calls`, `call_participants`, `call_invites`
 - `private_gallery_items`
 - `supporter_media`
-- `discussion_topics`
-- `discussion_topic_members`
-- `discussion_topic_messages`
+- `discussion_topics`, `discussion_topic_members`, `discussion_topic_messages`
+
+O teste automatizado `scripts/check-cloudflare-migration.py` agora executa as migrations em SQLite limpo, confere as 32 tabelas, índices e integridade referencial. O workflow foi atualizado para executar esse teste.
+
+## Limites funcionais e de segurança
+
+A presença de tabelas não significa que os recursos estejam implementados:
+- Chamadas de voz/vídeo continuam pausadas; as três tabelas são apenas estrutura de dados.
+- Galeria privada não está liberada: faltam armazenamento privado, URLs temporárias e autorização por proprietário.
+- Mídia de apoiadores não está liberada: faltam endpoints administrativos e armazenamento.
+- Tópicos de discussão não estão liberados: faltam autenticação e verificação de participação em cada operação.
+- Nenhuma política RLS do Supabase é automaticamente transferida para D1. Toda autorização deve ser implementada e testada no Worker.
 
 ## Próximas verificações obrigatórias
 
-1. Conferir cada tabela ausente contra todas as migrations incrementais, incluindo chaves estrangeiras, índices, restrições, RLS e funções associadas.
-2. Mapear armazenamento e autorização de mídia privada; não criar URLs públicas permanentes para galerias ou anexos.
-3. Definir explicitamente o que fica fora da primeira apresentação. Chamadas de voz/vídeo, tópicos e recursos de apoiadores não podem ser anunciados como migrados sem implementação e testes.
-4. Completar a camada de autenticação antes de liberar endpoints de perfil, Feed, música ou chat.
-5. Criar testes de integração D1/R2 e testes de autorização com usuário comum, proprietário e administrador.
+1. Executar o workflow e corrigir qualquer falha real.
+2. Definir provedor de autenticação, verificação de e-mail, recuperação, sessões e revogação.
+3. Implementar autorização no Worker para perfil, Feed, música e chat antes de abrir endpoints.
+4. Definir armazenamento de mídia sem exigir cartão ou assinatura.
+5. Criar testes de integração contra D1 real e testes negativos de acesso entre usuários.
+6. Aplicar migrations no D1 somente após revisão e backup; ainda não foram aplicadas.
 
-## Limites desta auditoria
+## Estado honesto
 
-- Não aplicou migrations a nenhum banco.
-- Não criou conta Cloudflare, D1, R2 nem publicou Worker.
-- Não migrou dados existentes.
-- Não removeu nem alterou chamadas Supabase no aplicativo.
-- Não declara a segunda linha independente ou pronta.
-
-A primeira linha e a branch principal permanecem preservadas.
+- As migrations estão versionadas no GitHub, mas não foram aplicadas ao banco Cloudflare.
+- O teste SQLite está adicionado ao CI, mas ainda não há resultado confirmado de execução neste registro.
+- O Worker não foi publicado e o endpoint não foi testado ao vivo.
+- Não há autenticação nem endpoints funcionais de Feed, perfil, música ou chat na segunda linha.
+- A aplicação ainda usa Supabase nos módulos existentes; não há independência confirmada.
+- A branch principal permanece intacta.
