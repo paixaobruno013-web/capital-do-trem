@@ -141,6 +141,17 @@ async function publicFeedRoute(request, env) {
   }, 200, request);
 }
 
+async function publicProfileRoute(request, env, userId) {
+  if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
+  if (!userId || userId.length > 128 || userId.includes("/")) return json({ error: "invalid_profile_id" }, 400, request);
+
+  const profile = await env.DB.prepare(
+    "SELECT user_id, display_name, account_type, bio, city, avatar_type, avatar_url, cover_url, created_at FROM profiles WHERE user_id = ? AND is_public = 1"
+  ).bind(userId).first();
+
+  return profile ? json({ profile }, 200, request) : json({ error: "profile_not_found" }, 404, request);
+}
+
 async function profileRoutes(request, env, user) {
   if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
 
@@ -217,6 +228,20 @@ export default {
         return await publicFeedRoute(request, env);
       } catch {
         return json({ error: "feed_unavailable" }, 503, request);
+      }
+    }
+
+    if (request.method === "GET" && url.pathname.startsWith("/api/profiles/")) {
+      let publicUserId = "";
+      try {
+        publicUserId = decodeURIComponent(url.pathname.slice("/api/profiles/".length));
+      } catch {
+        return json({ error: "invalid_profile_id" }, 400, request);
+      }
+      try {
+        return await publicProfileRoute(request, env, publicUserId);
+      } catch {
+        return json({ error: "profile_unavailable" }, 503, request);
       }
     }
 
