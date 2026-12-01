@@ -2,8 +2,21 @@ import assert from "node:assert/strict";
 import worker from "./src/index.js";
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 
+const REQUIRED_TABLES = [
+  "profiles", "admin_users", "artists", "events", "posts", "site_settings",
+  "songs", "song_likes", "song_comments", "chat_messages", "private_conversations",
+  "private_messages", "private_blocks", "admin_stories", "user_stories", "playlists",
+  "playlist_songs", "post_likes", "post_comments", "saved_posts", "post_mentions",
+  "chat_group_members", "app_installations", "user_presence", "calls",
+  "call_participants", "call_invites", "private_gallery_items", "supporter_media",
+  "discussion_topics", "discussion_topic_members", "discussion_topic_messages"
+];
+
 const database = {
   prepare(sql) {
+    if (sql.includes("sqlite_master")) {
+      return { bind: (...names) => ({ all: async () => ({ results: names.map(name => ({ name })) }) }) };
+    }
     return {
       bind() {
         return {
@@ -30,7 +43,10 @@ const health = await worker.fetch(
   { DB: database }
 );
 assert.equal(health.status, 200);
-assert.equal((await health.json()).database, "reachable");
+const healthBody = await health.json();
+assert.equal(healthBody.database, "reachable");
+assert.equal(healthBody.schema, "ready");
+assert.equal(healthBody.tables_found, REQUIRED_TABLES.length);
 
 const noDatabase = await worker.fetch(
   new Request("https://api.example.test/api/health"),
@@ -249,4 +265,4 @@ try {
   globalThis.fetch = originalFetch;
 }
 
-console.log("Worker Cloudflare: health, D1, CORS e verificação criptográfica de JWT Firebase aprovados.");
+console.log("Worker Cloudflare: health, schema D1, CORS e verificação criptográfica de JWT Firebase aprovados.");
