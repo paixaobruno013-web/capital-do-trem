@@ -32,11 +32,11 @@ A presença de tabelas não significa que os recursos estejam implementados:
 5. Criar testes de integração contra D1 real e testes negativos de acesso entre usuários.
 6. Aplicar migrations no D1 somente após revisão e backup; ainda não foram aplicadas.
 
-## Estado honesto
+## Estado honesto — verificação em 01/12/2026
 
-- As migrations estão versionadas no GitHub, mas não foram aplicadas ao banco Cloudflare.
-- O teste SQLite está adicionado ao CI, mas ainda não há resultado confirmado de execução neste registro.
-- O Worker não foi publicado e o endpoint não foi testado ao vivo.
-- Não há autenticação nem endpoints funcionais de Feed, perfil, música ou chat na segunda linha.
-- A aplicação ainda usa Supabase nos módulos existentes; não há independência confirmada.
-- A branch principal permanece intacta.
+- As migrations estão versionadas no GitHub e o workflow `Verificar preparação do aplicativo` executou com sucesso no commit `581c25f8fc9a73d0bea15780472439d9bef37f68` (run 3127). O workflow inclui a execução das duas migrations em SQLite, validação das 32 tabelas, índices e integridade referencial, além dos testes do Worker e das rotas sociais.
+- Essa aprovação confirma testes automatizados em ambiente simulado/CI; não significa que as migrations tenham sido aplicadas ao D1 remoto.
+- O Worker ainda não foi publicado e `/api/health` ainda não foi testado ao vivo.
+- A autenticação Firebase ainda depende da criação/configuração do projeto e do `FIREBASE_PROJECT_ID` no ambiente Cloudflare.
+- O Feed, perfis, música, chat e mídia ainda não foram integrados funcionalmente à interface do aplicativo; os módulos atuais continuam usando Supabase.
+- Não há independência confirmada nem liberação para o público. A branch principal permanece intacta.
