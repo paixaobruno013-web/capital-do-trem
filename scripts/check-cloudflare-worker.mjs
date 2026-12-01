@@ -1,8 +1,21 @@
 import assert from "node:assert/strict";
 import worker from "../cloudflare/src/index.js";
 
+const REQUIRED_TABLES = [
+  "profiles", "admin_users", "artists", "events", "posts", "site_settings",
+  "songs", "song_likes", "song_comments", "chat_messages", "private_conversations",
+  "private_messages", "private_blocks", "admin_stories", "user_stories", "playlists",
+  "playlist_songs", "post_likes", "post_comments", "saved_posts", "post_mentions",
+  "chat_group_members", "app_installations", "user_presence", "calls",
+  "call_participants", "call_invites", "private_gallery_items", "supporter_media",
+  "discussion_topics", "discussion_topic_members", "discussion_topic_messages"
+];
+
 const database = {
   prepare(sql) {
+    if (sql.includes("sqlite_master")) {
+      return { bind: (...names) => ({ all: async () => ({ results: names.map(name => ({ name })) }) }) };
+    }
     assert.match(sql, /SELECT 1 AS ready/);
     return { first: async () => ({ ready: 1 }) };
   }
@@ -13,7 +26,26 @@ const health = await worker.fetch(
   { DB: database }
 );
 assert.equal(health.status, 200);
-assert.equal((await health.json()).database, "reachable");
+const healthBody = await health.json();
+assert.equal(healthBody.database, "reachable");
+assert.equal(healthBody.schema, "ready");
+assert.equal(healthBody.tables_found, 32);
+assert.equal(healthBody.tables_expected, 32);
+
+const incompleteDatabase = {
+  prepare(sql) {
+    if (sql.includes("sqlite_master")) {
+      return { bind: (...names) => ({ all: async () => ({ results: names.slice(0, 31).map(name => ({ name })) }) }) };
+    }
+    return { first: async () => ({ ready: 1 }) };
+  }
+};
+const incompleteHealth = await worker.fetch(
+  new Request("https://api.example.test/api/health"),
+  { DB: incompleteDatabase }
+);
+assert.equal(incompleteHealth.status, 503);
+assert.equal((await incompleteHealth.json()).state, "schema_not_ready");
 
 const noDatabase = await worker.fetch(
   new Request("https://api.example.test/api/health"),
@@ -47,4 +79,4 @@ const blockedOrigin = await worker.fetch(
 );
 assert.equal(blockedOrigin.status, 403);
 
-console.log("Worker Cloudflare: health, ausência de D1, bloqueio anônimo e CORS aprovados.");
+console.log("Worker Cloudflare: saúde, 32 tabelas D1, schema incompleto, bloqueio anônimo e CORS aprovados.");
