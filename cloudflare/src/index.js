@@ -101,6 +101,46 @@ async function readJson(request, maxBytes = 4096) {
   try { return JSON.parse(new TextDecoder().decode(bytes)); } catch { return null; }
 }
 
+async function publicFeedRoute(request, env) {
+  if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
+
+  const url = new URL(request.url);
+  const rawLimit = url.searchParams.get("limit") || "20";
+  if (!/^[0-9]{1,2}$/.test(rawLimit)) return json({ error: "invalid_limit" }, 400, request);
+  const limit = Number(rawLimit);
+  if (limit < 1 || limit > 30) return json({ error: "invalid_limit" }, 400, request);
+
+  const before = url.searchParams.get("before");
+  const beforeId = url.searchParams.get("before_id");
+  if ((before && !beforeId) || (!before && beforeId)) return json({ error: "invalid_cursor" }, 400, request);
+  if (before && (before.length > 40 || !Number.isFinite(Date.parse(before)) || beforeId.length > 128)) {
+    return json({ error: "invalid_cursor" }, 400, request);
+  }
+
+  const cursorDate = before || null;
+  const cursorId = beforeId || null;
+  const result = await env.DB.prepare(
+    `SELECT p.id, p.author_id, p.content, p.created_at,
+            pr.display_name, pr.avatar_url
+       FROM posts p
+       INNER JOIN profiles pr ON pr.user_id = p.author_id
+      WHERE p.status = 'published'
+        AND pr.is_public = 1
+        AND (? IS NULL OR p.created_at < ? OR (p.created_at = ? AND p.id < ?))
+      ORDER BY p.created_at DESC, p.id DESC
+      LIMIT ?`
+  ).bind(cursorDate, cursorDate, cursorDate, cursorId, limit + 1).all();
+
+  const rows = Array.isArray(result?.results) ? result.results : [];
+  const hasMore = rows.length > limit;
+  const items = rows.slice(0, limit);
+  const last = items.at(-1);
+  return json({
+    items,
+    next_cursor: hasMore && last ? { before: last.created_at, before_id: last.id } : null
+  }, 200, request);
+}
+
 async function profileRoutes(request, env, user) {
   if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
 
