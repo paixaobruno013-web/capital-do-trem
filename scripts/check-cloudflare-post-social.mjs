@@ -63,10 +63,22 @@ try {
   assert.equal((await like.json()).liked, true);
   assert.equal(state.liked, true);
 
+  const ownLikeState = await worker.fetch(new Request("https://api.example.test/api/posts/post-1/like", {
+    headers: { authorization: `Bearer ${token}` }
+  }), { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem" });
+  assert.equal(ownLikeState.status, 200);
+  assert.equal((await ownLikeState.json()).liked_by_me, true);
+
   const unlike = await worker.fetch(new Request("https://api.example.test/api/posts/post-1/like", { method: "DELETE", headers: { authorization: `Bearer ${token}` } }), { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem" });
   assert.equal(unlike.status, 200);
   assert.equal((await unlike.json()).liked, false);
   assert.equal(state.liked, false);
+
+  const deletePreflight = await worker.fetch(new Request("https://api.example.test/api/posts/post-1/like", {
+    method: "OPTIONS", headers: { origin: "https://paixaobruno013-web.github.io", "access-control-request-method": "DELETE" }
+  }), { DB: database });
+  assert.equal(deletePreflight.status, 204);
+  assert.match(deletePreflight.headers.get("access-control-allow-methods") || "", /\\bDELETE\\b/);
 
   const comments = await worker.fetch(new Request("https://api.example.test/api/posts/post-1/comments"), { DB: database });
   assert.equal(comments.status, 200);
@@ -95,7 +107,7 @@ try {
   }), { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem" });
   assert.equal(forgedComment.status, 400);
 
-  console.log("Cloudflare Feed social: contagem pública, curtida/descurtida autenticada, comentários e autoria verificados.");
+  console.log("Cloudflare Feed social: contagem pública, estado pessoal da curtida autenticado, CORS DELETE, curtida/descurtida e autoria dos comentários verificados.");
 } finally {
   globalThis.fetch = originalFetch;
 }
