@@ -16,7 +16,7 @@ function responseHeaders(request) {
   const origin = request.headers.get("origin");
   if (origin && ALLOWED_ORIGINS.has(origin)) {
     headers.set("access-control-allow-origin", origin);
-    headers.set("access-control-allow-methods", "GET, PATCH, OPTIONS");
+    headers.set("access-control-allow-methods", "GET, POST, PATCH, OPTIONS");
     headers.set("access-control-allow-headers", "Authorization, Content-Type");
     headers.set("access-control-max-age", "600");
   }
