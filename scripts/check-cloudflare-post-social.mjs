@@ -61,10 +61,17 @@ try {
 
   const social = await worker.fetch(new Request("https://api.example.test/api/posts/post-1/like"), { DB: database });
   assert.equal(social.status, 200);
-  assert.equal((await social.json()).like_count, 4);
+  const anonymousSocialBody = await social.clone().json();
+  assert.equal(anonymousSocialBody.liked_by_me, false, "visitante não recebe estado pessoal de curtida");
 
   const unauthorizedLike = await worker.fetch(new Request("https://api.example.test/api/posts/post-1/like", { method: "POST" }), { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem" });
   assert.equal(unauthorizedLike.status, 401);
+
+  const unauthorizedComment = await worker.fetch(new Request("https://api.example.test/api/posts/post-1/comments", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ content: "Comentário sem login" })
+  }), { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem" });
+  assert.equal(unauthorizedComment.status, 401, "comentário exige autenticação válida");
 
   const like = await worker.fetch(new Request("https://api.example.test/api/posts/post-1/like", { method: "POST", headers: { authorization: `Bearer ${token}` } }), { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem" });
   assert.equal(like.status, 200);
