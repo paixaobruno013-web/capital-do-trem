@@ -16,7 +16,7 @@ function responseHeaders(request) {
   const origin = request.headers.get("origin");
   if (origin && ALLOWED_ORIGINS.has(origin)) {
     headers.set("access-control-allow-origin", origin);
-    headers.set("access-control-allow-methods", "GET, POST, PATCH, OPTIONS");
+    headers.set("access-control-allow-methods", "GET, POST, PATCH, DELETE, OPTIONS");
     headers.set("access-control-allow-headers", "Authorization, Content-Type");
     headers.set("access-control-max-age", "600");
   }
@@ -389,7 +389,9 @@ export default {
     if (url.pathname.startsWith("/api/posts/")) {
       const segments = url.pathname.split("/").filter(Boolean);
       if (segments.length === 4 && segments[0] === "api" && segments[1] === "posts" && segments[3] === "like") {
-        const user = request.method === "GET" ? null : await authenticate(request, env);
+        const user = request.method === "GET"
+          ? (getBearerToken(request) ? await authenticate(request, env) : null)
+          : await authenticate(request, env);
         if (request.method !== "GET" && !user) return json({ error: "unauthorized" }, 401, request);
         try {
           return await postSocialRoute(request, env, decodeURIComponent(segments[2]), user);
