@@ -78,6 +78,43 @@ const oversizedFeed = await worker.fetch(
 );
 assert.equal(oversizedFeed.status, 400);
 
+const publicProfileDatabase = {
+  prepare(sql) {
+    assert.match(sql, /is_public = 1/);
+    return {
+      bind(userId) {
+        assert.equal(userId, "known-user");
+        return {
+          first: async () => ({
+            user_id: "known-user",
+            display_name: "Maquinista Público",
+            account_type: "user",
+            bio: "Perfil aberto",
+            city: "Belo Horizonte"
+          })
+        };
+      }
+    };
+  }
+};
+const publicProfile = await worker.fetch(
+  new Request("https://api.example.test/api/profiles/known-user"),
+  { DB: publicProfileDatabase }
+);
+assert.equal(publicProfile.status, 200);
+assert.equal((await publicProfile.json()).profile.display_name, "Maquinista Público");
+
+const privateProfileDatabase = {
+  prepare() {
+    return { bind: () => ({ first: async () => null }) };
+  }
+};
+const privateProfile = await worker.fetch(
+  new Request("https://api.example.test/api/profiles/private-user"),
+  { DB: privateProfileDatabase }
+);
+assert.equal(privateProfile.status, 404);
+
 const unauthenticated = await worker.fetch(
   new Request("https://api.example.test/api/me/profile"),
   { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem" }
