@@ -1,0 +1,59 @@
+import assert from "node:assert/strict";
+import { createCloudflareClient, CloudflareApiError } from "../cloudflare-client.mjs";
+
+const calls = [];
+const client = createCloudflareClient({
+  baseUrl: "https://capital-do-trem-api.example.workers.dev/",
+  getIdToken: async () => "firebase-test-token",
+  fetchImpl: async (url, options) => {
+    calls.push({ url, options });
+    return new Response(JSON.stringify({ ok: true, items: [] }), {
+      status: 200, headers: { "content-type": "application/json" }
+    });
+  }
+});
+
+await client.health();
+assert.equal(calls[0].url, "https://capital-do-trem-api.example.workers.dev/api/health");
+await client.getFeed({ limit: 10, cursor: { before: "2026-12-01T10:00:00Z", before_id: "post-1" } });
+assert.match(calls[1].url, /limit=10/);
+assert.match(calls[1].url, /before_id=post-1/);
+await client.getPublicProfile("user 1");
+assert.match(calls[2].url, /user%201$/);
+await client.getMyProfile();
+assert.equal(calls[3].options.headers.get("Authorization"), "Bearer firebase-test-token");
+await client.updateMyProfile({ display_name: "Maquinista" });
+assert.equal(calls[4].options.method, "PATCH");
+await client.createPost("Publicação de teste");
+assert.equal(calls[5].options.method, "POST");
+assert.deepEqual(JSON.parse(calls[5].options.body), { content: "Publicação de teste" });
+await client.getPostSocial("post-1");
+assert.equal(calls[6].options.headers.get("Authorization"), "Bearer firebase-test-token");
+await client.likePost("post-1");
+assert.equal(calls[7].options.method, "POST");
+await client.unlikePost("post-1");
+assert.equal(calls[8].options.method, "DELETE");
+await client.getPostComments("post-1", { limit: 12 });
+assert.match(calls[9].url, /comments\?limit=12$/);
+await client.addPostComment("post-1", "Comentário");
+assert.equal(calls[10].options.headers.get("Authorization"), "Bearer firebase-test-token");
+
+assert.throws(() => createCloudflareClient({ baseUrl: "http://api.example.com" }), /HTTPS/);
+assert.throws(() => createCloudflareClient({ baseUrl: "https://user:pass@example.com" }), /credenciais/);
+assert.throws(() => client.getPublicProfile("../admin"), /inválido/);
+
+const noSession = createCloudflareClient({
+  baseUrl: "https://api.example.workers.dev",
+  fetchImpl: async () => { throw new Error("não deveria chamar a rede"); }
+});
+await assert.rejects(() => noSession.getMyProfile(), (error) =>
+  error instanceof CloudflareApiError && error.status === 401 && error.code === "unauthorized");
+
+const failed = createCloudflareClient({
+  baseUrl: "https://api.example.workers.dev",
+  fetchImpl: async () => new Response(JSON.stringify({ error: "database_unavailable" }), { status: 503 })
+});
+await assert.rejects(() => failed.health(), (error) =>
+  error instanceof CloudflareApiError && error.status === 503 && error.retryable && error.code === "database_unavailable");
+
+console.log("Cliente isolado Cloudflare: HTTPS, rotas Feed/perfil/interações, token Firebase, validação de IDs e erros HTTP verificados.");
