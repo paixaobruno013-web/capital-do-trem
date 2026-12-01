@@ -19,6 +19,8 @@ assert.match(worker,/issuer: FIREBASE_ISSUER\(projectId\)/,'Issuer Firebase deve
 assert.match(worker,/audience: projectId/,'Audience Firebase deve ser validada');
 assert.match(worker,/url\.pathname === "\/api\/me\/profile"/,'API protegida de perfil ausente');
 assert.match(worker,/url\.pathname === "\/api\/feed"/,'API pública do Feed ausente');
+assert.match(worker,/url\.pathname\.startsWith\("\/api\/profiles\/"\)/,'API pública de perfis ausente');
+assert.match(worker,/WHERE user_id = \? AND is_public = 1/,'Perfis privados não podem ser expostos');
 assert.match(worker,/pr\.is_public = 1/,'Feed deve respeitar perfis públicos');
 assert.match(worker,/p\.status = 'published'/,'Feed deve retornar somente publicações aprovadas');
 assert.match(plan,/não (?:foi aplicada a um banco|foram aplicadas ao banco)/i);
