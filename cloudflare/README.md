@@ -1,47 +1,42 @@
 # Segunda linha — infraestrutura Cloudflare
 
-Esta pasta inicia a infraestrutura alternativa do CAPITAL DO TREM. Ela é separada do Supabase e não altera a primeira linha.
+Esta pasta prepara a infraestrutura alternativa do CAPITAL DO TREM, separada do Supabase. A primeira linha permanece preservada.
 
-## Estado real
+## Estado real confirmado no repositório
 
-- Worker inicial: endpoint `GET /api/health`.
-- D1 e R2: bindings declarados, ainda não provisionados.
-- Autenticação, perfis, Feed, Stories, músicas e chat: ainda não migrados.
-- Nenhuma credencial, senha, chave privada ou chave service-role deve entrar no Git.
+- Worker: implementado somente o endpoint público `GET /api/health`.
+- D1: binding `DB` configurado no `wrangler.toml` para o banco `capital-do-trem`, criado pelo proprietário na Cloudflare.
+- Schema: duas migrations versionadas, com 32 tabelas e índices; ainda não aplicadas ao banco remoto.
+- R2: deliberadamente fora da configuração porque a ativação apresentada ao proprietário exigia uma etapa de assinatura/cartão. Não ativar nem adicionar cartão.
+- Autenticação, perfis, Feed, Stories, músicas, chat e mídia: ainda não migrados funcionalmente.
+- Worker: ainda não publicado; o endpoint de saúde ainda não foi testado ao vivo.
 
-## Preparação necessária
+## Próximas etapas
 
-1. Criar uma conta Cloudflare do proprietário do projeto.
-2. Criar o banco D1 `capital-do-trem` e o bucket R2 `capital-do-trem-media`.
-3. Substituir o marcador `PREENCHER_APOS_CRIAR_D1` pelo ID real do D1.
-4. Aplicar as migrations SQL e publicar o Worker.
-5. Confirmar `/api/health` com resposta `ok: true` antes de conectar qualquer tela do app.
+1. Validar automaticamente o código e as migrations localmente no GitHub Actions.
+2. Configurar um provedor de identidade gratuito sem SMS/cartão, somente depois de o proprietário criar o projeto e habilitar os métodos escolhidos.
+3. Implementar verificação de identidade no Worker antes de qualquer endpoint protegido.
+4. Aplicar as migrations ao D1 remoto e conferir as tabelas.
+5. Publicar o Worker e confirmar `/api/health` com resposta `ok: true`.
+6. Implementar APIs por etapas: perfil e Feed primeiro; depois Stories e música; chat por último.
+7. Escolher armazenamento de mídia gratuito sem cartão antes de habilitar uploads. Não usar URLs públicas improvisadas nem armazenar mídia sensível diretamente em D1.
+8. Integrar o app módulo por módulo com feature flag e fallback, preservando a primeira linha.
+9. Fazer testes reais Android e iPhone Safari antes de declarar a segunda linha pronta.
 
-## Ordem de migração
+## Segurança obrigatória
 
-1. Infraestrutura e health check.
-2. Autenticação segura e perfis, com autorização no servidor.
-3. Feed, publicações e mídia.
-4. Stories e perfis públicos.
-5. Catálogo musical, uploads privados e playlists.
-6. Chat comunitário e conversas privadas em tempo real.
-7. Testes Android ponta a ponta e geração de APK de apresentação.
-
-## Regras de segurança e continuidade
-
-- Não migrar nem apagar dados do Supabase durante a contingência.
-- Não colocar credenciais administrativas no aplicativo.
-- Toda operação de escrita deve validar identidade, propriedade e papel no servidor.
-- Mídia privada deve usar URLs assinadas e expiração curta.
-- Só considerar a segunda linha independente após os módulos essenciais deixarem de chamar o Supabase e os testes reais passarem.
-- Se a conta Cloudflare exigir ação do proprietário, solicitar apenas a etapa necessária; nunca pedir senha ou token no chat.
+- Nunca confiar em `user_id`, papel de administrador ou propriedade enviados pelo navegador.
+- Não expor binding D1, chaves privadas ou tokens de serviço no frontend.
+- Não colocar segredos no APK nem no Git.
+- Aplicar limites de corpo, MIME, tamanho e frequência nos endpoints.
+- Chat privado: validar participação e aceite em toda leitura e escrita.
+- Administração: autorização verificada no servidor; bootstrap único e controlado pelo proprietário.
+- Não registrar senhas, tokens ou conteúdo privado em logs.
 
 ## Validação automatizada
 
-O workflow `web-check.yml` executa `scripts/check-cloudflare-fallback.mjs` para validar o endpoint de saúde, bindings D1/R2 e a separação em relação ao Supabase. Essa checagem é estática; não substitui provisionamento nem teste real na conta Cloudflare.
+O workflow `.github/workflows/web-check.yml` valida os arquivos do Worker, o schema e executa as migrations em SQLite em memória. Essas verificações automatizadas não aplicam migrations ao D1 remoto, não publicam o Worker e não substituem o teste real da API.
 
-## Migration D1 inicial
+## Regra de prontidão
 
-O arquivo migrations/0001_core.sql prepara as primeiras tabelas centrais e índices, com IDs de usuário opacos. Ele ainda não foi aplicado. O mapa completo, os módulos fora do primeiro lote e os critérios de aceitação estão em MIGRATION-PLAN.md.
-
-O Wrangler está configurado para localizar as migrations em migrations/. Depois de criar o D1 e preencher o database_id, a aplicação deverá ser feita pelo responsável do projeto com o comando de migrations do Wrangler, e validada antes de conectar telas. Não executar no projeto Supabase.
+A segunda linha só será considerada pronta quando as migrations estiverem aplicadas, o Worker publicado e saudável, a autenticação e as APIs protegidas estiverem implementadas, os módulos essenciais do app estiverem integrados e os testes reais tiverem passado. Até lá, a primeira linha permanece preservada e nenhuma independência do Supabase será declarada.
