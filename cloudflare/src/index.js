@@ -167,6 +167,10 @@ async function createPostRoute(request, env, user) {
   const content = body.content.trim();
   if (content.length < 1 || content.length > 1500) return json({ error: "invalid_post_content" }, 400, request);
 
+  await env.DB.prepare(
+    "INSERT INTO profiles (user_id) VALUES (?) ON CONFLICT(user_id) DO NOTHING"
+  ).bind(user.userId).run();
+
   const id = crypto.randomUUID();
   await env.DB.prepare(
     "INSERT INTO posts (id, author_id, content, status) VALUES (?, ?, ?, 'pending')"
