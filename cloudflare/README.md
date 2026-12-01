@@ -15,6 +15,7 @@ Esta pasta prepara a infraestrutura alternativa do CAPITAL DO TREM, separada do 
 - R2: deliberadamente fora da configuração porque a ativação apresentada ao proprietário exigia uma etapa de assinatura/cartão. Não ativar nem adicionar cartão.
 - Feed, Stories, músicas, chat e mídia: ainda não migrados funcionalmente.
 - Worker: ainda não publicado; o endpoint de saúde ainda não foi testado ao vivo.
+- Cliente HTTP isolado: `cloudflare-client.mjs` foi incluído no pacote web e testado no CI (run 3134). Ele cobre as rotas atuais do Worker, mas ainda não é chamado pelas telas; exige URL real e token Firebase.
 
 ## Configuração pendente do proprietário
 
