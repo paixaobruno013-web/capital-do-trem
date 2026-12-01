@@ -200,7 +200,8 @@ try {
 
   const postDatabase = {
     prepare(sql) {
-      if (sql.includes("INSERT INTO profiles")) {
+      const normalized = sql.trim().toUpperCase();
+      if (normalized.startsWith("INSERT INTO PROFILES")) {
         return {
           bind(userId) {
             assert.equal(userId, "firebase-user-123", "perfil base usa o ID do token validado");
