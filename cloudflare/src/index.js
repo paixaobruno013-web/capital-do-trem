@@ -250,17 +250,20 @@ export default {
         ).bind(...REQUIRED_TABLES).all();
         const foundTables = Array.isArray(tableResult?.results) ? tableResult.results.length : 0;
         const schemaReady = foundTables === REQUIRED_TABLES.length;
+        const authenticationReady = typeof env.FIREBASE_PROJECT_ID === "string" &&
+          /^[a-z0-9-]{3,80}$/.test(env.FIREBASE_PROJECT_ID);
+        const coreReady = schemaReady && authenticationReady;
         return json({
-          ok: schemaReady,
+          ok: coreReady,
           service: "capital-do-trem-api",
-          state: schemaReady ? "ready" : "schema_not_ready",
+          state: !schemaReady ? "schema_not_ready" : !authenticationReady ? "auth_not_configured" : "ready",
           database: "reachable",
           schema: schemaReady ? "ready" : "incomplete",
           tables_found: foundTables,
           tables_expected: REQUIRED_TABLES.length,
-          authentication: env.FIREBASE_PROJECT_ID ? "configured" : "not_configured",
+          authentication: authenticationReady ? "configured" : "not_configured",
           media: "not_configured"
-        }, schemaReady ? 200 : 503, request);
+        }, coreReady ? 200 : 503, request);
       } catch {
         return json({ ok: false, service: "capital-do-trem-api", state: "database_unavailable" }, 503, request);
       }
