@@ -1,16 +1,33 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
 
-const JSON_HEADERS = {
-  "content-type": "application/json; charset=utf-8",
-  "cache-control": "no-store"
-};
+const ALLOWED_ORIGINS = new Set([
+  "https://paixaobruno013-web.github.io",
+  "capacitor://localhost",
+  "http://localhost"
+]);
+
+function responseHeaders(request) {
+  const headers = new Headers({
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
+    "vary": "Origin"
+  });
+  const origin = request.headers.get("origin");
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    headers.set("access-control-allow-origin", origin);
+    headers.set("access-control-allow-methods", "GET, PATCH, OPTIONS");
+    headers.set("access-control-allow-headers", "Authorization, Content-Type");
+    headers.set("access-control-max-age", "600");
+  }
+  return headers;
+}
 const FIREBASE_ISSUER = (projectId) => `https://securetoken.google.com/${projectId}`;
 const FIREBASE_KEYS = createRemoteJWKSet(
   new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com")
 );
 
-function json(body, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
+function json(body, status = 200, request = new Request("https://localhost")) {
+  return new Response(JSON.stringify(body), { status, headers: responseHeaders(request) });
 }
 
 function getBearerToken(request) {
@@ -59,7 +76,7 @@ async function readJson(request, maxBytes = 4096) {
 }
 
 async function profileRoutes(request, env, user) {
-  if (!env.DB) return json({ error: "database_unavailable" }, 503);
+  if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
 
   if (request.method === "GET") {
     await env.DB.prepare(
@@ -105,9 +122,14 @@ async function profileRoutes(request, env, user) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (request.method === "OPTIONS") {
+      const origin = request.headers.get("origin");
+      if (!origin || !ALLOWED_ORIGINS.has(origin)) return json({ error: "origin_not_allowed" }, 403, request);
+      return new Response(null, { status: 204, headers: responseHeaders(request) });
+    }
 
     if (request.method === "GET" && url.pathname === "/api/health") {
-      if (!env.DB) return json({ ok: false, service: "capital-do-trem-api", state: "not_configured" }, 503);
+      if (!env.DB) return json({ ok: false, service: "capital-do-trem-api", state: "not_configured" }, 503, request);
       try {
         await env.DB.prepare("SELECT 1 AS ready").first();
         return json({
@@ -117,22 +139,22 @@ export default {
           database: "reachable",
           authentication: env.FIREBASE_PROJECT_ID ? "configured" : "not_configured",
           media: "not_configured"
-        });
+        }, 200, request);
       } catch {
-        return json({ ok: false, service: "capital-do-trem-api", state: "database_unavailable" }, 503);
+        return json({ ok: false, service: "capital-do-trem-api", state: "database_unavailable" }, 503, request);
       }
     }
 
     if (url.pathname === "/api/me/profile") {
       const user = await authenticate(request, env);
-      if (!user) return json({ error: "unauthorized" }, 401);
+      if (!user) return json({ error: "unauthorized" }, 401, request);
       try {
         return await profileRoutes(request, env, user);
       } catch {
-        return json({ error: "profile_operation_failed" }, 500);
+        return json({ error: "profile_operation_failed" }, 500, request);
       }
     }
 
-    return json({ error: "not_found" }, 404);
+    return json({ error: "not_found" }, 404, request);
   }
 };
