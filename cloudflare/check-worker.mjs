@@ -38,6 +38,46 @@ const noDatabase = await worker.fetch(
 );
 assert.equal(noDatabase.status, 503);
 
+const feedDatabase = {
+  prepare(sql) {
+    assert.match(sql, /p\.status = 'published'/);
+    assert.match(sql, /pr\.is_public = 1/);
+    return {
+      bind(...values) {
+        assert.equal(values.at(-1), 6, "busca uma linha extra para paginação");
+        return {
+          all: async () => ({
+            results: Array.from({ length: 6 }, (_, index) => ({
+              id: `post-${index + 1}`,
+              author_id: "public-user",
+              content: `Publicação ${index + 1}`,
+              created_at: `2026-12-01T12:0${index}:00.000Z`,
+              display_name: "Maquinista",
+              avatar_url: null
+            }))
+          })
+        };
+      }
+    };
+  }
+};
+const publicFeed = await worker.fetch(
+  new Request("https://api.example.test/api/feed?limit=5", {
+    headers: { origin: "https://paixaobruno013-web.github.io" }
+  }),
+  { DB: feedDatabase }
+);
+assert.equal(publicFeed.status, 200);
+const feedBody = await publicFeed.json();
+assert.equal(feedBody.items.length, 5);
+assert.equal(feedBody.next_cursor.before_id, "post-5");
+
+const oversizedFeed = await worker.fetch(
+  new Request("https://api.example.test/api/feed?limit=99"),
+  { DB: feedDatabase }
+);
+assert.equal(oversizedFeed.status, 400);
+
 const unauthenticated = await worker.fetch(
   new Request("https://api.example.test/api/me/profile"),
   { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem" }
