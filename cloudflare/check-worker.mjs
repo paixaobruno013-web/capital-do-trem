@@ -175,6 +175,47 @@ try {
   assert.equal((await authorized.json()).profile.user_id, "firebase-user-123");
   assert.equal(authorized.headers.get("access-control-allow-origin"), "https://paixaobruno013-web.github.io");
 
+  const postDatabase = {
+    prepare(sql) {
+      assert.match(sql, /INSERT INTO posts/);
+      assert.match(sql, /'pending'/, "publicações novas entram em análise");
+      return {
+        bind(id, authorId, content) {
+          assert.ok(id.length > 10);
+          assert.equal(authorId, "firebase-user-123", "autor vem do token validado");
+          assert.equal(content, "Meu primeiro post");
+          return { run: async () => ({ success: true }) };
+        }
+      };
+    }
+  };
+  const createdPost = await worker.fetch(
+    new Request("https://api.example.test/api/posts", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${token}`,
+        "content-type": "application/json"
+      },
+      body: JSON.stringify({ content: "  Meu primeiro post  " })
+    }),
+    { DB: postDatabase, FIREBASE_PROJECT_ID: "capital-do-trem" }
+  );
+  assert.equal(createdPost.status, 201);
+  assert.equal((await createdPost.json()).post.status, "pending");
+
+  const forgedAuthorPost = await worker.fetch(
+    new Request("https://api.example.test/api/posts", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${token}`,
+        "content-type": "application/json"
+      },
+      body: JSON.stringify({ content: "Tentativa", author_id: "admin-user" })
+    }),
+    { DB: postDatabase, FIREBASE_PROJECT_ID: "capital-do-trem" }
+  );
+  assert.equal(forgedAuthorPost.status, 400, "cliente não pode escolher o autor");
+
   const adminEscalation = await worker.fetch(
     new Request("https://api.example.test/api/me/profile", {
       method: "PATCH",
