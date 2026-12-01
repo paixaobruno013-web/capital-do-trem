@@ -22,6 +22,16 @@ function responseHeaders(request) {
   }
   return headers;
 }
+const REQUIRED_TABLES = [
+  "profiles", "admin_users", "artists", "events", "posts", "site_settings",
+  "songs", "song_likes", "song_comments", "chat_messages", "private_conversations",
+  "private_messages", "private_blocks", "admin_stories", "user_stories", "playlists",
+  "playlist_songs", "post_likes", "post_comments", "saved_posts", "post_mentions",
+  "chat_group_members", "app_installations", "user_presence", "calls",
+  "call_participants", "call_invites", "private_gallery_items", "supporter_media",
+  "discussion_topics", "discussion_topic_members", "discussion_topic_messages"
+];
+
 const FIREBASE_ISSUER = (projectId) => `https://securetoken.google.com/${projectId}`;
 const FIREBASE_KEYS = createRemoteJWKSet(
   new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com")
@@ -234,14 +244,23 @@ export default {
       if (!env.DB) return json({ ok: false, service: "capital-do-trem-api", state: "not_configured" }, 503, request);
       try {
         await env.DB.prepare("SELECT 1 AS ready").first();
+        const placeholders = REQUIRED_TABLES.map(() => "?").join(", ");
+        const tableResult = await env.DB.prepare(
+          `SELECT name FROM sqlite_master WHERE type = 'table' AND name IN (${placeholders})`
+        ).bind(...REQUIRED_TABLES).all();
+        const foundTables = Array.isArray(tableResult?.results) ? tableResult.results.length : 0;
+        const schemaReady = foundTables === REQUIRED_TABLES.length;
         return json({
-          ok: true,
+          ok: schemaReady,
           service: "capital-do-trem-api",
-          state: "ready",
+          state: schemaReady ? "ready" : "schema_not_ready",
           database: "reachable",
+          schema: schemaReady ? "ready" : "incomplete",
+          tables_found: foundTables,
+          tables_expected: REQUIRED_TABLES.length,
           authentication: env.FIREBASE_PROJECT_ID ? "configured" : "not_configured",
           media: "not_configured"
-        }, 200, request);
+        }, schemaReady ? 200 : 503, request);
       } catch {
         return json({ ok: false, service: "capital-do-trem-api", state: "database_unavailable" }, 503, request);
       }
