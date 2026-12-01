@@ -232,8 +232,12 @@ jobs:
         run: node scripts/check-offline-experience.mjs
       - name: Verificar resiliência e limites offline da segunda linha
         run: node scripts/check-second-line-resilience.mjs
-      - name: Verificar sintaxe do Worker Cloudflare
-        run: node --check cloudflare/src/index.js
+      - name: Instalar dependências isoladas do Worker Cloudflare
+        run: npm install --prefix cloudflare --no-audit --no-fund
+      - name: Verificar sintaxe e segurança básica do Worker Cloudflare
+        run: |
+          node --check cloudflare/src/index.js
+          node scripts/check-cloudflare-worker.mjs
       - name: Verificar infraestrutura alternativa Cloudflare
         run: node scripts/check-cloudflare-fallback.mjs
       - name: Verificar schema inicial e plano de migração D1
