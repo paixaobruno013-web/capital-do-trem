@@ -98,6 +98,19 @@ try {
   assert.equal((await authorized.json()).profile.user_id, "firebase-user-123");
   assert.equal(authorized.headers.get("access-control-allow-origin"), "https://paixaobruno013-web.github.io");
 
+  const adminEscalation = await worker.fetch(
+    new Request("https://api.example.test/api/me/profile", {
+      method: "PATCH",
+      headers: {
+        authorization: `Bearer ${token}`,
+        "content-type": "application/json"
+      },
+      body: JSON.stringify({ account_type: "admin" })
+    }),
+    { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem" }
+  );
+  assert.equal(adminEscalation.status, 400, "usuário comum não pode promover a própria conta");
+
   const wrongAudience = await new SignJWT({ auth_time: now })
     .setProtectedHeader({ alg: "RS256", kid: jwk.kid })
     .setIssuer("https://securetoken.google.com/another-project")
