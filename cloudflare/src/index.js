@@ -3,6 +3,7 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 const ALLOWED_ORIGINS = new Set([
   "https://paixaobruno013-web.github.io",
   "capacitor://localhost",
+  "https://localhost",
   "http://localhost"
 ]);
 
@@ -33,7 +34,7 @@ function json(body, status = 200, request = new Request("https://localhost")) {
 function getBearerToken(request) {
   const value = request.headers.get("authorization") || "";
   const match = /^Bearer ([A-Za-z0-9._~-]+)$/i.exec(value);
-  return match?.[1] || null;
+  return match?.[1] && match[1].length <= 8192 ? match[1] : null;
 }
 
 async function authenticate(request, env) {
@@ -69,10 +70,33 @@ function validProfileInput(value) {
 
 async function readJson(request, maxBytes = 4096) {
   const declared = Number(request.headers.get("content-length") || 0);
-  if (declared > maxBytes) return null;
-  const text = await request.text();
-  if (new TextEncoder().encode(text).byteLength > maxBytes) return null;
-  try { return JSON.parse(text); } catch { return null; }
+  if (declared > maxBytes || !request.body) return null;
+
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return null;
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try { return JSON.parse(new TextDecoder().decode(bytes)); } catch { return null; }
 }
 
 async function profileRoutes(request, env, user) {
