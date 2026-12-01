@@ -15,13 +15,13 @@ O snapshot supabase/schema.sql e as migrations incrementais mostram estas áreas
 
 ## Componentes propostos
 - Cloudflare Worker: única API pública; autentica cada pedido, valida payloads, aplica autorização por dono/papel e registra auditoria.
-- D1: dados relacionais. A migration 0001_core.sql prepara o primeiro conjunto de tabelas sem expor D1 ao navegador.
-- R2: arquivos e mídia; objetos privados por padrão, com autorização no Worker e URLs temporárias quando necessário.
+- D1: dados relacionais. As migrations 0001 e 0002 preparam 32 tabelas sem expor D1 ao navegador.
+- Armazenamento de mídia: ainda sem provedor definido. R2 não será ativado enquanto exigir assinatura/cartão; não usar URLs públicas improvisadas nem gravar mídia sensível em D1.
 - Durable Objects/WebSockets: presença e mensagens em tempo real, depois que os fluxos de autorização estiverem implementados.
 - Serviço de autenticação: decisão obrigatória antes de habilitar endpoints. Não reutilizar tokens Supabase, não armazenar senhas em texto puro e não colocar segredos no APK. Precisamos definir provedor, verificação de e-mail, recuperação de conta, sessão e revogação.
 
 ## Fases e critérios de saída
-1. Provisionamento: conta do proprietário, D1, R2, domínio/Worker e secrets no painel Cloudflare. /api/health deve confirmar D1 acessível e bindings presentes.
+1. Provisionamento: D1 já foi criado na conta Cloudflare; falta aplicar migrations, publicar Worker e confirmar /api/health. Armazenamento de mídia fica separado até existir opção gratuita sem cartão.
 2. Autenticação: cadastro/login, verificação de e-mail, recuperação, sessões seguras, logout e revogação; testes de acesso anônimo, usuário comum e administrador.
 3. Perfis e Feed: leitura pública somente do conteúdo publicado; escrita/edição/exclusão apenas pelo dono, com controles administrativos separados; mídia privada não pode ser acessada por URL previsível.
 4. Stories e música: expiração real, uploads com limites de tamanho/MIME, aprovação e rejeição de faixas, playlists e player persistente.
@@ -30,15 +30,18 @@ O snapshot supabase/schema.sql e as migrations incrementais mostram estas áreas
 7. Integração do app: trocar módulo por módulo, com feature flag e fallback controlado; busca por chamadas Supabase deve zerar nos módulos migrados.
 8. APK e apresentação: build reproduzível, assinatura original preservada, instalação limpa e testes Android em rede e em falha de rede.
 
+## Cobertura atual das migrations D1
+As migrations 0001 e 0002 preparam 32 tabelas, incluindo chamadas (estrutura apenas, recurso pausado), galeria privada, mídia de apoiadores e tópicos de discussão. A existência das tabelas não libera esses recursos: autenticação, autorização, armazenamento e endpoints ainda precisam ser implementados e testados.
+
 ## O que a migration 0001 cobre
 Perfis, administradores, artistas, eventos, publicações, configurações, catálogo musical, interações musicais, chat de grupo, conversas privadas e bloqueios, Stories, playlists, interações/salvos/menções do Feed, membros do grupo, instalações e presença. Os IDs de usuários são strings opacas emitidas pelo provedor de autenticação escolhido.
 
-## Ainda não migrado para D1
-Mídias de Feed e suas relações completas, anexos de chat, galeria privada de 48h, moderação avançada, chamadas de voz/vídeo, transmissões ao vivo/gravações, tópicos e recursos de apoiadores. Essas áreas exigem mapear integralmente as migrations correspondentes antes de criar tabelas/endpoints.
+## Ainda não implementado funcionalmente
+Mídias de Feed e suas relações completas, anexos de chat, autorização e armazenamento da galeria privada de 48h, moderação avançada, chamadas de voz/vídeo (pausadas), transmissões ao vivo/gravações, APIs de tópicos e administração de apoiadores. Parte das tabelas já existe, mas nenhum desses fluxos deve ser considerado migrado sem endpoints e testes.
 
 ## Segurança obrigatória
 - Nunca confiar em user_id, papel de administrador ou propriedade enviados pelo navegador.
-- Não expor binding D1/R2, chaves privadas ou tokens de serviço no frontend.
+- Não expor binding D1, chaves privadas ou tokens de serviço no frontend.
 - Não usar URLs públicas permanentes para mídia privada.
 - Aplicar limite de corpo, MIME allowlist, tamanho, rate limit e proteção contra replay onde necessário.
 - Chat privado: validar participação e aceite em toda leitura/escrita.
@@ -46,4 +49,4 @@ Mídias de Feed e suas relações completas, anexos de chat, galeria privada de 
 - Logar IDs de requisição e eventos de segurança sem registrar senha, token ou conteúdo privado.
 
 ## Estado atual honesto
-A migration é apenas um artefato versionado; não foi aplicada a um banco. O Worker está apenas preparado com health check; não foi publicado. A conta Cloudflare, D1 e R2 ainda precisam ser provisionados. A aplicação continua dependente do Supabase nos módulos existentes. Nenhuma independência ou prontidão está sendo declarada.
+As duas migrations D1 estão versionadas e cobrem 32 tabelas; não foram aplicadas ao banco. O D1 já foi criado na conta Cloudflare, mas o Worker não foi publicado e /api/health não foi testado ao vivo. O armazenamento de mídia permanece sem provedor escolhido. A aplicação continua dependente do Supabase nos módulos existentes. Nenhuma independência ou prontidão está sendo declarada.
