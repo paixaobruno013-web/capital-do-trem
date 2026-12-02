@@ -93,6 +93,10 @@ Além do Feed, o Worker oferece filas administrativas protegidas para `artists`,
 Todas exigem token Firebase válido e UID presente em `admin_users`. As migrations aditivas `0003_post_moderation.sql` e `0004_catalog_moderation.sql` adicionam auditoria de moderação para posts, artistas e eventos; músicas já possuíam esses campos. Nenhuma dessas migrations foi aplicada ao D1 remoto ainda.
 
 
+## Catálogos públicos — primeira leitura
+
+A segunda linha disponibiliza `GET /api/catalog/artists`, `GET /api/catalog/events` e `GET /api/catalog/songs`. São consultas públicas somente de itens com status `published`, com limite de 1 a 30 registros. A lista de músicas retorna apenas metadados; não fornece caminho interno de armazenamento nem URL de reprodução. Upload, capas e streaming dependem de armazenamento de mídia e permanecem não implementados.
+
 ## Grupo FALA UAI — primeira API textual
 
 O Worker também disponibiliza `GET /api/chat/messages?limit=40` e `POST /api/chat/messages` para mensagens de texto do grupo. Ambos exigem token Firebase válido. O limite de leitura é 1–50 mensagens; o envio aceita somente texto simples de até 1.000 caracteres. A API registra o UID autenticado e dados públicos básicos do perfil. Anexos, áudio, presença em tempo real, mensagens privadas e mídia continuam fora deste primeiro corte; não declarar o chat completo até esses recursos serem implementados e testados.
