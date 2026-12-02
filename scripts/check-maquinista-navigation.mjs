@@ -19,7 +19,7 @@ const checks=[
  [v['rede.js'].includes("eq('status','published')")&&v['rede.js'].includes('profile-verified-seal'),'Selo aparece apenas para artistas publicados/aprovados'],
  [v['conta.html'].includes('SEJA BEM-VINDO')&&v['conta.html'].includes('MAQUINISTA DESSE TREM'),'Cadastro recebe mensagem de boas-vindas do projeto'],
  [v['conta.html'].includes('nome, foto, nome de usuário e descrição são opcionais')&&!/<input id="basic-display-name"[^>]*required/.test(v['conta.html']),'Nome do perfil pode ficar em branco; o perfil continua automático'],
- [v['scripts/prepare-web.mjs'].includes('home-feed.js')&&v['scripts/prepare-web.mjs'].includes('music-playlists.js')&&!v['scripts/prepare-web.mjs'].includes('bate-papo.html')&&!v['scripts/prepare-web.mjs'].includes('chat-enhancements.js')&&!v['scripts/prepare-web.mjs'].includes('mensagens.html'),'Pacotes nativos não incluem as páginas e módulos do chat desativado'],
+ [v['scripts/prepare-web.mjs'].includes('home-feed.js')&&v['scripts/prepare-web.mjs'].includes('music-playlists.js')&&v['scripts/prepare-web.mjs'].includes('bate-papo.html')&&v['scripts/prepare-web.mjs'].includes('mensagens.html'),'Arquivos-fonte de chat permanecem disponíveis para reativação sem apagar dados'],
  [v['sw.js'].includes('home-feed.js')&&v['sw.js'].includes('music-playlists.js')&&!v['sw.js'].includes('bate-papo.html')&&!v['sw.js'].includes('mensagens.html')&&!v['sw.js'].includes('chat-enhancements.js'),'Cache PWA não baixa páginas e módulos do chat desativado']
 ];
 for(const [ok,label] of checks){console.log((ok?'OK  ':'ERRO ')+label);if(!ok)process.exitCode=1;}
