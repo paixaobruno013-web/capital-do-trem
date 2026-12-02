@@ -38,6 +38,8 @@
 })();
 </script>
 <script>document.documentElement?.classList?.add('intro-brand-pending');</script>
+<style>html.intro-temporarily-disabled #intro-smoke{display:none!important}</style>
+<script>document.documentElement.classList.add('intro-temporarily-disabled');</script>
 <script src="./file-picker-guard.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000" id="theme-color">
@@ -1081,6 +1083,9 @@ body:not(.light) header::before,body.light header::before{background-image:linea
  if(screen)screen.remove();
 })();
 </script>
+<script>/* Abertura audiovisual pausada temporariamente em Android e iPhone Safari. */
+(()=>{const screen=document.getElementById('intro-smoke');if(screen)screen.remove();document.documentElement.classList.remove('intro-brand-pending');})();
+</script>
 <a class="skip-link" href="#main-content">Pular para o conteúdo principal</a>
 <header><button class="theme" id="theme">☀️ Claro</button><img class="logo" id="site-logo" src="marca.svg" alt="Marca Capital do Trem"><h1 class="brand">Capital do Trem <span class="verified-badge" role="img" aria-label="Perfil oficial verificado">✓</span></h1><p class="tag">A música da nossa quebrada!</p><details class="personal-area-cover-menu home-area-cover-menu" id="home-area-cover-menu">
  <summary aria-label="Personalizar capa da tela inicial" title="Personalizar capa da tela inicial">⋮</summary>
@@ -2056,7 +2061,8 @@ function readOfflineJson(key,fallback=[]){
   // No Android/WebView, a entrada nunca depende do vídeo remoto do Supabase: usa a abertura local leve.
   // O vídeo cinematográfico continua disponível no iPhone Safari e nos navegadores de desktop.
   const isAndroidRuntime=/Android/i.test(navigator.userAgent);
-  const currentOpeningImage=opening,currentOpeningVideo=!isAndroidRuntime&&openingVideo&&!openingVideoCoolingDown()&&!openingVideoPlayedRecently()&&!supabaseQuotaCoolingDown()?openingVideo:'';
+  const OPENING_MEDIA_TEMPORARILY_DISABLED=true;
+  const currentOpeningImage=OPENING_MEDIA_TEMPORARILY_DISABLED?'':opening,currentOpeningVideo=!OPENING_MEDIA_TEMPORARILY_DISABLED&&!isAndroidRuntime&&openingVideo&&!openingVideoCoolingDown()&&!openingVideoPlayedRecently()&&!supabaseQuotaCoolingDown()?openingVideo:'';
   if(profile){const logo=document.getElementById('site-logo');if(logo)logo.src=profile;}
   if(!skipOpeningAfterFilePicker&&opening&&!currentOpeningVideo){
   const intro=document.querySelector('.intro-smoke__brand img'),screen=document.getElementById('intro-smoke');
