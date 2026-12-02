@@ -851,6 +851,27 @@ async function profileRoutes(request, env, user) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
+    // Em produção, falhar fechado se o limitador nativo não estiver ligado.
+    if (env.APP_ENV === "production" && !env.API_RATE_LIMITER) {
+      return json({ error: "rate_limiter_not_configured" }, 503, request);
+    }
+    if (env.API_RATE_LIMITER) {
+      try {
+        // Proteção de borda aproximada por IP/região; não grava contadores no D1.
+        const clientKey = request.headers.get("cf-connecting-ip") || "unknown";
+        const { success } = await env.API_RATE_LIMITER.limit({ key: clientKey });
+        if (!success) {
+          const limited = json({ error: "rate_limited", retry_after_seconds: 60 }, 429, request);
+          limited.headers.set("retry-after", "60");
+          return limited;
+        }
+      } catch {
+        // Se a proteção falhar, não encaminhar a chamada ao banco.
+        return json({ error: "rate_limiter_unavailable" }, 503, request);
+      }
+    }
+
     if (request.method === "OPTIONS") {
       const origin = request.headers.get("origin");
       if (!origin || !ALLOWED_ORIGINS.has(origin)) return json({ error: "origin_not_allowed" }, 403, request);
@@ -879,6 +900,7 @@ export default {
           tables_found: foundTables,
           tables_expected: REQUIRED_TABLES.length,
           authentication: authenticationReady ? "configured" : "not_configured",
+          rate_limiting: env.API_RATE_LIMITER ? "configured" : "not_configured",
           media: "not_configured"
         }, coreReady ? 200 : 503, request);
       } catch {

@@ -229,4 +229,46 @@ const blockedOrigin = await worker.fetch(
 );
 assert.equal(blockedOrigin.status, 403);
 
-console.log("Worker Cloudflare: saúde, 32 tabelas D1, schema incompleto, bloqueio anônimo, rotas administrativas e chat protegidos, playlists protegidas, Stories ativos e públicos, catálogos publicados e CORS aprovados.");
+// Produção não pode encaminhar tráfego ao D1 sem o limitador configurado.
+const missingLimiter = await worker.fetch(
+  new Request("https://api.example.test/api/health"),
+  { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem", APP_ENV: "production" }
+);
+assert.equal(missingLimiter.status, 503);
+assert.equal((await missingLimiter.json()).error, "rate_limiter_not_configured");
+
+let limiterKey = null;
+const allowingLimiter = {
+  limit: async ({ key }) => {
+    limiterKey = key;
+    return { success: true };
+  }
+};
+const limitedHealth = await worker.fetch(
+  new Request("https://api.example.test/api/health", {
+    headers: { "cf-connecting-ip": "203.0.113.10" }
+  }),
+  { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem", APP_ENV: "production", API_RATE_LIMITER: allowingLimiter }
+);
+assert.equal(limitedHealth.status, 200);
+assert.equal(limiterKey, "203.0.113.10");
+assert.equal((await limitedHealth.json()).rate_limiting, "configured");
+
+const denyingLimiter = { limit: async () => ({ success: false }) };
+const deniedByRateLimit = await worker.fetch(
+  new Request("https://api.example.test/api/health"),
+  { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem", APP_ENV: "production", API_RATE_LIMITER: denyingLimiter }
+);
+assert.equal(deniedByRateLimit.status, 429);
+assert.equal(deniedByRateLimit.headers.get("retry-after"), "60");
+assert.equal((await deniedByRateLimit.json()).error, "rate_limited");
+
+const failedLimiter = { limit: async () => { throw new Error("simulated limiter failure"); } };
+const limiterFailure = await worker.fetch(
+  new Request("https://api.example.test/api/health"),
+  { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem", APP_ENV: "production", API_RATE_LIMITER: failedLimiter }
+);
+assert.equal(limiterFailure.status, 503);
+assert.equal((await limiterFailure.json()).error, "rate_limiter_unavailable");
+
+console.log("Worker Cloudflare: saúde, 32 tabelas D1, autenticação, rate limiting fail-closed, rotas protegidas, Stories, catálogos e CORS aprovados.");
