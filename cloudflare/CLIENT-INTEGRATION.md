@@ -121,3 +121,10 @@ Todas as rotas exigem token Firebase validado no Worker. O servidor verifica par
 As migrations já reservam tabelas separadas para Stories administrativos e de usuários, com tipo de mídia, legenda e expiração. Isso é somente estrutura de banco: ainda não existem rotas de leitura/publicação nem integração visual com o Feed.
 
 A próxima etapa depende de armazenamento de mídia com upload e entrega autenticados. O Worker não deve aceitar URLs arbitrárias enviadas pelo navegador nem gravar arquivos de foto/vídeo como BLOB no D1. O binding de armazenamento ainda não está configurado; portanto, Stories não podem ser considerados disponíveis e nenhum upload será simulado.
+
+
+## Stories — leitura pública inicial
+
+O Worker oferece `GET /api/stories?limit=30` (limite permitido de 1 a 50). A resposta reúne Stories administrativos publicados e Stories de perfis públicos, somente enquanto `expires_at` estiver no futuro. Perfis privados não entram na consulta. O cliente isolado expõe `getStories({ limit })`.
+
+Esta entrega cobre apenas leitura de registros já existentes. Não cria uploads, não torna URLs arbitrárias confiáveis e não substitui a integração de armazenamento. Publicação, remoção pelo autor, visualizações, anel de Stories e upload continuam pendentes. Antes de liberar a função no aplicativo, configurar armazenamento compatível e testar a entrega de mídia real.
