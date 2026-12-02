@@ -84,8 +84,12 @@ assert.equal(calls.at(-1).options.method, "POST");
 assert.deepEqual(JSON.parse(calls.at(-1).options.body), { content: "Oi, tudo bem?" });
 await client.blockPrivateUser("user-2");
 assert.equal(calls.at(-1).options.method, "POST");
+assert.match(calls.at(-1).url, /api\/private\/blocks\/user-2$/);
+assert.equal(calls.at(-1).options.headers.get("Authorization"), "Bearer firebase-test-token");
 await client.unblockPrivateUser("user-2");
 assert.equal(calls.at(-1).options.method, "DELETE");
+assert.match(calls.at(-1).url, /api\/private\/blocks\/user-2$/);
+assert.equal(calls.at(-1).options.headers.get("Authorization"), "Bearer firebase-test-token");
 assert.throws(() => client.respondPrivateConversation("conv-1", "pending"), /inválida/);
 assert.throws(() => client.getPrivateMessages("../admin"), /inválido/);
 
