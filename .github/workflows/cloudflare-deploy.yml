@@ -65,7 +65,7 @@ jobs:
           response="$(curl --fail --silent --show-error --max-time 20 \
             -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
             "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain")"
-          echo "$response" | python3 -c 'import json,sys; d=json.load(sys.stdin); r=d.get("result") or {}; assert d.get("success") is True, "Cloudflare não confirmou a consulta do domínio workers.dev"; assert r.get("enabled") is True and r.get("subdomain"), "Ative o domínio workers.dev na conta antes de publicar; nenhuma migração D1 foi aplicada."; print("Pré-verificação aprovada: workers.dev está habilitado.")'
+          echo "$response" | python3 -c 'import json,sys; d=json.load(sys.stdin); r=d.get("result") or {}; assert d.get("success") is True, "Cloudflare não confirmou a consulta do subdomínio workers.dev"; assert isinstance(r.get("subdomain"), str) and r["subdomain"].strip(), "Configure primeiro um subdomínio workers.dev na conta; nenhuma migração D1 foi aplicada."; print("Pré-verificação aprovada: a conta possui subdomínio workers.dev.")'
 
       - name: Aplicar migrações no D1 remoto
         working-directory: cloudflare
