@@ -59,9 +59,19 @@ db.execute(
 db.execute(
     "INSERT INTO songs (id,user_id,title,artist_name,storage_path,mime_type,file_size,status) VALUES ('song-pending','user-a','Faixa Pendente','MC Teste','private/song.mp3','audio/mpeg',1024,'pending')"
 )
+db.execute(
+    "INSERT INTO artists (id,user_id,artist_name,status) VALUES ('artist-published','user-b','Artista Publicado','published')"
+)
+db.execute(
+    "INSERT INTO events (id,title,event_date,address,created_by,status) VALUES ('event-published','Evento Publicado','2026-12-05','Centro','user-b','published')"
+)
+db.execute(
+    "INSERT INTO songs (id,user_id,title,artist_name,storage_path,mime_type,file_size,status) VALUES ('song-published','user-b','Faixa Publicada','MC Teste','private/published.mp3','audio/mpeg',1024,'published')"
+)
 for table, sql in catalog_sql.items():
     rows = db.execute(sql, (30,)).fetchall()
-    assert all(row[0] != f"{table[:-1] if table != 'events' else 'event'}-pending" for row in rows), f"Item pendente vazou no catálogo {table}"
+    expected_id = {"artists": "artist-published", "events": "event-published", "songs": "song-published"}[table]
+    assert [row[0] for row in rows] == [expected_id], f"Catálogo {table} deve exibir apenas o registro publicado"
 assert not list(db.execute("PRAGMA foreign_key_check")), "Falha de integridade referencial"
 indexes = list(db.execute("SELECT name FROM sqlite_master WHERE type='index'"))
 assert len(indexes) >= 30, f"Índices insuficientes: {len(indexes)}"
