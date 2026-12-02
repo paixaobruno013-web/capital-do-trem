@@ -30,7 +30,7 @@ const checks = [
   ['foto da galeria é otimizada para JPEG antes do upload', story.includes('const maxSide = 1920') && story.includes('canvas.toBlob(resolve, \'image/jpeg\', quality)') && story.includes('blob.size <= 7.5 * 1024 * 1024')],
   ['feed de eventos foi removido da tela inicial', !home.includes('id="home-event-feed"') && !home.includes('renderHomeEventFeed')],
   ['interface não agenda consultas periódicas de eventos', !home.includes('scheduleHomeExpiryRefresh') && !home.includes('capital:events-updated')],
-  ['feed reavalia expiração a cada virada de data', home.includes('const scheduleHomeExpiryRefresh=()=>') && home.includes('scheduleHomeExpiryRefresh();')],
+  ['feed de eventos não mantém temporizadores de expiração', !home.includes('scheduleHomeExpiryRefresh') && !home.includes('home-event-feed')],
   ['abertura do vídeo mostra marca local se a mídia falhar ou demorar', home.includes('const showOpeningFallback=()=>') && home.includes('fallbackTimer=window.setTimeout(showOpeningFallback,12000)') && home.includes("screen.classList.remove('custom-opening-screen')") && home.includes("video.style.display='none'") && home.includes("fallbackImage.src='./marca.svg'")],
   ['função histórica de leitura de eventos permanece no banco, sem chamada pela interface', auth.includes('export async function getPublishedEvents()') && !home.includes('getPublishedEvents()')],
   ['compositor de Eventos não está presente na interface', !home.includes('id="event-social-composer"') && !home.includes('event-social-photo') && !home.includes('./event-social-composer.js')],
