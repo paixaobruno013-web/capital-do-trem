@@ -154,6 +154,10 @@ for (const [path, method] of [
 }
 
 for (const [path, method] of [
+  ["/api/me/saved-posts", "GET"],
+  ["/api/me/saved-posts", "POST"],
+  ["/api/me/saved-posts/post-1", "POST"],
+  ["/api/me/saved-posts/post-1", "DELETE"],
   ["/api/me/playlists", "GET"],
   ["/api/me/playlists", "POST"],
   ["/api/me/playlists/playlist-1", "GET"],
