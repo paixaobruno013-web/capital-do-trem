@@ -100,6 +100,16 @@ export function createCloudflareClient({ baseUrl, getIdToken = null, fetchImpl =
     },
     getGroupChatMessages: ({ limit = 40 } = {}) => request("/api/chat/messages?limit=" + encodeURIComponent(String(limit)), { auth: true }),
     sendGroupChatMessage: (content) => request("/api/chat/messages", { method: "POST", body: { content }, auth: true }),
+    getPrivateConversations: () => request("/api/private/conversations", { auth: true }),
+    startPrivateConversation: (recipientId) => request("/api/private/conversations", { method: "POST", body: { recipient_id: String(recipientId ?? "") }, auth: true }),
+    respondPrivateConversation: (conversationId, status) => {
+      if (!["accepted", "declined"].includes(status)) throw new TypeError("Resposta da conversa inválida.");
+      return request("/api/private/conversations/" + validId(conversationId, "Conversa"), { method: "PATCH", body: { status }, auth: true });
+    },
+    getPrivateMessages: (conversationId, { limit = 40 } = {}) => request("/api/private/conversations/" + validId(conversationId, "Conversa") + "/messages?limit=" + encodeURIComponent(String(limit)), { auth: true }),
+    sendPrivateMessage: (conversationId, content) => request("/api/private/conversations/" + validId(conversationId, "Conversa") + "/messages", { method: "POST", body: { content }, auth: true }),
+    blockPrivateUser: (userId) => request("/api/private/blocks/" + validId(userId, "Usuário"), { method: "POST", auth: true }),
+    unblockPrivateUser: (userId) => request("/api/private/blocks/" + validId(userId, "Usuário"), { method: "DELETE", auth: true }),
     getMyProfile: () => request("/api/me/profile", { auth: true }),
     updateMyProfile: (profile) => request("/api/me/profile", { method: "PATCH", body: profile, auth: true }),
     createPost: (content) => request("/api/posts", { method: "POST", body: { content }, auth: true }),
