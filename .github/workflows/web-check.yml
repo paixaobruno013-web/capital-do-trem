@@ -2,9 +2,9 @@ name: Verificar preparação do aplicativo
 
 on:
   push:
-    branches: [main, melhorias-stories-navegacao-icone, correcoes-alertas-offline-playlist, ia-camera-comandos-rapidos, fix/fala-uai-view-once-server, first-update/online-offline-and-social, work/segunda-linha-visual-aprovada-2026-11-30]
+    branches: [main, melhorias-stories-navegacao-icone, correcoes-alertas-offline-playlist, ia-camera-comandos-rapidos, fix/fala-uai-view-once-server, first-update/online-offline-and-social, work/segunda-linha-visual-aprovada-2026-11-30, work/segunda-linha-guard-free-plan-reconciled-2026-12-02]
   pull_request:
-    branches: [main]
+    branches: [main, work/segunda-linha-visual-aprovada-2026-11-30]
   workflow_dispatch:
 
 jobs:
@@ -244,6 +244,10 @@ jobs:
         run: npm run test:cloudflare-client
       - name: Impedir recursos fora do plano gratuito Cloudflare
         run: node scripts/check-cloudflare-free-plan.mjs
+      - name: Bloquear recursos fora do escopo gratuito Cloudflare
+        run: node scripts/check-cloudflare-free-scope.mjs
+      - name: Evitar escritas D1 durante leitura do chat
+        run: node scripts/check-cloudflare-chat-read-cost.mjs
       - name: Verificar infraestrutura alternativa Cloudflare
         run: node scripts/check-cloudflare-fallback.mjs
       - name: Verificar schema inicial e plano de migração D1
