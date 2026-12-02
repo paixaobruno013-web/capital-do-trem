@@ -3,7 +3,7 @@ import sqlite3
 
 migration_dir = Path("cloudflare/migrations")
 migrations = sorted(migration_dir.glob("*.sql"))
-assert len(migrations) == 2, f"Esperadas 2 migrations D1, encontradas {len(migrations)}"
+assert len(migrations) == 3, f"Esperadas 3 migrations D1, encontradas {len(migrations)}"
 db = sqlite3.connect(":memory:")
 db.execute("PRAGMA foreign_keys = ON")
 for migration_path in migrations:
@@ -31,6 +31,9 @@ unexpected = actual - expected
 assert not missing, f"Tabelas ausentes: {sorted(missing)}"
 assert not unexpected, f"Tabelas inesperadas: {sorted(unexpected)}"
 assert len(actual) == 32, f"Esperadas 32 tabelas, encontradas {len(actual)}"
+post_columns = {row[1] for row in db.execute("PRAGMA table_info(posts)")}
+required_post_columns = {"moderated_at", "moderated_by", "moderation_note"}
+assert required_post_columns <= post_columns, f"Campos de moderação ausentes: {sorted(required_post_columns - post_columns)}"
 assert not list(db.execute("PRAGMA foreign_key_check")), "Falha de integridade referencial"
 indexes = list(db.execute("SELECT name FROM sqlite_master WHERE type='index'"))
 assert len(indexes) >= 30, f"Índices insuficientes: {len(indexes)}"
