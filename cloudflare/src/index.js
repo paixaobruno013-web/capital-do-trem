@@ -337,6 +337,68 @@ async function adminPostsRoute(request, env, user) {
   return json({ error: "method_not_allowed" }, 405, request);
 }
 
+const ADMIN_QUEUES = {
+  artists: {
+    table: "artists",
+    columns: "id, user_id, artist_name, style, city, instagram, youtube, bio, photo_url, status, created_at, moderated_at, moderated_by, moderation_note"
+  },
+  events: {
+    table: "events",
+    columns: "id, title, event_date, event_time, address, category, description, contact, poster_url, status, created_by, created_at, moderated_at, moderated_by, moderation_note"
+  },
+  songs: {
+    table: "songs",
+    columns: "id, user_id, title, artist_name, producer_name, description, storage_path, mime_type, file_size, status, rights_confirmed_at, moderated_at, moderated_by, moderation_note, created_at"
+  }
+};
+
+async function adminQueueRoute(request, env, user, kind) {
+  const queue = ADMIN_QUEUES[kind];
+  if (!queue || !env.DB) return json({ error: "queue_unavailable" }, 404, request);
+  if (!(await requireAdmin(env, user))) return json({ error: "admin_forbidden" }, 403, request);
+
+  if (request.method === "GET") {
+    const status = new URL(request.url).searchParams.get("status") || "pending";
+    if (!["pending", "published", "rejected"].includes(status)) {
+      return json({ error: "invalid_status" }, 400, request);
+    }
+    const result = await env.DB.prepare(
+      `SELECT ${queue.columns} FROM ${queue.table} WHERE status = ? ORDER BY created_at ASC, id ASC LIMIT 50`
+    ).bind(status).all();
+    return json({ items: Array.isArray(result?.results) ? result.results : [] }, 200, request);
+  }
+
+  if (request.method === "PATCH") {
+    if (!(request.headers.get("content-type") || "").toLowerCase().startsWith("application/json")) {
+      return json({ error: "content_type_must_be_json" }, 415, request);
+    }
+    const segments = new URL(request.url).pathname.split("/").filter(Boolean);
+    const itemId = segments[3] || "";
+    if (!itemId || itemId.length > 128 || itemId.includes("/")) {
+      return json({ error: "invalid_item_id" }, 400, request);
+    }
+    const body = await readJson(request, 2048);
+    if (!body || typeof body !== "object" || Array.isArray(body) ||
+        !["published", "rejected"].includes(body.status) ||
+        Object.keys(body).some((key) => !["status", "note"].includes(key)) ||
+        (body.note !== undefined && (typeof body.note !== "string" || body.note.length > 500))) {
+      return json({ error: "invalid_moderation_payload" }, 400, request);
+    }
+    const result = await env.DB.prepare(
+      `UPDATE ${queue.table}
+          SET status = ?, moderated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now'),
+              moderated_by = ?, moderation_note = ?
+        WHERE id = ? AND status = 'pending'`
+    ).bind(body.status, user.userId, (body.note || "").trim(), itemId).run();
+    if (!Number(result?.meta?.changes || 0)) {
+      return json({ error: "pending_item_not_found" }, 404, request);
+    }
+    return json({ item_id: itemId, type: kind, status: body.status }, 200, request);
+  }
+
+  return json({ error: "method_not_allowed" }, 405, request);
+}
+
 async function publicProfileRoute(request, env, userId) {
   if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
   if (!userId || userId.length > 128 || userId.includes("/")) return json({ error: "invalid_profile_id" }, 400, request);
@@ -428,6 +490,20 @@ export default {
         }, coreReady ? 200 : 503, request);
       } catch {
         return json({ ok: false, service: "capital-do-trem-api", state: "database_unavailable" }, 503, request);
+      }
+    }
+
+    const adminQueueMatch = /^\/api\/admin\/(artists|events|songs)(?:\/[^/]+)?$/.exec(url.pathname);
+    if (adminQueueMatch) {
+      if (request.method !== "GET" && request.method !== "PATCH") {
+        return json({ error: "method_not_allowed" }, 405, request);
+      }
+      const user = await authenticate(request, env);
+      if (!user) return json({ error: "unauthorized" }, 401, request);
+      try {
+        return await adminQueueRoute(request, env, user, adminQueueMatch[1]);
+      } catch {
+        return json({ error: "admin_queue_unavailable" }, 503, request);
       }
     }
 
