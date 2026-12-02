@@ -46,6 +46,15 @@ assert.equal(calls[12].options.method, "PATCH");
 assert.equal(calls[12].options.headers.get("Authorization"), "Bearer firebase-test-token");
 assert.deepEqual(JSON.parse(calls[12].options.body), { status: "published", note: "Revisado" });
 
+await client.getAdminQueue("songs");
+assert.match(calls[13].url, /api\/admin\/songs\?status=pending$/);
+assert.equal(calls[13].options.headers.get("Authorization"), "Bearer firebase-test-token");
+await client.moderateAdminItem("events", "event-9", "rejected", "Dados incompletos");
+assert.equal(calls[14].options.method, "PATCH");
+assert.match(calls[14].url, /api\/admin\/events\/event-9$/);
+assert.deepEqual(JSON.parse(calls[14].options.body), { status: "rejected", note: "Dados incompletos" });
+assert.throws(() => client.getAdminQueue("users"), /inválida/);
+
 assert.throws(() => createCloudflareClient({ baseUrl: "http://api.example.com" }), /HTTPS/);
 assert.throws(() => createCloudflareClient({ baseUrl: "https://user:pass@example.com" }), /credenciais/);
 assert.throws(() => client.getPublicProfile("../admin"), /inválido/);
@@ -64,4 +73,4 @@ const failed = createCloudflareClient({
 await assert.rejects(() => failed.health(), (error) =>
   error instanceof CloudflareApiError && error.status === 503 && error.retryable && error.code === "database_unavailable");
 
-console.log("Cliente isolado Cloudflare: HTTPS, rotas Feed/perfil/interações, token Firebase, validação de IDs e erros HTTP verificados.");
+console.log("Cliente isolado Cloudflare: HTTPS, rotas Feed/perfil/interações e filas administrativas, token Firebase, validação de IDs e erros HTTP verificados.");
