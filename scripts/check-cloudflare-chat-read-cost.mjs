@@ -14,6 +14,6 @@ assert.ok(membershipWrite > postStart, "a atualização de participação deve o
 const getRoute = route.slice(getStart, postStart);
 // O GET pode consultar a tabela de membros por JOIN; o que não pode é
 // executar INSERT, UPDATE ou DELETE nela durante cada atualização do chat.
-assert.ok(!/(?:INSERT\\s+INTO|UPDATE|DELETE\\s+FROM)\\s+chat_group_members/i.test(getRoute),
+assert.ok(!/(?:INSERT\s+INTO|UPDATE|DELETE\s+FROM)\s+chat_group_members/i.test(getRoute),
   "GET do chat não deve gravar participação no D1");
 console.log("Economia D1: leitura do chat pode consultar membros, mas não executa escrita de participação; escrita fica restrita ao envio.");
