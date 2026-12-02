@@ -278,6 +278,61 @@ async function postCommentsRoute(request, env, postId, user = null) {
   return json({ error: "method_not_allowed" }, 405, request);
 }
 
+async function groupChatRoute(request, env, user) {
+  if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
+  await env.DB.prepare(
+    "INSERT INTO chat_group_members (user_id) VALUES (?) ON CONFLICT(user_id) DO UPDATE SET left_at = NULL"
+  ).bind(user.userId).run();
+
+  if (request.method === "GET") {
+    const rawLimit = new URL(request.url).searchParams.get("limit") || "40";
+    if (!/^[0-9]{1,2}$/.test(rawLimit) || Number(rawLimit) < 1 || Number(rawLimit) > 50) {
+      return json({ error: "invalid_limit" }, 400, request);
+    }
+    const result = await env.DB.prepare(
+      `SELECT m.id, m.author_id, m.author_name, m.content, m.created_at,
+              m.author_avatar_type, m.author_avatar_url
+         FROM chat_messages m
+         INNER JOIN chat_group_members gm ON gm.user_id = m.author_id AND gm.left_at IS NULL
+        ORDER BY m.created_at DESC, m.id DESC LIMIT ?`
+    ).bind(Number(rawLimit)).all();
+    const items = Array.isArray(result?.results) ? result.results.reverse() : [];
+    return json({ items }, 200, request);
+  }
+
+  if (request.method === "POST") {
+    if (!(request.headers.get("content-type") || "").toLowerCase().startsWith("application/json")) {
+      return json({ error: "content_type_must_be_json" }, 415, request);
+    }
+    const body = await readJson(request, 4096);
+    if (!body || typeof body !== "object" || Array.isArray(body) ||
+        Object.keys(body).length !== 1 || Object.keys(body)[0] !== "content" ||
+        typeof body.content !== "string") {
+      return json({ error: "invalid_message_payload" }, 400, request);
+    }
+    const content = body.content.trim();
+    if (!content || content.length > 1000) return json({ error: "invalid_message_content" }, 400, request);
+
+    await env.DB.prepare(
+      "INSERT INTO profiles (user_id) VALUES (?) ON CONFLICT(user_id) DO NOTHING"
+    ).bind(user.userId).run();
+    const profile = await env.DB.prepare(
+      "SELECT display_name, avatar_type, avatar_url FROM profiles WHERE user_id = ?"
+    ).bind(user.userId).first();
+    const id = crypto.randomUUID();
+    const authorName = String(profile?.display_name || "Usuário Uai").slice(0, 80);
+    await env.DB.prepare(
+      "INSERT INTO chat_messages (id, author_id, author_name, content, author_avatar_type, author_avatar_url) VALUES (?, ?, ?, ?, ?, ?)"
+    ).bind(id, user.userId, authorName, content, profile?.avatar_type || "default", profile?.avatar_url || null).run();
+    return json({
+      message: { id, author_id: user.userId, author_name: authorName, content,
+        author_avatar_type: profile?.avatar_type || "default", author_avatar_url: profile?.avatar_url || null }
+    }, 201, request);
+  }
+
+  return json({ error: "method_not_allowed" }, 405, request);
+}
+
 async function requireAdmin(env, user) {
   if (!env.DB || !user?.userId) return false;
   const row = await env.DB.prepare(
@@ -504,6 +559,19 @@ export default {
         return await adminQueueRoute(request, env, user, adminQueueMatch[1]);
       } catch {
         return json({ error: "admin_queue_unavailable" }, 503, request);
+      }
+    }
+
+    if (url.pathname === "/api/chat/messages") {
+      if (request.method !== "GET" && request.method !== "POST") {
+        return json({ error: "method_not_allowed" }, 405, request);
+      }
+      const user = await authenticate(request, env);
+      if (!user) return json({ error: "unauthorized" }, 401, request);
+      try {
+        return await groupChatRoute(request, env, user);
+      } catch {
+        return json({ error: "chat_unavailable" }, 503, request);
       }
     }
 
