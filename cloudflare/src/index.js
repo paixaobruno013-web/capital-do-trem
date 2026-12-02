@@ -964,12 +964,13 @@ export default {
       }
     }
 
-    if (url.pathname === "/api/me/saved-posts" || /^\/api\/me\/saved-posts\/[^/]+$/.test(url.pathname)) {
+    if (url.pathname === "/api/me/saved-posts" || url.pathname.startsWith("/api/me/saved-posts/")) {
       if (!["GET", "POST", "DELETE"].includes(request.method)) return json({ error: "method_not_allowed" }, 405, request);
       const user = await authenticate(request, env);
       if (!user) return json({ error: "unauthorized" }, 401, request);
       const parts = url.pathname.split("/").filter(Boolean);
-      let postId = parts[3] || null;
+      let postId = parts.length === 4 ? (parts[3] || null) : null;
+      if (parts.length > 4) return json({ error: "invalid_post_id" }, 400, request);
       if (postId) {
         try { postId = decodeURIComponent(postId); } catch {
           return json({ error: "invalid_post_id" }, 400, request);
