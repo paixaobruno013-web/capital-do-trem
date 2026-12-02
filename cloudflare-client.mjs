@@ -94,6 +94,7 @@ export function createCloudflareClient({ baseUrl, getIdToken = null, fetchImpl =
       return request("/api/feed?" + params.toString());
     },
     getPublicProfile: (userId) => request("/api/profiles/" + validId(userId, "Perfil")),
+    getStories: ({ limit = 30 } = {}) => request("/api/stories?limit=" + encodeURIComponent(String(limit))),
     getCatalog: (kind, { limit = 20 } = {}) => {
       if (!["artists", "events", "songs"].includes(kind)) throw new TypeError("Catálogo inválido.");
       return request("/api/catalog/" + kind + "?limit=" + encodeURIComponent(String(limit)));
