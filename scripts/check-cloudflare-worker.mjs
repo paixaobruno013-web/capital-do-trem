@@ -67,6 +67,30 @@ const unauthenticated = await worker.fetch(
 assert.equal(unauthenticated.status, 401);
 assert.equal((await unauthenticated.json()).error, "unauthorized");
 
+const adminListUnauthenticated = await worker.fetch(
+  new Request("https://api.example.test/api/admin/posts?status=pending"),
+  { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem" }
+);
+assert.equal(adminListUnauthenticated.status, 401);
+assert.equal((await adminListUnauthenticated.json()).error, "unauthorized");
+
+const adminModerationUnauthenticated = await worker.fetch(
+  new Request("https://api.example.test/api/admin/posts/post-1", {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ status: "published" })
+  }),
+  { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem" }
+);
+assert.equal(adminModerationUnauthenticated.status, 401);
+assert.equal((await adminModerationUnauthenticated.json()).error, "unauthorized");
+
+const unsupportedAdminMethod = await worker.fetch(
+  new Request("https://api.example.test/api/admin/posts", { method: "DELETE" }),
+  { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem" }
+);
+assert.equal(unsupportedAdminMethod.status, 405);
+
 const preflight = await worker.fetch(
   new Request("https://api.example.test/api/me/profile", {
     method: "OPTIONS",
@@ -86,4 +110,4 @@ const blockedOrigin = await worker.fetch(
 );
 assert.equal(blockedOrigin.status, 403);
 
-console.log("Worker Cloudflare: saúde, 32 tabelas D1, schema incompleto, bloqueio anônimo e CORS aprovados.");
+console.log("Worker Cloudflare: saúde, 32 tabelas D1, schema incompleto, bloqueio anônimo, rotas administrativas protegidas e CORS aprovados.");
