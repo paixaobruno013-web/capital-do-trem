@@ -47,6 +47,7 @@ const files = [
   'sw.js',
   'update.js',
   'live-update.js',
+  'cloudflare-client.mjs',
   'supabase/auth.js'
 ];
 

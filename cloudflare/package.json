@@ -1,0 +1,8 @@
+{
+  "name": "capital-do-trem-cloudflare-worker",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "jose": "6.2.19"
+  }
+}
