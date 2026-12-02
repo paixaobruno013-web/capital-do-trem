@@ -103,6 +103,14 @@ export function createCloudflareClient({ baseUrl, getIdToken = null, fetchImpl =
     getPostComments: (postId, { limit = 30 } = {}) => request("/api/posts/" + validId(postId, "Publicação") + "/comments?limit=" + encodeURIComponent(String(limit))),
     addPostComment: (postId, content) => request("/api/posts/" + validId(postId, "Publicação") + "/comments", { method: "POST", body: { content }, auth: true }),
     getAdminPosts: ({ status = "pending" } = {}) => request("/api/admin/posts?status=" + encodeURIComponent(status), { auth: true }),
-    moderatePost: (postId, status, note = "") => request("/api/admin/posts/" + validId(postId, "Publicação"), { method: "PATCH", body: { status, note }, auth: true })
+    moderatePost: (postId, status, note = "") => request("/api/admin/posts/" + validId(postId, "Publicação"), { method: "PATCH", body: { status, note }, auth: true }),
+    getAdminQueue: (kind, { status = "pending" } = {}) => {
+      if (!["artists", "events", "songs"].includes(kind)) throw new TypeError("Fila administrativa inválida.");
+      return request("/api/admin/" + kind + "?status=" + encodeURIComponent(status), { auth: true });
+    },
+    moderateAdminItem: (kind, itemId, status, note = "") => {
+      if (!["artists", "events", "songs"].includes(kind)) throw new TypeError("Fila administrativa inválida.");
+      return request("/api/admin/" + kind + "/" + validId(itemId, "Item"), { method: "PATCH", body: { status, note }, auth: true });
+    }
   });
 }
