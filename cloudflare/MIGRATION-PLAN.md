@@ -24,7 +24,7 @@ Não fazer escrita dupla independente nos dois bancos: isso pode criar registros
 - `GET /api/health` verifica D1, tabelas esperadas e formato do Project ID. Não comprova login real, permissões de administrador, mídia, chat completo nem funcionamento de ponta a ponta.
 - Worker não publicado; migrations remotas não aplicadas; URL real ainda não confirmada.
 - O Feed atual ainda depende de operações Supabase e carrega também catálogo, playlists e Stories. Substituir apenas uma consulta quebraria a paridade.
-- O CI mais recente no SHA `bd01874c6427a938c4ad89c9119071088c473c6b` aprovou preparação web/PWA, auditoria automatizada, testes de navegação e integração nativa Android. São testes de código/ambiente automatizado, não testes em aparelhos físicos nem publicação.
+- No SHA `1733cff495ef1bfcb46d90e05a5d9895479bf039`, preparação web/PWA, auditoria de segurança e testes automatizados de navegação passaram; a compilação Android ainda está em execução nesta atualização. No SHA anterior `761d5233b5e8b553f75d58db6a6415595ef380a6`, Android e navegação passaram. São testes de código/ambiente automatizado, não testes em aparelhos físicos nem publicação.
 
 ## Matriz de paridade funcional
 
