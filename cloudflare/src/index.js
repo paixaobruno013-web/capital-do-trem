@@ -426,6 +426,11 @@ async function privateConversationsRoute(request, env, user, conversationId = nu
     }
     if (conversation.initiated_by === user.userId) return json({ error: "only_recipient_can_respond" }, 403, request);
     if (conversation.status !== "pending") return json({ error: "conversation_already_resolved" }, 409, request);
+    const otherParticipant = conversation.participant_one === user.userId ? conversation.participant_two : conversation.participant_one;
+    const blocked = await env.DB.prepare(
+      "SELECT 1 AS blocked FROM private_blocks WHERE (blocker_id = ? AND blocked_id = ?) OR (blocker_id = ? AND blocked_id = ?) LIMIT 1"
+    ).bind(user.userId, otherParticipant, otherParticipant, user.userId).first();
+    if (blocked) return json({ error: "messaging_blocked" }, 403, request);
     await env.DB.prepare(
       "UPDATE private_conversations SET status = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ? AND status = 'pending'"
     ).bind(body.status, conversationId).run();
