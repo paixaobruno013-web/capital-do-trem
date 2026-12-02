@@ -17,7 +17,7 @@ Não fazer escrita dupla independente nos dois bancos: isso pode criar registros
 ## Estado confirmado no repositório
 
 - Quatro migrations versionadas: `0001_core.sql`, `0002_complete_schema_gaps.sql`, `0003_post_moderation.sql` e `0004_catalog_moderation.sql`.
-- As migrations preparam 32 tabelas. A existência local dessas tabelas não significa que tenham sido aplicadas ao D1 remoto.
+- As migrations preparam 32 tabelas. As quatro migrations ainda não foram aplicadas ao banco D1 remoto; a existência local dessas tabelas não significa que o ambiente remoto esteja pronto.
 - Worker implementa APIs de Feed textual, perfis, curtidas/comentários, moderação, catálogos (metadados), Stories somente leitura, chat de grupo textual, conversas privadas textuais, playlists e publicações salvas/próprias.
 - O cliente HTTP Cloudflare está isolado e não inicializa nem altera Supabase. Ainda não está conectado às telas principais.
 - A autenticação verifica assinatura RS256 via JWKS e valida issuer, audience, expiração, emissão, subject e auth_time. Ainda faltam testes reais com Firebase e D1 remoto; o código não comprova revogação imediata de sessões nem estado de usuário desativado.
