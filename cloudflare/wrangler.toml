@@ -10,5 +10,15 @@ database_name = "capital-do-trem"
 database_id = "42148fa2-a8f3-4dd7-9a10-4e6fbb4a7fb0"
 migrations_dir = "migrations"
 
+# Limitador nativo aproximado: 240 chamadas por minuto por IP e localidade.
+# Não usa D1 para contar requisições; não é um teto global de custos.
+[[ratelimits]]
+name = "API_RATE_LIMITER"
+namespace_id = "20261202"
+
+  [ratelimits.simple]
+  limit = 240
+  period = 60
+
 [vars]
 APP_ENV = "production"
