@@ -2,7 +2,7 @@ name: Verificar preparação do aplicativo
 
 on:
   push:
-    branches: [main, melhorias-stories-navegacao-icone, correcoes-alertas-offline-playlist, ia-camera-comandos-rapidos, fix/fala-uai-view-once-server, first-update/online-offline-and-social, work/segunda-linha-visual-aprovada-2026-11-30]
+    branches: [main, melhorias-stories-navegacao-icone, correcoes-alertas-offline-playlist, ia-camera-comandos-rapidos, fix/fala-uai-view-once-server, first-update/online-offline-and-social, work/segunda-linha-visual-aprovada-2026-11-30, work/segunda-linha-limites-cloudflare-2026-12-02]
   pull_request:
     branches: [main]
   workflow_dispatch:
