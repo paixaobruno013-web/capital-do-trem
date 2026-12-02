@@ -153,6 +153,25 @@ for (const [path, method] of [
   assert.equal((await response.json()).error, "unauthorized");
 }
 
+for (const [path, method] of [
+  ["/api/me/playlists", "GET"],
+  ["/api/me/playlists", "POST"],
+  ["/api/me/playlists/playlist-1", "GET"],
+  ["/api/me/playlists/playlist-1", "DELETE"],
+  ["/api/me/playlists/playlist-1/songs/song-1", "POST"],
+  ["/api/me/playlists/playlist-1/songs/song-1", "DELETE"]
+]) {
+  const response = await worker.fetch(
+    new Request("https://api.example.test" + path, {
+      method,
+      ...(method === "POST" ? { headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "Favoritas" }) } : {})
+    }),
+    { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem" }
+  );
+  assert.equal(response.status, 401, path + " must require Firebase authentication");
+  assert.equal((await response.json()).error, "unauthorized");
+}
+
 const adminListUnauthenticated = await worker.fetch(
   new Request("https://api.example.test/api/admin/posts?status=pending"),
   { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem" }
@@ -205,4 +224,4 @@ const blockedOrigin = await worker.fetch(
 );
 assert.equal(blockedOrigin.status, 403);
 
-console.log("Worker Cloudflare: saúde, 32 tabelas D1, schema incompleto, bloqueio anônimo, rotas administrativas e chat protegidos, Stories ativos e públicos, catálogos publicados e CORS aprovados.");
+console.log("Worker Cloudflare: saúde, 32 tabelas D1, schema incompleto, bloqueio anônimo, rotas administrativas e chat protegidos, playlists protegidas, Stories ativos e públicos, catálogos publicados e CORS aprovados.");
