@@ -236,6 +236,8 @@ jobs:
         run: npm install --prefix cloudflare --no-audit --no-fund
       - name: Bloquear recursos fora do escopo gratuito Cloudflare
         run: node scripts/check-cloudflare-free-scope.mjs
+      - name: Evitar escritas D1 durante leitura do chat
+        run: node scripts/check-cloudflare-chat-read-cost.mjs
       - name: Verificar sintaxe e segurança básica do Worker Cloudflare
         run: |
           node --check cloudflare/src/index.js
