@@ -11,6 +11,9 @@ const postStart = route.indexOf('if (request.method === "POST")');
 const membershipWrite = route.indexOf('INSERT INTO chat_group_members');
 assert.ok(getStart >= 0 && postStart > getStart, "GET e POST do chat devem existir");
 assert.ok(membershipWrite > postStart, "a atualização de participação deve ocorrer somente no POST");
-assert.ok(!route.slice(getStart, postStart).includes("chat_group_members"),
+const getRoute = route.slice(getStart, postStart);
+// O GET pode consultar a tabela de membros por JOIN; o que não pode é
+// executar INSERT, UPDATE ou DELETE nela durante cada atualização do chat.
+assert.ok(!/(?:INSERT\\s+INTO|UPDATE|DELETE\\s+FROM)\\s+chat_group_members/i.test(getRoute),
   "GET do chat não deve gravar participação no D1");
-console.log("Economia D1: leitura do chat não executa escrita de participação; escrita fica restrita ao envio.");
+console.log("Economia D1: leitura do chat pode consultar membros, mas não executa escrita de participação; escrita fica restrita ao envio.");
