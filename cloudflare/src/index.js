@@ -735,9 +735,11 @@ export default {
       const parts = url.pathname.split("/").filter(Boolean);
       const conversationId = parts[3] || null;
       const isMessages = parts[4] === "messages";
+      if (conversationId && !isMessages && request.method !== "PATCH") return json({ error: "method_not_allowed" }, 405, request);
       if (isMessages && !["GET", "POST"].includes(request.method)) return json({ error: "method_not_allowed" }, 405, request);
+      if (!conversationId && request.method === "PATCH") return json({ error: "method_not_allowed" }, 405, request);
       try {
-        return await privateConversationsRoute(request, env, user, isMessages ? conversationId : conversationId);
+        return await privateConversationsRoute(request, env, user, conversationId);
       } catch {
         return json({ error: "private_messages_unavailable" }, 503, request);
       }
