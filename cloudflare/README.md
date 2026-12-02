@@ -10,19 +10,19 @@ Esta pasta prepara a infraestrutura alternativa do CAPITAL DO TREM, separada do 
 - Feed: `GET /api/feed` lista somente publicações aprovadas de perfis públicos, com paginação e limite de 30. `POST /api/posts` exige token Firebase e cria publicação `pending`, usando o autor do token. Interações: `GET /api/posts/:id/like` e `GET /api/posts/:id/comments` expõem contagens/lista apenas para posts públicos; `POST`/`DELETE /api/posts/:id/like` e `POST /api/posts/:id/comments` exigem autenticação Firebase. O autor do comentário vem do token e do perfil no D1; campos extras enviados pelo cliente são rejeitados.
 - CORS: lista restrita de origens web/Capacitor; preflight OPTIONS validado para GET, POST, PATCH e DELETE. GET de curtidas aceita token opcional para retornar `liked_by_me` sem exigir login para a contagem pública.
 - D1: binding `DB` configurado no `wrangler.toml` para o banco `capital-do-trem`, criado pelo proprietário na Cloudflare.
-- Schema: duas migrations versionadas, com 32 tabelas e índices; ainda não aplicadas ao banco remoto.
+- Schema: quatro migrations versionadas, com 32 tabelas e índices; ainda não aplicadas ao banco remoto.
 - Testes: verificações automatizadas cobrem health, as 32 tabelas, falta de D1, configuração de autenticação, bloqueio anônimo, CORS, assinatura JWT, rejeição de audience incorreta, bloqueio de autoelevação administrativa, paginação/privacidade do Feed e interações de curtidas/comentários. A aprovação no CI valida apenas o código simulado; não comprova publicação nem funcionamento no ambiente Cloudflare real.
 - R2: deliberadamente fora da configuração porque a ativação apresentada ao proprietário exigia uma etapa de assinatura/cartão. Não ativar nem adicionar cartão.
-- Feed, Stories, músicas, chat e mídia: ainda não migrados funcionalmente.
+- APIs já preparadas: Feed textual, perfis, moderação, curtidas/comentários, Stories somente leitura, catálogos públicos, chat de grupo textual, mensagens privadas textuais, playlists, publicações salvas e listagem das próprias publicações. Ainda não há integração dessas rotas nas telas nem execução no ambiente real.
 - Worker: ainda não publicado; o endpoint de saúde ainda não foi testado ao vivo.
-- Cliente HTTP isolado: `cloudflare-client.mjs` foi incluído no pacote web e testado no CI (run 3134). Ele cobre as rotas atuais do Worker, mas ainda não é chamado pelas telas; exige URL real e token Firebase.
+- Cliente HTTP isolado: `cloudflare-client.mjs` foi incluído no pacote web e testado no CI. Ele cobre as rotas implementadas no Worker, mas ainda não é chamado pelas telas; exige URL real e token Firebase.
 
 ## Configuração pendente do proprietário
 
 1. Criar/configurar o projeto Firebase no plano sem custo e ativar somente e-mail/senha e Google, sem telefone/SMS.
 2. Configurar no Worker a variável pública de ambiente `FIREBASE_PROJECT_ID` com o ID exato do projeto Firebase. Não enviar esse valor como senha; ele é identificador de projeto.
 3. Configurar o domínio de retorno autorizado do aplicativo no Firebase.
-4. Aplicar as migrations D1 e publicar o Worker depois de o CI passar. As rotas sociais novas ainda não estão conectadas à interface.
+4. Aplicar as quatro migrations D1 e publicar o Worker depois de o CI passar. As rotas novas ainda não estão conectadas à interface.
 5. Confirmar `/api/health` e testar cadastro/login antes de ligar o app ao endpoint.
 
 Não compartilhar senhas, tokens de acesso, chaves privadas ou códigos de recuperação no chat. Não ativar Firebase Storage/Firestore nem R2 nesta etapa.
@@ -32,7 +32,7 @@ Não compartilhar senhas, tokens de acesso, chaves privadas ou códigos de recup
 1. Confirmar os testes do Worker no GitHub Actions.
 2. Publicar o Worker e validar autenticação no ambiente Cloudflare.
 3. Concluir o perfil (avatar/capa e permissões administrativas) com armazenamento de mídia definido.
-4. Implementar APIs de Feed com publicação, curtidas e comentários; em seguida Stories e catálogo musical.
+4. Completar as rotas ausentes de edição/exclusão, upload e entrega de mídia, publicação/gestão de Stories e reprodução musical; em seguida integrar gradualmente as telas.
 5. Escolher armazenamento de mídia gratuito sem cartão antes de habilitar uploads. Não usar URLs públicas improvisadas nem armazenar mídia sensível diretamente em D1.
 6. Implementar chat somente após autenticação, autorização e isolamento de conversas estarem testados.
 7. Integrar o app módulo por módulo com feature flag e fallback, preservando a primeira linha.
