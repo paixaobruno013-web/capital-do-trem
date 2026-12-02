@@ -111,6 +111,89 @@ async function readJson(request, maxBytes = 4096) {
   try { return JSON.parse(new TextDecoder().decode(bytes)); } catch { return null; }
 }
 
+async function playlistsRoute(request, env, user, playlistId = null, songId = null) {
+  if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
+  if (!playlistId && request.method === "GET") {
+    const result = await env.DB.prepare(
+      `SELECT p.id, p.name, p.created_at, p.updated_at,
+              COUNT(CASE WHEN s.status = 'published' THEN 1 END) AS song_count
+         FROM playlists p
+         LEFT JOIN playlist_songs ps ON ps.playlist_id = p.id
+         LEFT JOIN songs s ON s.id = ps.song_id
+        WHERE p.user_id = ?
+        GROUP BY p.id
+        ORDER BY p.updated_at DESC, p.id DESC LIMIT 50`
+    ).bind(user.userId).all();
+    return json({ items: Array.isArray(result?.results) ? result.results : [] }, 200, request);
+  }
+  if (!playlistId && request.method === "POST") {
+    if (!(request.headers.get("content-type") || "").toLowerCase().startsWith("application/json")) {
+      return json({ error: "content_type_must_be_json" }, 415, request);
+    }
+    const body = await readJson(request, 2048);
+    if (!body || typeof body !== "object" || Array.isArray(body) ||
+        Object.keys(body).length !== 1 || typeof body.name !== "string" ||
+        body.name.trim().length < 1 || body.name.trim().length > 60) {
+      return json({ error: "invalid_playlist_payload" }, 400, request);
+    }
+    const id = crypto.randomUUID();
+    try {
+      await env.DB.prepare("INSERT INTO playlists (id, user_id, name) VALUES (?, ?, ?)")
+        .bind(id, user.userId, body.name.trim()).run();
+    } catch {
+      return json({ error: "playlist_name_already_exists" }, 409, request);
+    }
+    return json({ playlist: { id, user_id: user.userId, name: body.name.trim() } }, 201, request);
+  }
+  if (!playlistId || playlistId.length > 128 || playlistId.includes("/")) {
+    return json({ error: "invalid_playlist_id" }, 400, request);
+  }
+  const owned = await env.DB.prepare("SELECT id FROM playlists WHERE id = ? AND user_id = ? LIMIT 1")
+    .bind(playlistId, user.userId).first();
+  if (!owned) return json({ error: "playlist_not_found" }, 404, request);
+
+  if (!songId && request.method === "DELETE") {
+    await env.DB.prepare("DELETE FROM playlists WHERE id = ? AND user_id = ?")
+      .bind(playlistId, user.userId).run();
+    return json({ playlist_id: playlistId, deleted: true }, 200, request);
+  }
+  if (!songId && request.method === "GET") {
+    const result = await env.DB.prepare(
+      `SELECT s.id, s.title, s.artist_name, s.producer_name, s.description,
+              ps.position, ps.added_at
+         FROM playlist_songs ps
+         INNER JOIN songs s ON s.id = ps.song_id AND s.status = 'published'
+        WHERE ps.playlist_id = ?
+        ORDER BY ps.position ASC, ps.added_at ASC LIMIT 100`
+    ).bind(playlistId).all();
+    return json({ items: Array.isArray(result?.results) ? result.results : [] }, 200, request);
+  }
+  if (!songId || songId.length > 128 || songId.includes("/")) {
+    return json({ error: "invalid_song_id" }, 400, request);
+  }
+  if (request.method === "POST") {
+    const song = await env.DB.prepare("SELECT id FROM songs WHERE id = ? AND status = 'published' LIMIT 1")
+      .bind(songId).first();
+    if (!song) return json({ error: "published_song_not_found" }, 404, request);
+    const positionRow = await env.DB.prepare(
+      "SELECT COALESCE(MAX(position), -1) + 1 AS next_position FROM playlist_songs WHERE playlist_id = ?"
+    ).bind(playlistId).first();
+    await env.DB.prepare("INSERT OR IGNORE INTO playlist_songs (playlist_id, song_id, position) VALUES (?, ?, ?)")
+      .bind(playlistId, songId, Number(positionRow?.next_position || 0)).run();
+    await env.DB.prepare("UPDATE playlists SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?")
+      .bind(playlistId).run();
+    return json({ playlist_id: playlistId, song_id: songId, added: true }, 200, request);
+  }
+  if (request.method === "DELETE") {
+    await env.DB.prepare("DELETE FROM playlist_songs WHERE playlist_id = ? AND song_id = ?")
+      .bind(playlistId, songId).run();
+    await env.DB.prepare("UPDATE playlists SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?")
+      .bind(playlistId).run();
+    return json({ playlist_id: playlistId, song_id: songId, removed: true }, 200, request);
+  }
+  return json({ error: "method_not_allowed" }, 405, request);
+}
+
 async function publicStoriesRoute(request, env) {
   if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
   const rawLimit = new URL(request.url).searchParams.get("limit") || "30";
@@ -826,6 +909,20 @@ export default {
         return await adminPostsRoute(request, env, user);
       } catch {
         return json({ error: "admin_posts_unavailable" }, 503, request);
+      }
+    }
+
+    if (url.pathname === "/api/me/playlists" || /^\/api\/me\/playlists\/[^/]+(?:\/songs(?:\/[^/]+)?)?$/.test(url.pathname)) {
+      if (!["GET", "POST", "DELETE"].includes(request.method)) return json({ error: "method_not_allowed" }, 405, request);
+      const user = await authenticate(request, env);
+      if (!user) return json({ error: "unauthorized" }, 401, request);
+      const parts = url.pathname.split("/").filter(Boolean);
+      const playlistId = parts[3] || null;
+      const songId = parts[5] || null;
+      if (playlistId && !songId && request.method === "POST") return json({ error: "method_not_allowed" }, 405, request);
+      if (playlistId && songId && !["POST", "DELETE"].includes(request.method)) return json({ error: "method_not_allowed" }, 405, request);
+      try { return await playlistsRoute(request, env, user, playlistId, songId); } catch {
+        return json({ error: "playlist_operation_failed" }, 503, request);
       }
     }
 
