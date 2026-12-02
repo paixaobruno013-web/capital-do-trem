@@ -100,3 +100,17 @@ A segunda linha disponibiliza `GET /api/catalog/artists`, `GET /api/catalog/even
 ## Grupo FALA UAI — primeira API textual
 
 O Worker também disponibiliza `GET /api/chat/messages?limit=40` e `POST /api/chat/messages` para mensagens de texto do grupo. Ambos exigem token Firebase válido. O limite de leitura é 1–50 mensagens; o envio aceita somente texto simples de até 1.000 caracteres. A API registra o UID autenticado e dados públicos básicos do perfil. Anexos, áudio, presença em tempo real, mensagens privadas e mídia continuam fora deste primeiro corte; não declarar o chat completo até esses recursos serem implementados e testados.
+
+
+## Mensagens privadas — primeira API protegida
+
+A segunda linha agora contém rotas para conversas individuais de texto:
+
+- `GET /api/private/conversations`: lista até 50 conversas das quais o usuário autenticado participa, com nome público do outro perfil e prévia da última mensagem.
+- `POST /api/private/conversations` com `{"recipient_id":"UID"}`: inicia uma solicitação. A API rejeita conversa consigo mesmo, destinatário inexistente e usuários que se bloquearam mutuamente. A conversa começa como `pending`.
+- `PATCH /api/private/conversations/:id` com `{"status":"accepted"}` ou `{"status":"declined"}`: somente o destinatário da solicitação pode responder; uma conversa resolvida não pode ser respondida novamente.
+- `GET /api/private/conversations/:id/messages?limit=40`: lista 1–50 mensagens, somente para participantes de uma conversa aceita.
+- `POST /api/private/conversations/:id/messages` com `{"content":"..."}`: envia texto simples de até 2.000 caracteres, somente em conversa aceita.
+- `POST /api/private/blocks/:uid` e `DELETE /api/private/blocks/:uid`: bloqueia/desbloqueia um usuário. Bloqueios em qualquer direção impedem iniciar ou continuar mensagens.
+
+Todas as rotas exigem token Firebase validado no Worker. O servidor verifica participação em cada conversa e não aceita IDs de remetente fornecidos no corpo. O conteúdo fica limitado a texto: anexos, áudio, chamadas, notificações, presença em tempo real, indicadores de digitação e interface ainda não foram implementados. Os testes atuais cobrem os métodos do cliente e a exigência de autenticação; ainda são necessários testes de integração com sessões Firebase reais e D1 remoto antes de declarar a função pronta.
