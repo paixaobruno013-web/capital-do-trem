@@ -242,8 +242,6 @@ jobs:
           node scripts/check-cloudflare-post-social.mjs
       - name: Verificar cliente isolado da segunda linha Cloudflare
         run: npm run test:cloudflare-client
-      - name: Impedir recursos fora do plano gratuito Cloudflare
-        run: node scripts/check-cloudflare-free-plan.mjs
       - name: Bloquear recursos fora do escopo gratuito Cloudflare
         run: node scripts/check-cloudflare-free-scope.mjs
       - name: Evitar escritas D1 durante leitura do chat
