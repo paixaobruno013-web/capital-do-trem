@@ -43,7 +43,7 @@ audio{width:100%;}
 <p class="status" id="status" role="status" aria-live="polite"></p>
 <div class="actions"><button id="save" type="button">Salvar avatar na minha conta</button><button id="reset" class="alt" type="button">Voltar ao padrão</button></div>
 </section>
-<section class="panel notice" id="sync-note"><strong>Sincronização:</strong> entre na sua conta para salvar o avatar no perfil e exibi-lo no seu perfil. Sem login, a prévia continua disponível somente neste aparelho.</section>
+<section class="panel notice" id="sync-note"><strong>Sincronização:</strong> entre na sua conta para salvar o avatar no perfil. Sem login, a prévia continua disponível somente neste aparelho.</section>
 </main>
 <script>
 const $=id=>document.getElementById(id),preview=$('avatar-preview'),status=$('status');
@@ -80,7 +80,7 @@ $('save').addEventListener('click',async()=>{
  try{
   const localData=mode==='photo'&&photoData?{mode,photo:photoData}:{mode:'character',character:config()};
   try{localStorage.setItem('capitaldotrem_avatar_preview_v1',JSON.stringify(localData));}catch{}
-  if(!api||!signedIn){status.textContent='Prévia salva neste aparelho. Entre na sua conta para sincronizar com o perfil .';return;}
+  if(!api||!signedIn){status.textContent='Prévia salva neste aparelho. Entre na sua conta para sincronizar com o perfil.';return;}
   if(mode==='photo'){
    let path=savedAvatarPath;
    if(photoData.startsWith('data:image/')){const uploaded=await api.uploadMyAvatar(dataUrlToFile(photoData,'avatar.jpg'));path=uploaded.path;}
@@ -111,7 +111,7 @@ async function loadAccountAvatar(){
   if(saved.avatar_type==='photo'&&saved.avatar_url){photoData=saved.avatar_url;savedAvatarPath=saved.avatar_path;setMode('photo');status.textContent='Avatar da sua conta carregado.';}
   else if(saved.avatar_type==='character'&&saved.avatar_data){for(const [k,v] of Object.entries(defaults))if(typeof saved.avatar_data[k]==='string'&&[...$(k).options].some(option=>option.value===saved.avatar_data[k]))$(k).value=saved.avatar_data[k];photoData='';savedAvatarPath=null;setMode('character');status.textContent='Personagem sincronizado com sua conta.';}
   else {try{applyStoredAvatar(localStorage.getItem('capitaldotrem_avatar_preview_v1'));}catch{}}
-  $('sync-note').innerHTML='<strong>Conta conectada:</strong> ao salvar, seu avatar será sincronizado com o perfil e ficará disponível no seu perfil.';
+  $('sync-note').innerHTML='<strong>Conta conectada:</strong> ao salvar, seu avatar será sincronizado com seu perfil.';
  }catch(error){try{applyStoredAvatar(localStorage.getItem('capitaldotrem_avatar_preview_v1'));}catch{}status.textContent='Prévia disponível. Para sincronizar, entre na sua conta e tente novamente.';}
 }
 try{applyStoredAvatar(localStorage.getItem('capitaldotrem_avatar_preview_v1'));}catch{}
