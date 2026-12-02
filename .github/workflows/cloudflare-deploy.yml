@@ -73,9 +73,9 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          deploy_output="$(npx wrangler deploy --config wrangler.toml --var "FIREBASE_PROJECT_ID:$FIREBASE_PROJECT_ID" 2>&1)" || { printf '%s\\n' "$deploy_output"; exit 1; }
-          printf '%s\\n' "$deploy_output"
-          worker_url="$(printf '%s\\n' "$deploy_output" | grep -Eo 'https://[A-Za-z0-9.-]+\\.workers\\.dev' | head -n 1)"
+          deploy_output="$(npx wrangler deploy --config wrangler.toml --var "FIREBASE_PROJECT_ID:$FIREBASE_PROJECT_ID" 2>&1)" || { printf '%s\n' "$deploy_output"; exit 1; }
+          printf '%s\n' "$deploy_output"
+          worker_url="$(printf '%s\n' "$deploy_output" | grep -Eo 'https://[A-Za-z0-9.-]+\\.workers\\.dev' | head -n 1)"
           if [ -z "$worker_url" ]; then
             echo "::error::O deploy terminou, mas o Wrangler não informou uma URL workers.dev. Confira o domínio workers.dev habilitado na conta Cloudflare."
             exit 1
