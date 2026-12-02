@@ -964,7 +964,7 @@ export default {
       }
     }
 
-    if (url.pathname === "/api/me/saved-posts" || /^\\/api\\/me\\/saved-posts\\/[^/]+$/.test(url.pathname)) {
+    if (url.pathname === "/api/me/saved-posts" || /^\/api\/me\/saved-posts\/[^/]+$/.test(url.pathname)) {
       if (!["GET", "POST", "DELETE"].includes(request.method)) return json({ error: "method_not_allowed" }, 405, request);
       const user = await authenticate(request, env);
       if (!user) return json({ error: "unauthorized" }, 401, request);
