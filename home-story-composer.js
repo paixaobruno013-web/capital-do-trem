@@ -86,7 +86,7 @@ function clearPreview() {
   videoPreview.pause();
   videoPreview.hidden = true;
   videoPreview.removeAttribute('src');
-  live.hidden = false;
+  live.hidden = true; // A câmera não é usada: Stories recebem mídia somente da galeria.
   applyEffect();
 }
 function setSelected(file) {
