@@ -34,7 +34,6 @@ const files = [
   'emoji-picker.js',
   'stories-ui.js',
   'home-story-composer.js',
-  'event-social-composer.js',
   'capital-ai.js',
   'mobile-bottom-nav.js',
   'account-stories.js',

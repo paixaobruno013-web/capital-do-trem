@@ -44,7 +44,6 @@ jobs:
       - name: Verificar fluxos prioritários de publicação
         run: |
           node --check home-story-composer.js
-          node --check event-social-composer.js
           node --check scripts/check-creator-publishing.mjs
           node scripts/check-creator-publishing.mjs
       - name: Validar rollback de mídia no Feed
