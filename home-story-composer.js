@@ -193,7 +193,7 @@ function openComposer() {
   effectsToggle?.setAttribute('aria-expanded','true');
   modal.classList.add('is-open');
   modal.setAttribute('aria-hidden', 'false');
-  window.CapitalVolumeBridge?.setStoryCameraOpen?.(true);
+  window.CapitalVolumeBridge?.setStoryCameraOpen?.(false);
   selectedFile = null;
   selectedStoryMusicId = '';
   if (musicSelect) musicSelect.value = '';
