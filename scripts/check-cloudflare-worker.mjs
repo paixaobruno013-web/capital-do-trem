@@ -67,6 +67,34 @@ const unauthenticated = await worker.fetch(
 assert.equal(unauthenticated.status, 401);
 assert.equal((await unauthenticated.json()).error, "unauthorized");
 
+const catalogQueries = [];
+const catalogDatabase = {
+  prepare(sql) {
+    catalogQueries.push(sql);
+    return { bind: (limit) => ({ all: async () => ({ results: [{ id: "item-1" }] }) }) };
+  }
+};
+for (const kind of ["artists", "events", "songs"]) {
+  const response = await worker.fetch(
+    new Request("https://api.example.test/api/catalog/" + kind + "?limit=12"),
+    { DB: catalogDatabase }
+  );
+  assert.equal(response.status, 200, kind + " catalog must be public");
+  assert.equal((await response.json()).items.length, 1);
+  assert.match(catalogQueries.at(-1), /status = 'published'/);
+}
+assert.doesNotMatch(catalogQueries[2], /storage_path|media_url/i, "public song catalog must not expose storage locations");
+const invalidCatalogLimit = await worker.fetch(
+  new Request("https://api.example.test/api/catalog/songs?limit=99"),
+  { DB: catalogDatabase }
+);
+assert.equal(invalidCatalogLimit.status, 400);
+const catalogMethod = await worker.fetch(
+  new Request("https://api.example.test/api/catalog/songs", { method: "POST" }),
+  { DB: catalogDatabase }
+);
+assert.equal(catalogMethod.status, 405);
+
 const chatUnauthenticated = await worker.fetch(
   new Request("https://api.example.test/api/chat/messages"),
   { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem" }
@@ -126,4 +154,4 @@ const blockedOrigin = await worker.fetch(
 );
 assert.equal(blockedOrigin.status, 403);
 
-console.log("Worker Cloudflare: saúde, 32 tabelas D1, schema incompleto, bloqueio anônimo, rotas administrativas e chat protegidos e CORS aprovados.");
+console.log("Worker Cloudflare: saúde, 32 tabelas D1, schema incompleto, bloqueio anônimo, rotas administrativas e chat protegidos, catálogos públicos com dados publicados e CORS aprovados.");
