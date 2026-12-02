@@ -60,6 +60,14 @@ assert.equal(calls[16].options.method, "PATCH");
 assert.match(calls[16].url, /api\/admin\/events\/event-9$/);
 assert.deepEqual(JSON.parse(calls[16].options.body), { status: "rejected", note: "Dados incompletos" });
 assert.throws(() => client.getAdminQueue("users"), /inválida/);
+await client.getCatalog("artists", { limit: 12 });
+assert.match(calls[17].url, /api\/catalog\/artists\?limit=12$/);
+assert.equal(calls[17].options.headers.get("Authorization"), null);
+await client.getCatalog("events");
+assert.match(calls[18].url, /api\/catalog\/events\?limit=20$/);
+await client.getCatalog("songs");
+assert.match(calls[19].url, /api\/catalog\/songs\?limit=20$/);
+assert.throws(() => client.getCatalog("private"), /inválido/);
 
 assert.throws(() => createCloudflareClient({ baseUrl: "http://api.example.com" }), /HTTPS/);
 assert.throws(() => createCloudflareClient({ baseUrl: "https://user:pass@example.com" }), /credenciais/);
@@ -79,4 +87,4 @@ const failed = createCloudflareClient({
 await assert.rejects(() => failed.health(), (error) =>
   error instanceof CloudflareApiError && error.status === 503 && error.retryable && error.code === "database_unavailable");
 
-console.log("Cliente isolado Cloudflare: HTTPS, Feed/perfil/interações, chat textual, filas administrativas, token Firebase, validação de IDs e erros HTTP verificados.");
+console.log("Cliente isolado Cloudflare: HTTPS, Feed/perfil/interações, chat textual, catálogos públicos, filas administrativas, token Firebase, validação de IDs e erros HTTP verificados.");
