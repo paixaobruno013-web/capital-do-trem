@@ -356,6 +356,139 @@ async function groupChatRoute(request, env, user) {
   return json({ error: "method_not_allowed" }, 405, request);
 }
 
+async function privateConversationsRoute(request, env, user, conversationId = null) {
+  if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
+
+  if (!conversationId && request.method === "GET") {
+    const result = await env.DB.prepare(
+      `SELECT c.id, c.participant_one, c.participant_two, c.initiated_by,
+              c.status, c.created_at, c.updated_at,
+              CASE WHEN c.participant_one = ? THEN p2.display_name ELSE p1.display_name END AS other_display_name,
+              (SELECT m.content FROM private_messages m WHERE m.conversation_id = c.id ORDER BY m.created_at DESC, m.id DESC LIMIT 1) AS last_message,
+              (SELECT m.created_at FROM private_messages m WHERE m.conversation_id = c.id ORDER BY m.created_at DESC, m.id DESC LIMIT 1) AS last_message_at
+         FROM private_conversations c
+         LEFT JOIN profiles p1 ON p1.user_id = c.participant_one
+         LEFT JOIN profiles p2 ON p2.user_id = c.participant_two
+        WHERE c.participant_one = ? OR c.participant_two = ?
+        ORDER BY c.updated_at DESC, c.id DESC LIMIT 50`
+    ).bind(user.userId, user.userId, user.userId).all();
+    return json({ items: Array.isArray(result?.results) ? result.results : [] }, 200, request);
+  }
+
+  if (!conversationId && request.method === "POST") {
+    if (!(request.headers.get("content-type") || "").toLowerCase().startsWith("application/json")) {
+      return json({ error: "content_type_must_be_json" }, 415, request);
+    }
+    const body = await readJson(request, 2048);
+    if (!body || typeof body !== "object" || Array.isArray(body) ||
+        Object.keys(body).length !== 1 || Object.keys(body)[0] !== "recipient_id" ||
+        typeof body.recipient_id !== "string" || !body.recipient_id.trim() ||
+        body.recipient_id.length > 128 || body.recipient_id.includes("/")) {
+      return json({ error: "invalid_conversation_payload" }, 400, request);
+    }
+    const recipientId = body.recipient_id.trim();
+    if (recipientId === user.userId) return json({ error: "cannot_message_self" }, 400, request);
+    const recipient = await env.DB.prepare("SELECT user_id FROM profiles WHERE user_id = ?")
+      .bind(recipientId).first();
+    if (!recipient) return json({ error: "recipient_not_found" }, 404, request);
+    const blocked = await env.DB.prepare(
+      "SELECT 1 AS blocked FROM private_blocks WHERE (blocker_id = ? AND blocked_id = ?) OR (blocker_id = ? AND blocked_id = ?) LIMIT 1"
+    ).bind(user.userId, recipientId, recipientId, user.userId).first();
+    if (blocked) return json({ error: "messaging_blocked" }, 403, request);
+    const [one, two] = [user.userId, recipientId].sort();
+    const existing = await env.DB.prepare(
+      "SELECT id, status, initiated_by FROM private_conversations WHERE participant_one = ? AND participant_two = ?"
+    ).bind(one, two).first();
+    if (existing) return json({ conversation: existing, existing: true }, 200, request);
+    const id = crypto.randomUUID();
+    await env.DB.prepare(
+      "INSERT INTO private_conversations (id, participant_one, participant_two, initiated_by) VALUES (?, ?, ?, ?)"
+    ).bind(id, one, two, user.userId).run();
+    return json({ conversation: { id, participant_one: one, participant_two: two, initiated_by: user.userId, status: "pending" } }, 201, request);
+  }
+
+  if (!conversationId || conversationId.length > 128 || conversationId.includes("/")) {
+    return json({ error: "invalid_conversation_id" }, 400, request);
+  }
+  const conversation = await env.DB.prepare(
+    "SELECT id, participant_one, participant_two, initiated_by, status FROM private_conversations WHERE id = ? AND (participant_one = ? OR participant_two = ?) LIMIT 1"
+  ).bind(conversationId, user.userId, user.userId).first();
+  if (!conversation) return json({ error: "conversation_not_found" }, 404, request);
+
+  if (request.method === "PATCH") {
+    if (!(request.headers.get("content-type") || "").toLowerCase().startsWith("application/json")) {
+      return json({ error: "content_type_must_be_json" }, 415, request);
+    }
+    const body = await readJson(request, 1024);
+    if (!body || typeof body !== "object" || Array.isArray(body) ||
+        Object.keys(body).length !== 1 || !["accepted", "declined"].includes(body.status)) {
+      return json({ error: "invalid_conversation_status" }, 400, request);
+    }
+    if (conversation.initiated_by === user.userId) return json({ error: "only_recipient_can_respond" }, 403, request);
+    if (conversation.status !== "pending") return json({ error: "conversation_already_resolved" }, 409, request);
+    await env.DB.prepare(
+      "UPDATE private_conversations SET status = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ? AND status = 'pending'"
+    ).bind(body.status, conversationId).run();
+    return json({ conversation_id: conversationId, status: body.status }, 200, request);
+  }
+
+  if (request.method === "GET" || request.method === "POST") {
+    if (conversation.status !== "accepted") return json({ error: "conversation_not_accepted" }, 403, request);
+    const blocked = await env.DB.prepare(
+      "SELECT 1 AS blocked FROM private_blocks WHERE (blocker_id = ? AND blocked_id = ?) OR (blocker_id = ? AND blocked_id = ?) LIMIT 1"
+    ).bind(user.userId, conversation.participant_one === user.userId ? conversation.participant_two : conversation.participant_one,
+           conversation.participant_one === user.userId ? conversation.participant_two : conversation.participant_one, user.userId).first();
+    if (blocked) return json({ error: "messaging_blocked" }, 403, request);
+    if (request.method === "GET") {
+      const rawLimit = new URL(request.url).searchParams.get("limit") || "40";
+      if (!/^[0-9]{1,2}$/.test(rawLimit) || Number(rawLimit) < 1 || Number(rawLimit) > 50) {
+        return json({ error: "invalid_limit" }, 400, request);
+      }
+      const result = await env.DB.prepare(
+        "SELECT id, conversation_id, sender_id, content, created_at FROM private_messages WHERE conversation_id = ? ORDER BY created_at DESC, id DESC LIMIT ?"
+      ).bind(conversationId, Number(rawLimit)).all();
+      return json({ items: Array.isArray(result?.results) ? result.results.reverse() : [] }, 200, request);
+    }
+    if (!(request.headers.get("content-type") || "").toLowerCase().startsWith("application/json")) {
+      return json({ error: "content_type_must_be_json" }, 415, request);
+    }
+    const body = await readJson(request, 4096);
+    if (!body || typeof body !== "object" || Array.isArray(body) ||
+        Object.keys(body).length !== 1 || Object.keys(body)[0] !== "content" ||
+        typeof body.content !== "string") return json({ error: "invalid_message_payload" }, 400, request);
+    const content = body.content.trim();
+    if (!content || content.length > 2000) return json({ error: "invalid_message_content" }, 400, request);
+    const id = crypto.randomUUID();
+    await env.DB.prepare(
+      "INSERT INTO private_messages (id, conversation_id, sender_id, content) VALUES (?, ?, ?, ?)"
+    ).bind(id, conversationId, user.userId, content).run();
+    await env.DB.prepare(
+      "UPDATE private_conversations SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?"
+    ).bind(conversationId).run();
+    return json({ message: { id, conversation_id: conversationId, sender_id: user.userId, content } }, 201, request);
+  }
+
+  return json({ error: "method_not_allowed" }, 405, request);
+}
+
+async function privateBlockRoute(request, env, user, blockedId) {
+  if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
+  if (!blockedId || blockedId.length > 128 || blockedId.includes("/") || blockedId === user.userId) {
+    return json({ error: "invalid_blocked_user" }, 400, request);
+  }
+  if (request.method === "POST") {
+    await env.DB.prepare("INSERT OR IGNORE INTO private_blocks (blocker_id, blocked_id) VALUES (?, ?)")
+      .bind(user.userId, blockedId).run();
+    return json({ blocked: true, user_id: blockedId }, 200, request);
+  }
+  if (request.method === "DELETE") {
+    await env.DB.prepare("DELETE FROM private_blocks WHERE blocker_id = ? AND blocked_id = ?")
+      .bind(user.userId, blockedId).run();
+    return json({ blocked: false, user_id: blockedId }, 200, request);
+  }
+  return json({ error: "method_not_allowed" }, 405, request);
+}
+
 async function requireAdmin(env, user) {
   if (!env.DB || !user?.userId) return false;
   const row = await env.DB.prepare(
@@ -592,6 +725,35 @@ export default {
         return await publicCatalogRoute(request, env, catalogMatch[1]);
       } catch {
         return json({ error: "catalog_unavailable" }, 503, request);
+      }
+    }
+
+    if (url.pathname === "/api/private/conversations" || /^\\/api\\/private\\/conversations\\/[^/]+(?:\\/messages)?$/.test(url.pathname)) {
+      if (!["GET", "POST", "PATCH"].includes(request.method)) return json({ error: "method_not_allowed" }, 405, request);
+      const user = await authenticate(request, env);
+      if (!user) return json({ error: "unauthorized" }, 401, request);
+      const parts = url.pathname.split("/").filter(Boolean);
+      const conversationId = parts[3] || null;
+      const isMessages = parts[4] === "messages";
+      if (isMessages && !["GET", "POST"].includes(request.method)) return json({ error: "method_not_allowed" }, 405, request);
+      try {
+        return await privateConversationsRoute(request, env, user, isMessages ? conversationId : conversationId);
+      } catch {
+        return json({ error: "private_messages_unavailable" }, 503, request);
+      }
+    }
+
+    const privateBlockMatch = /^\\/api\\/private\\/blocks\\/([^/]+)$/.exec(url.pathname);
+    if (privateBlockMatch) {
+      if (request.method !== "POST" && request.method !== "DELETE") return json({ error: "method_not_allowed" }, 405, request);
+      const user = await authenticate(request, env);
+      if (!user) return json({ error: "unauthorized" }, 401, request);
+      let blockedId;
+      try { blockedId = decodeURIComponent(privateBlockMatch[1]); } catch {
+        return json({ error: "invalid_blocked_user" }, 400, request);
+      }
+      try { return await privateBlockRoute(request, env, user, blockedId); } catch {
+        return json({ error: "private_block_unavailable" }, 503, request);
       }
     }
 
