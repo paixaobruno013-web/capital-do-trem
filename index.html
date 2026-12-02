@@ -1070,6 +1070,17 @@ body:not(.light) header::before,body.light header::before{background-image:linea
  <div class="opening-clean-zone" aria-hidden="true"></div>
  <div class="opening-live-loader" id="opening-live-loader" role="status" aria-live="polite"><div class="opening-live-spinner" aria-hidden="true"></div><strong>Carregando...</strong><div class="opening-live-track"><span id="opening-live-progress"></span><span class="opening-live-train" id="opening-live-train" aria-hidden="true"><span class="opening-wagon opening-wagon-speakers opening-wagon-rear" aria-label="Primeiro vagão: alto-falante"><span class="opening-wagon-load opening-speaker-backward">🔊</span><span class="opening-wagon-deck"></span></span><span class="opening-wagon opening-wagon-dancers" aria-label="Segundo vagão: rapaz e moça dançando"><span class="opening-wagon-load"><span class="opening-dancer female" aria-label="moça dançando">💃<i class="arm arm-left"></i><i class="arm arm-right"></i></span><span class="opening-dancer male" aria-label="rapaz dançando">🕺<i class="arm arm-left"></i><i class="arm arm-right"></i></span></span><span class="opening-wagon-deck"></span></span><span class="opening-wagon opening-wagon-speakers opening-wagon-front" aria-label="Terceiro vagão: alto-falante"><span class="opening-wagon-load opening-speaker-forward">🔊</span><span class="opening-wagon-deck"></span></span><span class="opening-locomotive" aria-label="Locomotiva à frente puxando os três vagões">🚂</span></span></div></div>
 </div>
+<script>
+/* Proteção final: no Android, a tela de abertura nunca pode bloquear a entrada. */
+(function(){
+ if(!/Android/i.test(navigator.userAgent))return;
+ window.setTimeout(()=>{
+  const screen=document.getElementById('intro-smoke');
+  if(screen&&screen.isConnected)screen.remove();
+  document.documentElement.classList.remove('intro-brand-pending');
+ },15000);
+})();
+</script>
 <a class="skip-link" href="#main-content">Pular para o conteúdo principal</a>
 <header><button class="theme" id="theme">☀️ Claro</button><img class="logo" id="site-logo" src="marca.svg" alt="Marca Capital do Trem"><h1 class="brand">Capital do Trem <span class="verified-badge" role="img" aria-label="Perfil oficial verificado">✓</span></h1><p class="tag">A música da nossa quebrada!</p><details class="personal-area-cover-menu home-area-cover-menu" id="home-area-cover-menu">
  <summary aria-label="Personalizar capa da tela inicial" title="Personalizar capa da tela inicial">⋮</summary>
