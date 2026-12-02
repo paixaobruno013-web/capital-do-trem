@@ -51,3 +51,17 @@ Não compartilhar senhas, tokens de acesso, chaves privadas ou códigos de recup
 ## Regra de prontidão
 
 A segunda linha só será considerada pronta quando as migrations estiverem aplicadas, o Worker publicado e saudável, autenticação e APIs protegidas estiverem configuradas, os módulos essenciais do app estiverem integrados e os testes reais tiverem passado. Até lá, a primeira linha permanece preservada e nenhuma independência do Supabase será declarada.
+
+
+## Publicação controlada pelo GitHub Actions
+
+O fluxo `.github/workflows/cloudflare-deploy.yml` foi preparado para publicar somente a branch isolada da segunda linha. Ele não é acionado por push e recusa qualquer branch diferente de `work/segunda-linha-visual-aprovada-2026-11-30`. A publicação é manual, serializada e aplica as migrations remotas antes de publicar o Worker; depois exige health check com 32/32 tabelas e autenticação configurada.
+
+Antes de executar, configure em **Settings → Secrets and variables → Actions**:
+
+- Secret `CLOUDFLARE_API_TOKEN`: token da Cloudflare com permissões necessárias para editar Workers e D1 no escopo da conta/projeto.
+- Variable `CLOUDFLARE_ACCOUNT_ID`: ID da conta Cloudflare.
+- Variable `FIREBASE_PROJECT_ID`: ID do projeto Firebase (não é chave privada nem senha).
+- Variable `CLOUDFLARE_WORKER_URL`: URL HTTPS final do Worker, por exemplo `https://capital-do-trem-api.<subdominio>.workers.dev`.
+
+O fluxo não imprime o token e não altera o branch `main`. Não execute até que os quatro valores estejam corretos e o banco D1 `capital-do-trem` seja o destino desejado. R2 continua desativado; esta publicação não habilita upload/entrega de mídia. O health check valida a API, o schema e a configuração do Firebase, mas não substitui testes de login real nem a integração das telas do aplicativo.
