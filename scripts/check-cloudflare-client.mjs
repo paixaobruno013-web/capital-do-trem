@@ -97,6 +97,22 @@ assert.match(calls.at(-1).url, /api\/stories\?limit=12$/);
 assert.equal(calls.at(-1).options.headers.get("Authorization"), null);
 await client.getStories();
 assert.match(calls.at(-1).url, /api\/stories\?limit=30$/);
+await client.getMyPlaylists();
+assert.match(calls.at(-1).url, /api\/me\/playlists$/);
+assert.equal(calls.at(-1).options.headers.get("Authorization"), "Bearer firebase-test-token");
+await client.createPlaylist("Favoritas");
+assert.equal(calls.at(-1).options.method, "POST");
+assert.deepEqual(JSON.parse(calls.at(-1).options.body), { name: "Favoritas" });
+await client.getPlaylistSongs("playlist-1");
+assert.match(calls.at(-1).url, /api\/me\/playlists\/playlist-1$/);
+await client.addSongToPlaylist("playlist-1", "song-1");
+assert.equal(calls.at(-1).options.method, "POST");
+assert.match(calls.at(-1).url, /playlist-1\/songs\/song-1$/);
+await client.removeSongFromPlaylist("playlist-1", "song-1");
+assert.equal(calls.at(-1).options.method, "DELETE");
+await client.deletePlaylist("playlist-1");
+assert.equal(calls.at(-1).options.method, "DELETE");
+assert.throws(() => client.addSongToPlaylist("../admin", "song-1"), /inválido/);
 
 
 assert.throws(() => createCloudflareClient({ baseUrl: "http://api.example.com" }), /HTTPS/);
@@ -117,4 +133,4 @@ const failed = createCloudflareClient({
 await assert.rejects(() => failed.health(), (error) =>
   error instanceof CloudflareApiError && error.status === 503 && error.retryable && error.code === "database_unavailable");
 
-console.log("Cliente isolado Cloudflare: HTTPS, Feed/perfil/interações, chat textual, Stories públicos, catálogos públicos, filas administrativas, token Firebase, validação de IDs e erros HTTP verificados.");
+console.log("Cliente isolado Cloudflare: HTTPS, Feed/perfil/interações, chat textual, playlists pessoais, Stories públicos, catálogos públicos, filas administrativas, token Firebase, validação de IDs e erros HTTP verificados.");
