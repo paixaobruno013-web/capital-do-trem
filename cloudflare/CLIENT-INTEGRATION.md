@@ -79,3 +79,15 @@ O Worker agora oferece:
 A conta de administrador ainda não pode ser ativada só pelo e-mail. O Firebase emite um UID próprio; esse UID precisa ser obtido depois que a conta correta entrar no Firebase e então inserido na tabela `admin_users` por uma operação administrativa segura no D1. Não use o e-mail como `user_id`, não exponha credenciais no navegador e não insira um UID presumido. Até esse provisionamento, nenhuma conta recebe permissão administrativa.
 
 A migration aditiva `0003_post_moderation.sql` acrescenta os campos de auditoria sem reescrever as migrations anteriores. A verificação local de schema agora exige as três migrations e valida os novos campos. Isso ainda não significa que a migration foi aplicada no banco D1 remoto nem que o Worker foi publicado.
+
+
+## Filas adicionais de moderação
+
+Além do Feed, o Worker oferece filas administrativas protegidas para `artists`, `events` e `songs`:
+
+- `GET /api/admin/artists?status=pending`
+- `GET /api/admin/events?status=pending`
+- `GET /api/admin/songs?status=pending`
+- `PATCH /api/admin/{artists|events|songs}/:id` com status `published` ou `rejected` e nota opcional.
+
+Todas exigem token Firebase válido e UID presente em `admin_users`. As migrations aditivas `0003_post_moderation.sql` e `0004_catalog_moderation.sql` adicionam auditoria de moderação para posts, artistas e eventos; músicas já possuíam esses campos. Nenhuma dessas migrations foi aplicada ao D1 remoto ainda.
