@@ -194,6 +194,23 @@ async function playlistsRoute(request, env, user, playlistId = null, songId = nu
   return json({ error: "method_not_allowed" }, 405, request);
 }
 
+async function myPostsRoute(request, env, user) {
+  if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
+  if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405, request);
+  const rawLimit = new URL(request.url).searchParams.get("limit") || "30";
+  if (!/^[0-9]{1,2}$/.test(rawLimit) || Number(rawLimit) < 1 || Number(rawLimit) > 50) {
+    return json({ error: "invalid_limit" }, 400, request);
+  }
+  const result = await env.DB.prepare(
+    `SELECT id, author_id, content, status, created_at
+       FROM posts
+      WHERE author_id = ?
+      ORDER BY created_at DESC, id DESC
+      LIMIT ?`
+  ).bind(user.userId, Number(rawLimit)).all();
+  return json({ items: Array.isArray(result?.results) ? result.results : [] }, 200, request);
+}
+
 async function savedPostsRoute(request, env, user, postId = null) {
   if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
   if (!postId && request.method === "GET") {
@@ -961,6 +978,15 @@ export default {
       if (playlistId && songId && !["POST", "DELETE"].includes(request.method)) return json({ error: "method_not_allowed" }, 405, request);
       try { return await playlistsRoute(request, env, user, playlistId, songId); } catch {
         return json({ error: "playlist_operation_failed" }, 503, request);
+      }
+    }
+
+    if (url.pathname === "/api/me/posts") {
+      if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405, request);
+      const user = await authenticate(request, env);
+      if (!user) return json({ error: "unauthorized" }, 401, request);
+      try { return await myPostsRoute(request, env, user); } catch {
+        return json({ error: "my_posts_unavailable" }, 503, request);
       }
     }
 
