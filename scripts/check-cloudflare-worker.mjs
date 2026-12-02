@@ -67,6 +67,13 @@ const unauthenticated = await worker.fetch(
 assert.equal(unauthenticated.status, 401);
 assert.equal((await unauthenticated.json()).error, "unauthorized");
 
+const chatUnauthenticated = await worker.fetch(
+  new Request("https://api.example.test/api/chat/messages"),
+  { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem" }
+);
+assert.equal(chatUnauthenticated.status, 401);
+assert.equal((await chatUnauthenticated.json()).error, "unauthorized");
+
 const adminListUnauthenticated = await worker.fetch(
   new Request("https://api.example.test/api/admin/posts?status=pending"),
   { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem" }
@@ -119,4 +126,4 @@ const blockedOrigin = await worker.fetch(
 );
 assert.equal(blockedOrigin.status, 403);
 
-console.log("Worker Cloudflare: saúde, 32 tabelas D1, schema incompleto, bloqueio anônimo, rotas administrativas protegidas e CORS aprovados.");
+console.log("Worker Cloudflare: saúde, 32 tabelas D1, schema incompleto, bloqueio anônimo, rotas administrativas e chat protegidos e CORS aprovados.");
