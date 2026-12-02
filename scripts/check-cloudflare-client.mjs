@@ -78,7 +78,7 @@ await client.respondPrivateConversation("conv-1", "accepted");
 assert.equal(calls.at(-1).options.method, "PATCH");
 assert.deepEqual(JSON.parse(calls.at(-1).options.body), { status: "accepted" });
 await client.getPrivateMessages("conv-1", { limit: 25 });
-assert.match(calls.at(-1).url, /conv-1\/messages\\?limit=25$/);
+assert.match(calls.at(-1).url, /conv-1\/messages\?limit=25$/);
 await client.sendPrivateMessage("conv-1", "Oi, tudo bem?");
 assert.equal(calls.at(-1).options.method, "POST");
 assert.deepEqual(JSON.parse(calls.at(-1).options.body), { content: "Oi, tudo bem?" });
