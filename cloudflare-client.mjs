@@ -94,6 +94,12 @@ export function createCloudflareClient({ baseUrl, getIdToken = null, fetchImpl =
       return request("/api/feed?" + params.toString());
     },
     getPublicProfile: (userId) => request("/api/profiles/" + validId(userId, "Perfil")),
+    getMyPlaylists: () => request("/api/me/playlists", { auth: true }),
+    createPlaylist: (name) => request("/api/me/playlists", { method: "POST", body: { name }, auth: true }),
+    getPlaylistSongs: (playlistId) => request("/api/me/playlists/" + validId(playlistId, "Playlist"), { auth: true }),
+    deletePlaylist: (playlistId) => request("/api/me/playlists/" + validId(playlistId, "Playlist"), { method: "DELETE", auth: true }),
+    addSongToPlaylist: (playlistId, songId) => request("/api/me/playlists/" + validId(playlistId, "Playlist") + "/songs/" + validId(songId, "Música"), { method: "POST", auth: true }),
+    removeSongFromPlaylist: (playlistId, songId) => request("/api/me/playlists/" + validId(playlistId, "Playlist") + "/songs/" + validId(songId, "Música"), { method: "DELETE", auth: true }),
     getStories: ({ limit = 30 } = {}) => request("/api/stories?limit=" + encodeURIComponent(String(limit))),
     getCatalog: (kind, { limit = 20 } = {}) => {
       if (!["artists", "events", "songs"].includes(kind)) throw new TypeError("Catálogo inválido.");
