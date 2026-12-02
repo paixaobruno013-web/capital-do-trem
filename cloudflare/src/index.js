@@ -470,10 +470,8 @@ async function publicCatalogRoute(request, env, kind) {
 
 async function groupChatRoute(request, env, user) {
   if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
-  await env.DB.prepare(
-    "INSERT INTO chat_group_members (user_id) VALUES (?) ON CONFLICT(user_id) DO UPDATE SET left_at = NULL"
-  ).bind(user.userId).run();
 
+  // Ler mensagens não deve gravar presença/participação a cada atualização do chat.
   if (request.method === "GET") {
     const rawLimit = new URL(request.url).searchParams.get("limit") || "40";
     if (!/^[0-9]{1,2}$/.test(rawLimit) || Number(rawLimit) < 1 || Number(rawLimit) > 50) {
@@ -491,6 +489,10 @@ async function groupChatRoute(request, env, user) {
   }
 
   if (request.method === "POST") {
+    await env.DB.prepare(
+      "INSERT INTO chat_group_members (user_id) VALUES (?) ON CONFLICT(user_id) DO UPDATE SET left_at = NULL"
+    ).bind(user.userId).run();
+
     if (!(request.headers.get("content-type") || "").toLowerCase().startsWith("application/json")) {
       return json({ error: "content_type_must_be_json" }, 415, request);
     }
