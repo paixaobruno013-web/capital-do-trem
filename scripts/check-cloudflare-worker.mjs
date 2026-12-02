@@ -74,6 +74,15 @@ const adminListUnauthenticated = await worker.fetch(
 assert.equal(adminListUnauthenticated.status, 401);
 assert.equal((await adminListUnauthenticated.json()).error, "unauthorized");
 
+for (const queue of ["artists", "events", "songs"]) {
+  const denied = await worker.fetch(
+    new Request("https://api.example.test/api/admin/" + queue + "?status=pending"),
+    { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem" }
+  );
+  assert.equal(denied.status, 401, queue + " queue must require Firebase authentication");
+  assert.equal((await denied.json()).error, "unauthorized");
+}
+
 const adminModerationUnauthenticated = await worker.fetch(
   new Request("https://api.example.test/api/admin/posts/post-1", {
     method: "PATCH",
