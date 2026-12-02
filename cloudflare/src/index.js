@@ -401,9 +401,16 @@ async function privateConversationsRoute(request, env, user, conversationId = nu
     ).bind(one, two).first();
     if (existing) return json({ conversation: existing, existing: true }, 200, request);
     const id = crypto.randomUUID();
-    await env.DB.prepare(
-      "INSERT INTO private_conversations (id, participant_one, participant_two, initiated_by) VALUES (?, ?, ?, ?)"
+    const inserted = await env.DB.prepare(
+      "INSERT OR IGNORE INTO private_conversations (id, participant_one, participant_two, initiated_by) VALUES (?, ?, ?, ?)"
     ).bind(id, one, two, user.userId).run();
+    if (!Number(inserted?.meta?.changes || 0)) {
+      const raced = await env.DB.prepare(
+        "SELECT id, participant_one, participant_two, initiated_by, status FROM private_conversations WHERE participant_one = ? AND participant_two = ?"
+      ).bind(one, two).first();
+      if (!raced) return json({ error: "conversation_creation_conflict" }, 409, request);
+      return json({ conversation: raced, existing: true }, 200, request);
+    }
     return json({ conversation: { id, participant_one: one, participant_two: two, initiated_by: user.userId, status: "pending" } }, 201, request);
   }
 
@@ -431,9 +438,12 @@ async function privateConversationsRoute(request, env, user, conversationId = nu
       "SELECT 1 AS blocked FROM private_blocks WHERE (blocker_id = ? AND blocked_id = ?) OR (blocker_id = ? AND blocked_id = ?) LIMIT 1"
     ).bind(user.userId, otherParticipant, otherParticipant, user.userId).first();
     if (blocked) return json({ error: "messaging_blocked" }, 403, request);
-    await env.DB.prepare(
+    const updated = await env.DB.prepare(
       "UPDATE private_conversations SET status = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ? AND status = 'pending'"
     ).bind(body.status, conversationId).run();
+    if (!Number(updated?.meta?.changes || 0)) {
+      return json({ error: "conversation_already_resolved" }, 409, request);
+    }
     return json({ conversation_id: conversationId, status: body.status }, 200, request);
   }
 
