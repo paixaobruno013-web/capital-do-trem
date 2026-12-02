@@ -1,6 +1,6 @@
 # Cliente da segunda linha — integração isolada
 
-O módulo `cloudflare-client.mjs` implementa somente as rotas já existentes no Worker: saúde, Feed público, perfil público/privado, criação de publicação, curtidas e comentários.
+O módulo `cloudflare-client.mjs` implementa as rotas atualmente existentes no Worker: saúde, Feed, perfis, moderação, catálogos, Stories somente leitura, chat textual, conversas privadas textuais, playlists, publicações salvas e publicações próprias.
 
 ## Garantias
 
@@ -9,7 +9,7 @@ O módulo `cloudflare-client.mjs` implementa somente as rotas já existentes no 
 - Exige HTTPS para endereços remotos.
 - Recebe o token Firebase por uma função `getIdToken`; não guarda senhas nem tokens.
 - Envia autenticação somente nas operações protegidas; leitura social aceita sessão opcional.
-- Não inclui uploads, músicas, chat, Stories ou chamadas, pois essas rotas ainda não existem na API Cloudflare.
+- Não inclui uploads, reprodução/gestão de músicas, criação e exclusão de Stories, anexos, presença em tempo real, chamadas ou mídia, pois esses fluxos ainda não estão implementados no Worker.
 
 ## Uso futuro
 
@@ -31,7 +31,7 @@ A inspeção do Feed atual encontrou uma dependência direta que impede uma troc
 
 - `home-feed.js` importa estaticamente dez operações de `supabase/auth.js` e chama `initSupabase()` ao carregar o módulo.
 - Além das operações do Feed, a mesma tela carrega catálogo musical, playlists e criação de Stories pela primeira linha.
-- O cliente Cloudflare atual cobre Feed textual e interações sociais básicas, mas ainda não cobre edição/exclusão de publicações, catálogo musical, playlists, Stories, uploads nem os fluxos de mídia.
+- O cliente Cloudflare já cobre várias APIs de texto e metadados (Feed, moderação, playlists, leitura de Stories, chat e mensagens privadas), mas ainda não cobre edição/exclusão de publicações, upload/entrega de mídia ou reprodução musical.
 - Portanto, substituir apenas a consulta de publicações faria a tela ficar parcialmente funcional e poderia quebrar recursos existentes. Nenhuma substituição foi feita.
 
 ### Ordem segura para a integração
@@ -49,20 +49,20 @@ A inspeção do Feed atual encontrou uma dependência direta que impede uma troc
 
 A inspeção do Worker e das migrations identificou mais dois bloqueios funcionais que precisam ser resolvidos antes de ligar a interface:
 
-- **Publicação/moderação:** `POST /api/posts` grava novas publicações com status `pending`, enquanto `GET /api/feed` lista somente `published`. Ainda não existe rota administrativa protegida para aprovar/rejeitar publicações nem fluxo de moderação conectado. Portanto, o envio pode retornar sucesso sem a publicação aparecer no Feed.
-- **Administração:** a tabela `admin_users` existe no D1, mas o Worker atual não consulta essa tabela nem implementa autorização/rotas administrativas. Não se deve considerar a função de administrador migrada.
+- **Publicação/moderação:** `POST /api/posts` grava novas publicações com status `pending`, enquanto `GET /api/feed` lista somente `published`. As rotas administrativas protegidas de aprovação/rejeição já existem no Worker; ainda falta integrá-las à interface e testá-las com D1/Firebase reais.
+- **Administração:** o Worker consulta `admin_users` para proteger as filas e decisões de moderação. O provisionamento seguro do UID do administrador e a integração da tela administrativa continuam pendentes.
 - **Mídia:** o Feed atual do app usa URLs assinadas do Supabase Storage. O Worker não tem rotas de upload, entrega ou assinatura de mídia, e R2 permanece intencionalmente desativado. O Feed Cloudflare atual é apenas textual.
 - **Health check:** `/api/health` verifica conectividade D1, presença das tabelas e formato do identificador Firebase; não comprova que cadastro/login, moderação, uploads ou as funções sociais estão operacionais de ponta a ponta.
 
 ### Critérios adicionais antes de qualquer ativação
 
-1. Implementar moderação com autorização verificada no servidor a partir de `admin_users`; nunca aceitar papel administrativo enviado pelo navegador.
+1. Provisionar o UID administrativo correto em `admin_users` por procedimento seguro e testar que usuários comuns não conseguem moderar; nunca aceitar papel administrativo enviado pelo navegador.
 2. Definir se publicações do usuário entram em revisão ou são publicadas diretamente; a resposta da API e a interface devem refletir exatamente esse estado.
 3. Escolher armazenamento de mídia sem cartão e implementar upload/entrega segura antes de migrar fotos, vídeos, avatares ou capas.
 4. Criar testes de integração que provem: usuário comum não administra; administrador autorizado modera; publicação aprovada aparece no Feed; publicação pendente/rejeitada não aparece.
 5. Expandir o health check ou criar verificações separadas para dependências operacionais, sem tratar a presença das tabelas como prova de funcionalidade.
 
-Esses itens foram registrados como lacunas do código existente. Nenhuma rota de produção foi ativada e a primeira linha Supabase continua preservada.
+Esses itens foram registrados como lacunas ainda abertas. As rotas existem apenas no código da segunda linha; não foram publicadas nem ativadas na produção, e a primeira linha Supabase continua preservada.
 
 
 ## Moderação de publicações — implementação na segunda linha
@@ -118,7 +118,7 @@ Todas as rotas exigem token Firebase validado no Worker. O servidor verifica par
 
 ## Stories — estado de preparação
 
-As migrations já reservam tabelas separadas para Stories administrativos e de usuários, com tipo de mídia, legenda e expiração. Isso é somente estrutura de banco: ainda não existem rotas de leitura/publicação nem integração visual com o Feed.
+As migrations reservam tabelas separadas para Stories administrativos e de usuários, com tipo de mídia, legenda e expiração. A rota de leitura pública já existe; publicação, remoção, visualizações e integração visual continuam pendentes.
 
 A próxima etapa depende de armazenamento de mídia com upload e entrega autenticados. O Worker não deve aceitar URLs arbitrárias enviadas pelo navegador nem gravar arquivos de foto/vídeo como BLOB no D1. O binding de armazenamento ainda não está configurado; portanto, Stories não podem ser considerados disponíveis e nenhum upload será simulado.
 
