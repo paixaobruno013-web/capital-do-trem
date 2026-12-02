@@ -194,6 +194,44 @@ async function playlistsRoute(request, env, user, playlistId = null, songId = nu
   return json({ error: "method_not_allowed" }, 405, request);
 }
 
+async function savedPostsRoute(request, env, user, postId = null) {
+  if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
+  if (!postId && request.method === "GET") {
+    const rawLimit = new URL(request.url).searchParams.get("limit") || "30";
+    if (!/^[0-9]{1,2}$/.test(rawLimit) || Number(rawLimit) < 1 || Number(rawLimit) > 50) {
+      return json({ error: "invalid_limit" }, 400, request);
+    }
+    const result = await env.DB.prepare(
+      `SELECT p.id, p.author_id, p.content, p.created_at,
+              pr.display_name, pr.avatar_url, sp.created_at AS saved_at
+         FROM saved_posts sp
+         INNER JOIN posts p ON p.id = sp.post_id AND p.status = 'published'
+         INNER JOIN profiles pr ON pr.user_id = p.author_id AND pr.is_public = 1
+        WHERE sp.user_id = ?
+        ORDER BY sp.created_at DESC, p.id DESC LIMIT ?`
+    ).bind(user.userId, Number(rawLimit)).all();
+    return json({ items: Array.isArray(result?.results) ? result.results : [] }, 200, request);
+  }
+  if (!postId || postId.length > 128 || postId.includes("/")) return json({ error: "invalid_post_id" }, 400, request);
+  if (request.method === "POST") {
+    const post = await env.DB.prepare(
+      `SELECT p.id FROM posts p
+         INNER JOIN profiles pr ON pr.user_id = p.author_id
+        WHERE p.id = ? AND p.status = 'published' AND pr.is_public = 1 LIMIT 1`
+    ).bind(postId).first();
+    if (!post) return json({ error: "post_not_found" }, 404, request);
+    await env.DB.prepare("INSERT OR IGNORE INTO saved_posts (user_id, post_id) VALUES (?, ?)")
+      .bind(user.userId, postId).run();
+    return json({ post_id: postId, saved: true }, 200, request);
+  }
+  if (request.method === "DELETE") {
+    await env.DB.prepare("DELETE FROM saved_posts WHERE user_id = ? AND post_id = ?")
+      .bind(user.userId, postId).run();
+    return json({ post_id: postId, saved: false }, 200, request);
+  }
+  return json({ error: "method_not_allowed" }, 405, request);
+}
+
 async function publicStoriesRoute(request, env) {
   if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
   const rawLimit = new URL(request.url).searchParams.get("limit") || "30";
@@ -923,6 +961,23 @@ export default {
       if (playlistId && songId && !["POST", "DELETE"].includes(request.method)) return json({ error: "method_not_allowed" }, 405, request);
       try { return await playlistsRoute(request, env, user, playlistId, songId); } catch {
         return json({ error: "playlist_operation_failed" }, 503, request);
+      }
+    }
+
+    if (url.pathname === "/api/me/saved-posts" || /^\\/api\\/me\\/saved-posts\\/[^/]+$/.test(url.pathname)) {
+      if (!["GET", "POST", "DELETE"].includes(request.method)) return json({ error: "method_not_allowed" }, 405, request);
+      const user = await authenticate(request, env);
+      if (!user) return json({ error: "unauthorized" }, 401, request);
+      const parts = url.pathname.split("/").filter(Boolean);
+      let postId = parts[3] || null;
+      if (postId) {
+        try { postId = decodeURIComponent(postId); } catch {
+          return json({ error: "invalid_post_id" }, 400, request);
+        }
+        if (request.method === "GET") return json({ error: "method_not_allowed" }, 405, request);
+      } else if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405, request);
+      try { return await savedPostsRoute(request, env, user, postId); } catch {
+        return json({ error: "saved_posts_unavailable" }, 503, request);
       }
     }
 
