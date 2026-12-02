@@ -278,6 +278,65 @@ async function postCommentsRoute(request, env, postId, user = null) {
   return json({ error: "method_not_allowed" }, 405, request);
 }
 
+async function requireAdmin(env, user) {
+  if (!env.DB || !user?.userId) return false;
+  const row = await env.DB.prepare(
+    "SELECT 1 AS allowed FROM admin_users WHERE user_id = ? LIMIT 1"
+  ).bind(user.userId).first();
+  return Boolean(row?.allowed);
+}
+
+async function adminPostsRoute(request, env, user) {
+  if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
+  if (!(await requireAdmin(env, user))) return json({ error: "admin_forbidden" }, 403, request);
+
+  if (request.method === "GET") {
+    const status = new URL(request.url).searchParams.get("status") || "pending";
+    if (!["pending", "published", "rejected"].includes(status)) {
+      return json({ error: "invalid_status" }, 400, request);
+    }
+    const result = await env.DB.prepare(
+      `SELECT p.id, p.author_id, p.content, p.status, p.created_at,
+              p.moderated_at, p.moderated_by, p.moderation_note,
+              pr.display_name, pr.avatar_url
+         FROM posts p LEFT JOIN profiles pr ON pr.user_id = p.author_id
+        WHERE p.status = ? ORDER BY p.created_at ASC, p.id ASC LIMIT 50`
+    ).bind(status).all();
+    return json({ items: Array.isArray(result?.results) ? result.results : [] }, 200, request);
+  }
+
+  if (request.method === "PATCH") {
+    if (!(request.headers.get("content-type") || "").toLowerCase().startsWith("application/json")) {
+      return json({ error: "content_type_must_be_json" }, 415, request);
+    }
+    const segments = new URL(request.url).pathname.split("/").filter(Boolean);
+    const postId = segments[3] || "";
+    if (!postId || postId.length > 128 || postId.includes("/")) {
+      return json({ error: "invalid_post_id" }, 400, request);
+    }
+    const body = await readJson(request, 2048);
+    if (!body || typeof body !== "object" || Array.isArray(body) ||
+        !["published", "rejected"].includes(body.status) ||
+        Object.keys(body).some((key) => !["status", "note"].includes(key)) ||
+        (body.note !== undefined && (typeof body.note !== "string" || body.note.length > 500))) {
+      return json({ error: "invalid_moderation_payload" }, 400, request);
+    }
+    const note = (body.note || "").trim();
+    const result = await env.DB.prepare(
+      `UPDATE posts
+          SET status = ?, moderated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now'),
+              moderated_by = ?, moderation_note = ?
+        WHERE id = ? AND status = 'pending'`
+    ).bind(body.status, user.userId, note, postId).run();
+    if (!Number(result?.meta?.changes || 0)) {
+      return json({ error: "pending_post_not_found" }, 404, request);
+    }
+    return json({ post_id: postId, status: body.status }, 200, request);
+  }
+
+  return json({ error: "method_not_allowed" }, 405, request);
+}
+
 async function publicProfileRoute(request, env, userId) {
   if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
   if (!userId || userId.length > 128 || userId.includes("/")) return json({ error: "invalid_profile_id" }, 400, request);
@@ -369,6 +428,19 @@ export default {
         }, coreReady ? 200 : 503, request);
       } catch {
         return json({ ok: false, service: "capital-do-trem-api", state: "database_unavailable" }, 503, request);
+      }
+    }
+
+    if (url.pathname === "/api/admin/posts" || /^\/api\/admin\/posts\/[^/]+$/.test(url.pathname)) {
+      if (request.method !== "GET" && request.method !== "PATCH") {
+        return json({ error: "method_not_allowed" }, 405, request);
+      }
+      const user = await authenticate(request, env);
+      if (!user) return json({ error: "unauthorized" }, 401, request);
+      try {
+        return await adminPostsRoute(request, env, user);
+      } catch {
+        return json({ error: "admin_posts_unavailable" }, 503, request);
       }
     }
 
