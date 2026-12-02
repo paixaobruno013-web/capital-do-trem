@@ -68,6 +68,27 @@ assert.match(calls[18].url, /api\/catalog\/events\?limit=20$/);
 await client.getCatalog("songs");
 assert.match(calls[19].url, /api\/catalog\/songs\?limit=20$/);
 assert.throws(() => client.getCatalog("private"), /inválido/);
+await client.getPrivateConversations();
+assert.match(calls.at(-1).url, /api\\/private\\/conversations$/);
+assert.equal(calls.at(-1).options.headers.get("Authorization"), "Bearer firebase-test-token");
+await client.startPrivateConversation("user-2");
+assert.equal(calls.at(-1).options.method, "POST");
+assert.deepEqual(JSON.parse(calls.at(-1).options.body), { recipient_id: "user-2" });
+await client.respondPrivateConversation("conv-1", "accepted");
+assert.equal(calls.at(-1).options.method, "PATCH");
+assert.deepEqual(JSON.parse(calls.at(-1).options.body), { status: "accepted" });
+await client.getPrivateMessages("conv-1", { limit: 25 });
+assert.match(calls.at(-1).url, /conv-1\\/messages\\?limit=25$/);
+await client.sendPrivateMessage("conv-1", "Oi, tudo bem?");
+assert.equal(calls.at(-1).options.method, "POST");
+assert.deepEqual(JSON.parse(calls.at(-1).options.body), { content: "Oi, tudo bem?" });
+await client.blockPrivateUser("user-2");
+assert.equal(calls.at(-1).options.method, "POST");
+await client.unblockPrivateUser("user-2");
+assert.equal(calls.at(-1).options.method, "DELETE");
+assert.throws(() => client.respondPrivateConversation("conv-1", "pending"), /inválida/);
+assert.throws(() => client.getPrivateMessages("../admin"), /inválido/);
+
 
 assert.throws(() => createCloudflareClient({ baseUrl: "http://api.example.com" }), /HTTPS/);
 assert.throws(() => createCloudflareClient({ baseUrl: "https://user:pass@example.com" }), /credenciais/);
