@@ -94,6 +94,7 @@ test('mantém Pesquisa e FALA UAI fora da navegação e não baixa páginas de c
   await expect(page.locator('#pesquisa')).toHaveCount(0);
   await expect(page.locator('#nav a.nav-chat')).toHaveCount(0);
   await expect(page.locator('#nav a[href*="bate-papo"]')).toHaveCount(0);
+  await expect(page.locator('#nav > *')).toHaveCount(3);
   await expect(page.locator('#inicio .home-youtube')).toBeVisible();
   await expect(page.locator('#inicio #youtube-feed-status')).toBeVisible();
 
