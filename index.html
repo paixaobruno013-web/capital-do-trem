@@ -1612,49 +1612,6 @@ window.addEventListener('offline',()=>updateConnectionStatus());
 window.addEventListener('online',()=>updateConnectionStatus(true));
 updateConnectionStatus();
 
-// Diretório de perfis: lista apenas participantes que optaram por visibilidade pública.
-(async()=>{
- const container=document.getElementById('community-profiles');
- try{
-  const module=await import('./supabase/auth.js');module.initSupabase();
-  const profiles=await module.getPublicProfiles();
-  let onlineIds=await module.getOnlineUserIds();
-  container.replaceChildren();
-  if(!profiles.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Ainda não há perfis públicos. Crie sua conta e escolha aparecer na comunidade!';container.append(empty);return;}
-  const onlineNodes=new Map();
-  for(const profile of profiles){
-   const card=document.createElement('article');card.className='item community-profile-card';
-   const avatar=document.createElement('div');avatar.className='community-profile-avatar';avatar.dataset.profileUserId=profile.user_id;avatar.setAttribute('aria-label','Foto de perfil de '+(profile.display_name||'participante'));
-   if(profile.avatar_type==='photo'&&typeof profile.avatar_url==='string'&&profile.avatar_url.startsWith('https://')){const image=document.createElement('img');image.src=profile.avatar_url;image.alt='Foto de '+(profile.display_name||'participante');image.loading='eager';image.decoding='async';image.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%;display:block';image.addEventListener('error',()=>{image.remove();avatar.textContent=Array.from((profile.display_name||'U').trim())[0]?.toLocaleUpperCase('pt-BR')||'U';},{once:true});avatar.append(image);}
-   else avatar.textContent=profile.avatar_type==='character'?'🎭':Array.from((profile.display_name||'U').trim())[0]?.toLocaleUpperCase('pt-BR')||'U';
-   const copy=document.createElement('div');copy.className='community-profile-copy';
-   const name=document.createElement('strong');name.textContent=profile.display_name||'Participante do Capital do Trem';
-   const handle=document.createElement('p');handle.className='muted';handle.style.margin='2px 0 6px';handle.textContent='@'+(profile.username||'usuario');
-   const meta=document.createElement('div');meta.className='community-profile-meta';
-   const role=document.createElement('span');role.className='community-profile-role';role.textContent=profile.account_type==='artist'?'Artista / DJ':'Usuário Uai';meta.append(role);if(profile.account_type==='artist'){const verified=document.createElement('span');verified.className='verified-badge';verified.textContent='✓';verified.setAttribute('role','img');verified.setAttribute('aria-label','Artista verificado');meta.append(verified);}
-   const status=document.createElement('span');status.className='community-online-dot'+(onlineIds.has(profile.user_id)?' is-online':'');status.setAttribute('role','img');status.setAttribute('aria-label',onlineIds.has(profile.user_id)?'Conectado':'Desconectado');status.title=onlineIds.has(profile.user_id)?'Conectado':'Desconectado';
-   const statusText=document.createElement('span');statusText.className='community-online-label';statusText.textContent=onlineIds.has(profile.user_id)?'Conectado':'Desconectado';
-   meta.append(status,statusText);onlineNodes.set(profile.user_id,{dot:status,label:statusText});
-   copy.append(name,handle,meta);
-   if(profile.city){const city=document.createElement('p');city.className='muted community-profile-city';city.textContent=profile.city;copy.append(city);}
-   if(profile.bio){const bio=document.createElement('p');bio.className='community-profile-bio';bio.textContent=profile.bio;copy.append(bio);}
-   card.append(avatar,copy);container.append(card);
-  }
-  window.setInterval(async()=>{
-   if(!navigator.onLine||document.hidden)return;
-   try{
-    onlineIds=await module.getOnlineUserIds();
-    for(const [userId,nodes] of onlineNodes){
-     const online=onlineIds.has(userId);
-     nodes.dot.classList.toggle('is-online',online);
-     nodes.dot.setAttribute('aria-label',online?'Conectado':'Desconectado');
-     nodes.dot.title=online?'Conectado':'Desconectado';nodes.label.textContent=online?'Conectado':'Desconectado';
-    }
-   }catch(error){/* Mantém o último status válido quando a rede oscilar. */}
-  },45000);
- }catch(error){const message=document.createElement('p');message.className='muted';message.textContent='Não foi possível carregar o diretório agora. Confira sua conexão e tente novamente.';container.replaceChildren(message);}
-})();
-// Diretório Fazer Amigos migrado para a parte inferior do bate-papo Fala Trem.
 // Vitrine pública: mostra apenas artistas aprovados pela equipe.
 (async()=>{
  const container=document.getElementById('public-artists');
