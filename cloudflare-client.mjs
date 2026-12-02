@@ -94,6 +94,8 @@ export function createCloudflareClient({ baseUrl, getIdToken = null, fetchImpl =
       return request("/api/feed?" + params.toString());
     },
     getPublicProfile: (userId) => request("/api/profiles/" + validId(userId, "Perfil")),
+    getGroupChatMessages: ({ limit = 40 } = {}) => request("/api/chat/messages?limit=" + encodeURIComponent(String(limit)), { auth: true }),
+    sendGroupChatMessage: (content) => request("/api/chat/messages", { method: "POST", body: { content }, auth: true }),
     getMyProfile: () => request("/api/me/profile", { auth: true }),
     updateMyProfile: (profile) => request("/api/me/profile", { method: "PATCH", body: profile, auth: true }),
     createPost: (content) => request("/api/posts", { method: "POST", body: { content }, auth: true }),
