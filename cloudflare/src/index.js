@@ -728,7 +728,7 @@ export default {
       }
     }
 
-    if (url.pathname === "/api/private/conversations" || /^\\/api\\/private\\/conversations\\/[^/]+(?:\\/messages)?$/.test(url.pathname)) {
+    if (url.pathname === "/api/private/conversations" || /^\/api\/private\/conversations\/[^/]+(?:\/messages)?$/.test(url.pathname)) {
       if (!["GET", "POST", "PATCH"].includes(request.method)) return json({ error: "method_not_allowed" }, 405, request);
       const user = await authenticate(request, env);
       if (!user) return json({ error: "unauthorized" }, 401, request);
@@ -745,7 +745,7 @@ export default {
       }
     }
 
-    const privateBlockMatch = /^\\/api\\/private\\/blocks\\/([^/]+)$/.exec(url.pathname);
+    const privateBlockMatch = /^\/api\/private\/blocks\/([^/]+)$/.exec(url.pathname);
     if (privateBlockMatch) {
       if (request.method !== "POST" && request.method !== "DELETE") return json({ error: "method_not_allowed" }, 405, request);
       const user = await authenticate(request, env);
