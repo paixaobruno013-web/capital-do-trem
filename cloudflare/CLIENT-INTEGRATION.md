@@ -128,3 +128,17 @@ A próxima etapa depende de armazenamento de mídia com upload e entrega autenti
 O Worker oferece `GET /api/stories?limit=30` (limite permitido de 1 a 50). A resposta reúne Stories administrativos publicados e Stories de perfis públicos, somente enquanto `expires_at` estiver no futuro. Perfis privados não entram na consulta. O cliente isolado expõe `getStories({ limit })`.
 
 Esta entrega cobre apenas leitura de registros já existentes. Não cria uploads, não torna URLs arbitrárias confiáveis e não substitui a integração de armazenamento. Publicação, remoção pelo autor, visualizações, anel de Stories e upload continuam pendentes. Antes de liberar a função no aplicativo, configurar armazenamento compatível e testar a entrega de mídia real.
+
+
+## Playlists pessoais — primeira API
+
+A segunda linha oferece rotas autenticadas para playlists do próprio usuário:
+
+- `GET /api/me/playlists`: lista até 50 playlists do usuário autenticado e a contagem de músicas publicadas.
+- `POST /api/me/playlists` com `{"name":"Favoritas"}`: cria playlist com nome de 1 a 60 caracteres; nomes repetidos para o mesmo usuário são rejeitados.
+- `GET /api/me/playlists/:id`: lista até 100 músicas publicadas da playlist, ordenadas pela posição.
+- `DELETE /api/me/playlists/:id`: exclui playlist própria.
+- `POST /api/me/playlists/:id/songs/:songId`: adiciona música somente se estiver publicada.
+- `DELETE /api/me/playlists/:id/songs/:songId`: remove música da playlist.
+
+Todas exigem token Firebase e verificam propriedade da playlist no servidor. A API retorna metadados, nunca `storage_path`; reprodução de áudio e upload continuam dependendo de armazenamento de mídia ainda não configurado.
