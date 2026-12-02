@@ -153,3 +153,9 @@ A segunda linha oferece operações autenticadas para os itens salvos pelo próp
 - `DELETE /api/me/saved-posts/:postId`: remove o salvamento do usuário autenticado; a operação é idempotente.
 
 A API não aceita um UID de usuário no corpo: a identidade vem exclusivamente do token Firebase validado. A lista não revela publicações pendentes, rejeitadas ou de perfis privados. A integração visual no aplicativo e os testes ponta a ponta com Firebase/D1 remoto continuam pendentes.
+
+
+### Publicações do próprio perfil
+
+- `GET /api/me/posts?limit=30` lista somente publicações do usuário autenticado, incluindo status de moderação (`pending`, `published` ou `rejected`). Limite de 1 a 50; não aceita UID enviado pelo cliente.
+- Cliente: `getMyPosts({ limit })`. Requer token Firebase.
