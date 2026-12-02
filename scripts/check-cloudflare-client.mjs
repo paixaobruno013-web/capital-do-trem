@@ -27,30 +27,30 @@ await client.sendGroupChatMessage("Salve, grupo!");
 assert.equal(calls[4].options.method, "POST");
 assert.deepEqual(JSON.parse(calls[4].options.body), { content: "Salve, grupo!" });
 await client.getMyProfile();
-assert.equal(calls[15].options.headers.get("Authorization"), "Bearer firebase-test-token");
+assert.equal(calls[5].options.headers.get("Authorization"), "Bearer firebase-test-token");
 await client.updateMyProfile({ display_name: "Maquinista" });
-assert.equal(calls[16].options.method, "PATCH");
+assert.equal(calls[6].options.method, "PATCH");
 await client.createPost("Publicação de teste");
-assert.equal(calls[15].options.method, "POST");
-assert.deepEqual(JSON.parse(calls[15].options.body), { content: "Publicação de teste" });
+assert.equal(calls[7].options.method, "POST");
+assert.deepEqual(JSON.parse(calls[7].options.body), { content: "Publicação de teste" });
 await client.getPostSocial("post-1");
-assert.equal(calls[16].options.headers.get("Authorization"), "Bearer firebase-test-token");
+assert.equal(calls[8].options.headers.get("Authorization"), "Bearer firebase-test-token");
 await client.likePost("post-1");
-assert.equal(calls[15].options.method, "POST");
+assert.equal(calls[9].options.method, "POST");
 await client.unlikePost("post-1");
-assert.equal(calls[16].options.method, "DELETE");
+assert.equal(calls[10].options.method, "DELETE");
 await client.getPostComments("post-1", { limit: 12 });
-assert.match(calls[15].url, /comments\?limit=12$/);
+assert.match(calls[11].url, /comments\?limit=12$/);
 await client.addPostComment("post-1", "Comentário");
-assert.equal(calls[16].options.headers.get("Authorization"), "Bearer firebase-test-token");
+assert.equal(calls[12].options.headers.get("Authorization"), "Bearer firebase-test-token");
 
 await client.getAdminPosts();
-assert.match(calls[15].url, /api\/admin\/posts\?status=pending$/);
-assert.equal(calls[15].options.headers.get("Authorization"), "Bearer firebase-test-token");
+assert.match(calls[13].url, /api\/admin\/posts\?status=pending$/);
+assert.equal(calls[13].options.headers.get("Authorization"), "Bearer firebase-test-token");
 await client.moderatePost("post-2", "published", "Revisado");
-assert.equal(calls[16].options.method, "PATCH");
-assert.equal(calls[16].options.headers.get("Authorization"), "Bearer firebase-test-token");
-assert.deepEqual(JSON.parse(calls[16].options.body), { status: "published", note: "Revisado" });
+assert.equal(calls[14].options.method, "PATCH");
+assert.equal(calls[14].options.headers.get("Authorization"), "Bearer firebase-test-token");
+assert.deepEqual(JSON.parse(calls[14].options.body), { status: "published", note: "Revisado" });
 
 await client.getAdminQueue("songs");
 assert.match(calls[15].url, /api\/admin\/songs\?status=pending$/);
@@ -79,4 +79,4 @@ const failed = createCloudflareClient({
 await assert.rejects(() => failed.health(), (error) =>
   error instanceof CloudflareApiError && error.status === 503 && error.retryable && error.code === "database_unavailable");
 
-console.log("Cliente isolado Cloudflare: HTTPS, rotas Feed/perfil/interações, chat textual e filas administrativas, token Firebase, validação de IDs e erros HTTP verificados.");
+console.log("Cliente isolado Cloudflare: HTTPS, Feed/perfil/interações, chat textual, filas administrativas, token Firebase, validação de IDs e erros HTTP verificados.");
