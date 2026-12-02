@@ -63,3 +63,19 @@ A inspeção do Worker e das migrations identificou mais dois bloqueios funciona
 5. Expandir o health check ou criar verificações separadas para dependências operacionais, sem tratar a presença das tabelas como prova de funcionalidade.
 
 Esses itens foram registrados como lacunas do código existente. Nenhuma rota de produção foi ativada e a primeira linha Supabase continua preservada.
+
+
+## Moderação de publicações — implementação na segunda linha
+
+O Worker agora oferece:
+
+- `GET /api/admin/posts?status=pending` (também aceita `published` e `rejected`) para listar até 50 publicações por estado.
+- `PATCH /api/admin/posts/:id` com `{"status":"published"|"rejected","note":"..." }` para decidir uma publicação pendente.
+- Os dois endpoints exigem token Firebase válido e conferem o UID autenticado na tabela `admin_users`. Papel administrativo enviado pelo navegador não é aceito.
+- A decisão grava horário, UID do moderador e observação. Apenas itens ainda pendentes podem ser moderados.
+
+### Provisionamento do primeiro administrador
+
+A conta de administrador ainda não pode ser ativada só pelo e-mail. O Firebase emite um UID próprio; esse UID precisa ser obtido depois que a conta correta entrar no Firebase e então inserido na tabela `admin_users` por uma operação administrativa segura no D1. Não use o e-mail como `user_id`, não exponha credenciais no navegador e não insira um UID presumido. Até esse provisionamento, nenhuma conta recebe permissão administrativa.
+
+A migration aditiva `0003_post_moderation.sql` acrescenta os campos de auditoria sem reescrever as migrations anteriores. A verificação local de schema agora exige as três migrations e valida os novos campos. Isso ainda não significa que a migration foi aplicada no banco D1 remoto nem que o Worker foi publicado.
