@@ -92,6 +92,17 @@ assert.match(calls.at(-1).url, /api\/private\/blocks\/user-2$/);
 assert.equal(calls.at(-1).options.headers.get("Authorization"), "Bearer firebase-test-token");
 assert.throws(() => client.respondPrivateConversation("conv-1", "pending"), /inválida/);
 assert.throws(() => client.getPrivateMessages("../admin"), /inválido/);
+await client.getMySavedPosts({ limit: 15 });
+assert.match(calls.at(-1).url, /api\\/me\\/saved-posts\\?limit=15$/);
+assert.equal(calls.at(-1).options.headers.get("Authorization"), "Bearer firebase-test-token");
+await client.savePost("post-7");
+assert.equal(calls.at(-1).options.method, "POST");
+assert.match(calls.at(-1).url, /api\\/me\\/saved-posts\\/post-7$/);
+await client.unsavePost("post-7");
+assert.equal(calls.at(-1).options.method, "DELETE");
+assert.equal(calls.at(-1).options.headers.get("Authorization"), "Bearer firebase-test-token");
+assert.throws(() => client.savePost("../admin"), /inválido/);
+
 await client.getStories({ limit: 12 });
 assert.match(calls.at(-1).url, /api\/stories\?limit=12$/);
 assert.equal(calls.at(-1).options.headers.get("Authorization"), null);
