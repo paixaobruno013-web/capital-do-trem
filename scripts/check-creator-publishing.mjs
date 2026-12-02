@@ -24,7 +24,7 @@ const [home, story, eventComposer, account, auth, musicUpload, uploadPolicy, pre
 const checks = [
   ['atalho + de Stories fica na tela inicial', home.includes('id="home-story-add"')],
   ['modal de Stories fica embutido na tela inicial', home.includes('id="home-story-composer"')],
-  ['ao tocar no +, abre câmera sem navegar para outra página', story.includes('function openComposer()') && story.includes("modal.classList.add('is-open')") && story.includes('startCamera();') && story.includes('getUserMedia')],
+  ['ao tocar no +, abre compositor sem solicitar câmera e prioriza a galeria', story.includes('function openComposer()') && story.includes("modal.classList.add('is-open')") && !story.slice(story.indexOf('function openComposer()'), story.indexOf('function closeComposer()')).includes('startCamera();') && story.includes("'home-story-photo-button'") && story.includes('Escolher da galeria')],
   ['câmera oferece álbum de fotos e vídeos, incluindo formatos HEIC/HEIF', home.includes('id="home-story-album"') && home.includes('accept="image/*') && home.includes('.heic,.heif')],
   ['Story é publicado pelo modal da tela inicial', story.includes('createMyStory(') && home.includes('home-story-publish')],
   ['foto da galeria é otimizada para JPEG antes do upload', story.includes('const maxSide = 1920') && story.includes('canvas.toBlob(resolve, \'image/jpeg\', quality)') && story.includes('blob.size <= 7.5 * 1024 * 1024')],
