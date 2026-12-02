@@ -242,6 +242,8 @@ jobs:
           node scripts/check-cloudflare-post-social.mjs
       - name: Verificar cliente isolado da segunda linha Cloudflare
         run: npm run test:cloudflare-client
+      - name: Impedir recursos fora do plano gratuito Cloudflare
+        run: node scripts/check-cloudflare-free-plan.mjs
       - name: Verificar infraestrutura alternativa Cloudflare
         run: node scripts/check-cloudflare-fallback.mjs
       - name: Verificar schema inicial e plano de migração D1
