@@ -4,10 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       release_version:
-        description: 'Versão Android para atualização no mesmo aplicativo (ex.: 1.0.5)'
+        description: 'Versão Android para atualização no mesmo aplicativo (ex.: 1.0.6)'
         required: true
         type: string
-        default: '1.0.5'
+        default: '1.0.6'
   push:
     branches:
       - main
