@@ -37,6 +37,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+          CLOUDFLARE_WORKER_URL: ${{ vars.CLOUDFLARE_WORKER_URL }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Configure o secret CLOUDFLARE_API_TOKEN."; exit 1; }
           test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Configure a variável CLOUDFLARE_ACCOUNT_ID."; exit 1; }
@@ -45,6 +46,7 @@ jobs:
             echo "::error::FIREBASE_PROJECT_ID não parece ser um ID válido do Firebase."
             exit 1
           fi
+          case "$CLOUDFLARE_WORKER_URL" in https://*) ;; *) echo "::error::Configure CLOUDFLARE_WORKER_URL com uma URL HTTPS antes de publicar."; exit 1;; esac
 
       - name: Validar migrações D1 localmente
         run: |
