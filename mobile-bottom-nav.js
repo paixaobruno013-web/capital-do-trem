@@ -15,7 +15,7 @@
   sharedNavStyle.textContent = `
     @media (max-width: 759px) {
       nav#nav { height:calc(76px + env(safe-area-inset-bottom,0px))!important; min-height:76px!important; gap:2px!important; padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px))!important; justify-content:space-around!important; align-items:center!important; overflow:hidden!important; }
-      nav#nav > a, nav#nav > button { box-sizing:border-box!important; flex:1 1 25%!important; width:25%!important; min-width:0!important; max-width:25%!important; min-height:52px!important; height:52px!important; padding:4px 1px!important; display:flex!important; flex-direction:column!important; align-items:center!important; justify-content:center!important; gap:3px!important; font:700 11px/1.1 system-ui,Arial,sans-serif!important; text-align:center!important; white-space:normal!important; }
+      nav#nav > a, nav#nav > button { box-sizing:border-box!important; flex:1 1 33.333%!important; width:33.333%!important; min-width:0!important; max-width:33.333%!important; min-height:52px!important; height:52px!important; padding:4px 1px!important; display:flex!important; flex-direction:column!important; align-items:center!important; justify-content:center!important; gap:3px!important; font:700 11px/1.1 system-ui,Arial,sans-serif!important; text-align:center!important; white-space:normal!important; }
       nav#nav > a > span:first-child, nav#nav > button > span:first-child { display:block!important; font-size:19px!important; line-height:21px!important; width:auto!important; height:21px!important; margin:0!important; }
       nav#nav > a > span:last-child, nav#nav > button > span:last-child { display:block!important; font-size:10px!important; line-height:12px!important; margin:0!important; }
       nav#nav > button:before { display:none!important; }
@@ -28,7 +28,7 @@
   // sem alterar o conteúdo nem a barra inferior.
   if (isHome) {
     const homeItems = [
-      ['#nav-stories','◎','Stories'],['button[data-page="inicio"]','⌂','Feed'],
+      ['button[data-page="inicio"]','⌂','Stories e Feed'],
       ['button[data-page="musicas"]','♫','Músicas'],['a.nav-profile','👤','Perfil']
     ];
     for (const [selector, glyph, label] of homeItems) {
@@ -46,13 +46,6 @@
       const active = document.querySelector('main .page.active');
       document.body.classList.toggle('cdt-secondary-section', !!active && active.id !== 'inicio');
     };
-    const storiesNav=document.querySelector('#nav-stories');
-    storiesNav?.addEventListener('click',()=>{
-      const stories=document.querySelector('.home-stories');
-      stories?.scrollIntoView({behavior:'smooth',block:'start'});
-      stories?.setAttribute('tabindex','-1');
-      stories?.focus({preventScroll:true});
-    });
     syncHomeHeader();
     const pageObserver = new MutationObserver(syncHomeHeader);
     document.querySelectorAll('main .page').forEach(page =>
@@ -99,7 +92,7 @@
   nav.id = 'nav';
   nav.setAttribute('aria-label', 'Navegação principal');
   const items = [
-    { id: 'feed', label: 'Feed', icon: '⌂', href: './index.html#inicio' },
+    { id: 'feed', label: 'Stories e Feed', icon: '⌂', href: './index.html#inicio' },
     { id: 'musicas', label: 'Músicas', icon: '♫', href: './index.html#musicas' },
     { id: 'perfil', label: 'Perfil', icon: '👤', href: './rede.html' }
   ];
