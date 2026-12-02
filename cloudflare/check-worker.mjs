@@ -261,6 +261,26 @@ try {
   );
   assert.equal(adminEscalation.status, 400, "usuário comum não pode promover a própria conta");
 
+  const ordinaryUserAdminDatabase = {
+    prepare(sql) {
+      assert.match(sql, /FROM admin_users/i, "a permissão administrativa deve vir da tabela protegida");
+      return {
+        bind(userId) {
+          assert.equal(userId, "firebase-user-123", "a consulta administrativa usa o UID autenticado");
+          return { first: async () => null };
+        }
+      };
+    }
+  };
+  const ordinaryUserAdminAccess = await worker.fetch(
+    new Request("https://api.example.test/api/admin/posts?status=pending", {
+      headers: { authorization: `Bearer ${token}` }
+    }),
+    { DB: ordinaryUserAdminDatabase, FIREBASE_PROJECT_ID: "capital-do-trem" }
+  );
+  assert.equal(ordinaryUserAdminAccess.status, 403, "usuário autenticado comum não pode acessar a fila administrativa");
+  assert.equal((await ordinaryUserAdminAccess.json()).error, "admin_forbidden");
+
   const wrongAudience = await new SignJWT({ auth_time: now })
     .setProtectedHeader({ alg: "RS256", kid: jwk.kid })
     .setIssuer("https://securetoken.google.com/another-project")
