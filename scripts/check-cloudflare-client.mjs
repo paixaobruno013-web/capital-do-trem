@@ -38,6 +38,14 @@ assert.match(calls[9].url, /comments\?limit=12$/);
 await client.addPostComment("post-1", "Comentário");
 assert.equal(calls[10].options.headers.get("Authorization"), "Bearer firebase-test-token");
 
+await client.getAdminPosts();
+assert.match(calls[11].url, /api\/admin\/posts\?status=pending$/);
+assert.equal(calls[11].options.headers.get("Authorization"), "Bearer firebase-test-token");
+await client.moderatePost("post-2", "published", "Revisado");
+assert.equal(calls[12].options.method, "PATCH");
+assert.equal(calls[12].options.headers.get("Authorization"), "Bearer firebase-test-token");
+assert.deepEqual(JSON.parse(calls[12].options.body), { status: "published", note: "Revisado" });
+
 assert.throws(() => createCloudflareClient({ baseUrl: "http://api.example.com" }), /HTTPS/);
 assert.throws(() => createCloudflareClient({ baseUrl: "https://user:pass@example.com" }), /credenciais/);
 assert.throws(() => client.getPublicProfile("../admin"), /inválido/);
