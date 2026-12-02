@@ -234,6 +234,8 @@ jobs:
         run: node scripts/check-second-line-resilience.mjs
       - name: Instalar dependências isoladas do Worker Cloudflare
         run: npm install --prefix cloudflare --no-audit --no-fund
+      - name: Bloquear recursos fora do escopo gratuito Cloudflare
+        run: node scripts/check-cloudflare-free-scope.mjs
       - name: Verificar sintaxe e segurança básica do Worker Cloudflare
         run: |
           node --check cloudflare/src/index.js
