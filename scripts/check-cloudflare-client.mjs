@@ -92,6 +92,11 @@ assert.match(calls.at(-1).url, /api\/private\/blocks\/user-2$/);
 assert.equal(calls.at(-1).options.headers.get("Authorization"), "Bearer firebase-test-token");
 assert.throws(() => client.respondPrivateConversation("conv-1", "pending"), /inválida/);
 assert.throws(() => client.getPrivateMessages("../admin"), /inválido/);
+await client.getStories({ limit: 12 });
+assert.match(calls.at(-1).url, /api\/stories\?limit=12$/);
+assert.equal(calls.at(-1).options.headers.get("Authorization"), null);
+await client.getStories();
+assert.match(calls.at(-1).url, /api\/stories\?limit=30$/);
 
 
 assert.throws(() => createCloudflareClient({ baseUrl: "http://api.example.com" }), /HTTPS/);
@@ -112,4 +117,4 @@ const failed = createCloudflareClient({
 await assert.rejects(() => failed.health(), (error) =>
   error instanceof CloudflareApiError && error.status === 503 && error.retryable && error.code === "database_unavailable");
 
-console.log("Cliente isolado Cloudflare: HTTPS, Feed/perfil/interações, chat textual, catálogos públicos, filas administrativas, token Firebase, validação de IDs e erros HTTP verificados.");
+console.log("Cliente isolado Cloudflare: HTTPS, Feed/perfil/interações, chat textual, Stories públicos, catálogos públicos, filas administrativas, token Firebase, validação de IDs e erros HTTP verificados.");
