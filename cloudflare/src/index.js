@@ -278,6 +278,29 @@ async function postCommentsRoute(request, env, postId, user = null) {
   return json({ error: "method_not_allowed" }, 405, request);
 }
 
+async function publicCatalogRoute(request, env, kind) {
+  if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
+  const rawLimit = new URL(request.url).searchParams.get("limit") || "20";
+  if (!/^[0-9]{1,2}$/.test(rawLimit) || Number(rawLimit) < 1 || Number(rawLimit) > 30) {
+    return json({ error: "invalid_limit" }, 400, request);
+  }
+  const catalog = {
+    artists: {
+      sql: "SELECT id, user_id, artist_name, style, city, instagram, youtube, bio, photo_url, created_at FROM artists WHERE status = 'published' ORDER BY created_at DESC, id DESC LIMIT ?"
+    },
+    events: {
+      sql: "SELECT id, title, event_date, event_time, address, category, description, contact, poster_url, created_at FROM events WHERE status = 'published' ORDER BY event_date ASC, event_time ASC, id ASC LIMIT ?"
+    },
+    songs: {
+      // Metadata only: storage_path and playback URLs are never exposed.
+      sql: "SELECT id, title, artist_name, producer_name, description, created_at FROM songs WHERE status = 'published' ORDER BY created_at DESC, id DESC LIMIT ?"
+    }
+  }[kind];
+  if (!catalog) return json({ error: "catalog_not_found" }, 404, request);
+  const result = await env.DB.prepare(catalog.sql).bind(Number(rawLimit)).all();
+  return json({ items: Array.isArray(result?.results) ? result.results : [] }, 200, request);
+}
+
 async function groupChatRoute(request, env, user) {
   if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
   await env.DB.prepare(
@@ -559,6 +582,16 @@ export default {
         return await adminQueueRoute(request, env, user, adminQueueMatch[1]);
       } catch {
         return json({ error: "admin_queue_unavailable" }, 503, request);
+      }
+    }
+
+    const catalogMatch = /^\/api\/catalog\/(artists|events|songs)$/.exec(url.pathname);
+    if (catalogMatch) {
+      if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405, request);
+      try {
+        return await publicCatalogRoute(request, env, catalogMatch[1]);
+      } catch {
+        return json({ error: "catalog_unavailable" }, 503, request);
       }
     }
 
