@@ -102,6 +102,27 @@ const chatUnauthenticated = await worker.fetch(
 assert.equal(chatUnauthenticated.status, 401);
 assert.equal((await chatUnauthenticated.json()).error, "unauthorized");
 
+for (const [path, method] of [
+  ["/api/private/conversations", "GET"],
+  ["/api/private/conversations", "POST"],
+  ["/api/private/conversations/conv-1", "PATCH"],
+  ["/api/private/conversations/conv-1/messages", "GET"],
+  ["/api/private/blocks/user-2", "POST"],
+  ["/api/private/blocks/user-2", "DELETE"]
+]) {
+  const response = await worker.fetch(
+    new Request("https://api.example.test" + path, {
+      method,
+      headers: method === "GET" ? {} : { "content-type": "application/json" },
+      ...(method === "POST" ? { body: JSON.stringify({ recipient_id: "user-2" }) } : {}),
+      ...(method === "PATCH" ? { body: JSON.stringify({ status: "accepted" }) } : {})
+    }),
+    { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem" }
+  );
+  assert.equal(response.status, 401, path + " must require Firebase authentication");
+  assert.equal((await response.json()).error, "unauthorized");
+}
+
 const adminListUnauthenticated = await worker.fetch(
   new Request("https://api.example.test/api/admin/posts?status=pending"),
   { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem" }
