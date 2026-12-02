@@ -113,4 +113,11 @@ A segunda linha agora contém rotas para conversas individuais de texto:
 - `POST /api/private/conversations/:id/messages` com `{"content":"..."}`: envia texto simples de até 2.000 caracteres, somente em conversa aceita.
 - `POST /api/private/blocks/:uid` e `DELETE /api/private/blocks/:uid`: bloqueia/desbloqueia um usuário. Bloqueios em qualquer direção impedem iniciar ou continuar mensagens.
 
-Todas as rotas exigem token Firebase validado no Worker. O servidor verifica participação em cada conversa e não aceita IDs de remetente fornecidos no corpo. O conteúdo fica limitado a texto: anexos, áudio, chamadas, notificações, presença em tempo real, indicadores de digitação e interface ainda não foram implementados. Os testes atuais cobrem os métodos do cliente e a exigência de autenticação; ainda são necessários testes de integração com sessões Firebase reais e D1 remoto antes de declarar a função pronta.
+Todas as rotas exigem token Firebase validado no Worker. O servidor verifica participação em cada conversa e não aceita IDs de remetente fornecidos no corpo. O conteúdo fica limitado a texto: anexos, áudio, chamadas, notificações, presença em tempo real, indicadores de digitação e interface ainda não foram implementados. Os testes atuais cobrem os métodos do cliente, validação de IDs, token Firebase nos pedidos e rejeição de chamadas sem sessão. A criação concorrente de conversas usa inserção idempotente e o aceite trata conflitos de atualização com resposta 409. Ainda são necessários testes de integração com sessões Firebase reais e D1 remoto antes de declarar a função pronta.
+
+
+## Stories — estado de preparação
+
+As migrations já reservam tabelas separadas para Stories administrativos e de usuários, com tipo de mídia, legenda e expiração. Isso é somente estrutura de banco: ainda não existem rotas de leitura/publicação nem integração visual com o Feed.
+
+A próxima etapa depende de armazenamento de mídia com upload e entrega autenticados. O Worker não deve aceitar URLs arbitrárias enviadas pelo navegador nem gravar arquivos de foto/vídeo como BLOB no D1. O binding de armazenamento ainda não está configurado; portanto, Stories não podem ser considerados disponíveis e nenhum upload será simulado.
