@@ -101,6 +101,8 @@ export function createCloudflareClient({ baseUrl, getIdToken = null, fetchImpl =
     likePost: (postId) => request("/api/posts/" + validId(postId, "Publicação") + "/like", { method: "POST", auth: true }),
     unlikePost: (postId) => request("/api/posts/" + validId(postId, "Publicação") + "/like", { method: "DELETE", auth: true }),
     getPostComments: (postId, { limit = 30 } = {}) => request("/api/posts/" + validId(postId, "Publicação") + "/comments?limit=" + encodeURIComponent(String(limit))),
-    addPostComment: (postId, content) => request("/api/posts/" + validId(postId, "Publicação") + "/comments", { method: "POST", body: { content }, auth: true })
+    addPostComment: (postId, content) => request("/api/posts/" + validId(postId, "Publicação") + "/comments", { method: "POST", body: { content }, auth: true }),
+    getAdminPosts: ({ status = "pending" } = {}) => request("/api/admin/posts?status=" + encodeURIComponent(status), { auth: true }),
+    moderatePost: (postId, status, note = "") => request("/api/admin/posts/" + validId(postId, "Publicação"), { method: "PATCH", body: { status, note }, auth: true })
   });
 }
