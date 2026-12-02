@@ -95,6 +95,36 @@ const catalogMethod = await worker.fetch(
 );
 assert.equal(catalogMethod.status, 405);
 
+const storyQueries = [];
+const storyDatabase = {
+  prepare(sql) {
+    storyQueries.push(sql);
+    return { bind: (limit) => ({ all: async () => ({ results: [{ id: "story-1", story_kind: "user" }] }) }) };
+  }
+};
+const publicStories = await worker.fetch(
+  new Request("https://api.example.test/api/stories?limit=12"),
+  { DB: storyDatabase }
+);
+assert.equal(publicStories.status, 200, "active Stories must be publicly readable");
+assert.equal((await publicStories.json()).items.length, 1);
+assert.match(storyQueries[0], /p\.is_public = 1/);
+assert.match(storyQueries[0], /s\.expires_at > strftime/);
+assert.match(storyQueries[0], /a\.published = 1/);
+assert.match(storyQueries[0], /a\.expires_at > strftime/);
+assert.match(storyQueries[0], /UNION ALL/);
+assert.equal(storyQueries.length, 1);
+const invalidStoryLimit = await worker.fetch(
+  new Request("https://api.example.test/api/stories?limit=99"),
+  { DB: storyDatabase }
+);
+assert.equal(invalidStoryLimit.status, 400);
+const storyMethod = await worker.fetch(
+  new Request("https://api.example.test/api/stories", { method: "POST" }),
+  { DB: storyDatabase }
+);
+assert.equal(storyMethod.status, 405);
+
 const chatUnauthenticated = await worker.fetch(
   new Request("https://api.example.test/api/chat/messages"),
   { DB: database, FIREBASE_PROJECT_ID: "capital-do-trem" }
@@ -175,4 +205,4 @@ const blockedOrigin = await worker.fetch(
 );
 assert.equal(blockedOrigin.status, 403);
 
-console.log("Worker Cloudflare: saúde, 32 tabelas D1, schema incompleto, bloqueio anônimo, rotas administrativas e chat protegidos, catálogos públicos com dados publicados e CORS aprovados.");
+console.log("Worker Cloudflare: saúde, 32 tabelas D1, schema incompleto, bloqueio anônimo, rotas administrativas e chat protegidos, Stories ativos e públicos, catálogos publicados e CORS aprovados.");
