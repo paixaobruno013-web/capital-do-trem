@@ -42,6 +42,12 @@ O bootstrap do administrador deve ser feito somente pelo proprietário, após o 
 7. Integrar o app módulo por módulo com feature flag e fallback, preservando a primeira linha.
 8. Fazer testes reais Android e iPhone Safari antes de declarar a segunda linha pronta.
 
+## Proteção de consumo na borda
+
+O Worker usa o limitador nativo da Cloudflare (API_RATE_LIMITER) com 240 chamadas por minuto por IP e localidade. A decisão é aproximada e pode ultrapassar o limite enquanto os contadores são atualizados; redes móveis e NAT podem compartilhar IP entre várias pessoas. O limitador evita gravar contadores no D1 e falha de forma fechada se estiver ausente ou indisponível em produção.
+
+**Importante:** esse mecanismo não é um teto global de custos nem substitui o acompanhamento de uso, limites de gastos/alertas da conta e paginação/limites de payload. Ele não autoriza habilitar mídia pesada, R2, chamadas ou uploads. Não armazenar arquivos no D1.
+
 ## Segurança obrigatória
 
 - Nunca confiar em `user_id`, papel de administrador ou propriedade enviados pelo navegador.
