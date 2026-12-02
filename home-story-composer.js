@@ -210,9 +210,30 @@ function openComposer() {
   if (live) live.style.transform = 'none';
   applyEffect();
   clearPreview();
-  message.textContent = 'Abrindo sua câmera…';
-  say('A câmera será aberta aqui. O álbum continua disponível.');
-  startCamera();
+  // Stories agora usam exclusivamente arquivos escolhidos na galeria.
+  // Não solicitar câmera/microfone reduz permissões, consumo de bateria e etapas no Android/iPhone.
+  const cameraOnlyControls = [
+    'home-story-live',
+    'home-story-photo-button',
+    'home-story-record-button',
+    'home-story-flip-button',
+    'home-story-zoom',
+    'home-story-tools-toggle',
+    'home-story-tools-rail',
+    'home-story-effects-toggle'
+  ];
+  cameraOnlyControls.forEach(id => {
+    const node = el(id);
+    if (node) node.hidden = true;
+  });
+  const albumButton = el('home-story-album-button');
+  if (albumButton) {
+    albumButton.textContent = '▣ Escolher da galeria';
+    albumButton.setAttribute('aria-label', 'Escolher foto ou vídeo da galeria');
+    albumButton.style.cssText = 'display:block;width:100%;min-height:48px;margin:12px 0;font-weight:800';
+  }
+  message.textContent = 'Escolha uma foto ou vídeo da galeria';
+  say('Selecione um arquivo da galeria para visualizar e publicar seu Story.');
   el('home-story-close')?.focus();
   auth.getCurrentSession().then(session => {
     if (session?.user) return;
