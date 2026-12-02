@@ -24,7 +24,7 @@ const [home, story, eventComposer, account, auth, musicUpload, uploadPolicy, pre
 const checks = [
   ['atalho + de Stories fica na tela inicial', home.includes('id="home-story-add"')],
   ['modal de Stories fica embutido na tela inicial', home.includes('id="home-story-composer"')],
-  ['ao tocar no +, abre câmera sem navegar para outra página', story.includes('function openComposer()') && story.includes("modal.classList.add('is-open')") && story.includes('startCamera();') && story.includes('getUserMedia')],
+  ['ao tocar no +, abre compositor sem solicitar câmera e prioriza a galeria', story.includes('function openComposer()') && story.includes("modal.classList.add('is-open')") && !story.slice(story.indexOf('function openComposer()'), story.indexOf('function closeComposer()')).includes('startCamera();') && story.includes("'home-story-photo-button'") && story.includes('Escolher da galeria')],
   ['câmera oferece álbum de fotos e vídeos, incluindo formatos HEIC/HEIF', home.includes('id="home-story-album"') && home.includes('accept="image/*') && home.includes('.heic,.heif')],
   ['Story é publicado pelo modal da tela inicial', story.includes('createMyStory(') && home.includes('home-story-publish')],
   ['foto da galeria é otimizada para JPEG antes do upload', story.includes('const maxSide = 1920') && story.includes('canvas.toBlob(resolve, \'image/jpeg\', quality)') && story.includes('blob.size <= 7.5 * 1024 * 1024')],
@@ -62,7 +62,7 @@ const checks = [
 
   ['zoom dos Stories usa trilho fino preto e não cria painel opaco', home.includes('height:2px;min-height:2px') && home.includes('background:transparent') && home.includes('width:min(54vw,250px)')],
   ['controles de efeitos e álbum ficam compactos e discretos', home.includes('.home-story-effect-list button{min-height:26px') && home.includes('min-width:54px;min-height:32px')],
-  ['botões físicos de volume ajustam zoom somente com câmera aberta no Android', story.includes("capital:volume-key") && story.includes('CapitalVolumeBridge?.setStoryCameraOpen?.(true)') && androidConfig.includes('KEYCODE_VOLUME_UP') && androidConfig.includes('KEYCODE_VOLUME_DOWN') && androidConfig.includes('addJavascriptInterface')],
+  ['Stories somente pela galeria não ativa controles físicos de câmera ou zoom', !story.slice(story.indexOf('function openComposer()'), story.indexOf('function closeComposer()')).includes('setStoryCameraOpen?.(true)') && !story.slice(story.indexOf('function openComposer()'), story.indexOf('function closeComposer()')).includes('startCamera();')],
   ['câmera dos Stories ocupa a tela inteira do telefone', home.includes('#home-story-composer{position:fixed') && home.includes('#home-story-composer-card{position:absolute;inset:0;width:100%;height:100%') && home.includes('#home-story-camera-stage{position:absolute;inset:0;width:100%;height:100%')],
   ['zoom fica acima do botão central de foto/gravação', home.includes('.home-story-zoom{position:absolute') && home.includes('bottom:calc(env(safe-area-inset-bottom,0px) + 208px)') && home.includes('.home-story-compose-controls{position:absolute') && home.includes('bottom:calc(env(safe-area-inset-bottom,0px) + 116px)')],
   ['álbum, virar câmera e efeitos ficam na faixa inferior', home.includes('#home-story-album-button{left:18px}') && home.includes('#home-story-flip-button{right:18px}') && home.includes('.home-story-effects{position:absolute') && home.includes('bottom:calc(env(safe-area-inset-bottom,0px) + 58px)')]];
