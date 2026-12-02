@@ -142,3 +142,14 @@ A segunda linha oferece rotas autenticadas para playlists do próprio usuário:
 - `DELETE /api/me/playlists/:id/songs/:songId`: remove música da playlist.
 
 Todas exigem token Firebase e verificam propriedade da playlist no servidor. A API retorna metadados, nunca `storage_path`; reprodução de áudio e upload continuam dependendo de armazenamento de mídia ainda não configurado.
+
+
+## Publicações salvas — primeira API pessoal
+
+A segunda linha oferece operações autenticadas para os itens salvos pelo próprio usuário:
+
+- `GET /api/me/saved-posts?limit=30`: lista até 50 publicações salvas, somente quando a publicação continua publicada e o perfil autor continua público.
+- `POST /api/me/saved-posts/:postId`: salva uma publicação publicada de perfil público; repetir a operação não duplica o registro.
+- `DELETE /api/me/saved-posts/:postId`: remove o salvamento do usuário autenticado; a operação é idempotente.
+
+A API não aceita um UID de usuário no corpo: a identidade vem exclusivamente do token Firebase validado. A lista não revela publicações pendentes, rejeitadas ou de perfis privados. A integração visual no aplicativo e os testes ponta a ponta com Firebase/D1 remoto continuam pendentes.
