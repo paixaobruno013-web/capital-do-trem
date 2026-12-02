@@ -111,6 +111,35 @@ async function readJson(request, maxBytes = 4096) {
   try { return JSON.parse(new TextDecoder().decode(bytes)); } catch { return null; }
 }
 
+async function publicStoriesRoute(request, env) {
+  if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
+  const rawLimit = new URL(request.url).searchParams.get("limit") || "30";
+  if (!/^[0-9]{1,2}$/.test(rawLimit) || Number(rawLimit) < 1 || Number(rawLimit) > 50) {
+    return json({ error: "invalid_limit" }, 400, request);
+  }
+  const limit = Number(rawLimit);
+  const result = await env.DB.prepare(
+    `SELECT id, author_id, display_name, username, avatar_url, media_url,
+            media_type, caption, created_at, expires_at, story_kind
+       FROM (
+         SELECT s.id, s.author_id, s.display_name, s.username, s.avatar_url,
+                s.media_url, s.media_type, s.caption, s.created_at, s.expires_at,
+                'user' AS story_kind
+           FROM user_stories s
+           INNER JOIN profiles p ON p.user_id = s.author_id
+          WHERE p.is_public = 1 AND s.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
+         UNION ALL
+         SELECT a.id, a.created_by AS author_id, 'Capital do Trem' AS display_name,
+                '' AS username, NULL AS avatar_url, a.media_url, a.media_type,
+                a.caption, a.created_at, a.expires_at, 'admin' AS story_kind
+           FROM admin_stories a
+          WHERE a.published = 1 AND a.expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
+       )
+      ORDER BY created_at DESC, id DESC LIMIT ?`
+  ).bind(limit).all();
+  return json({ items: Array.isArray(result?.results) ? result.results : [] }, 200, request);
+}
+
 async function publicFeedRoute(request, env) {
   if (!env.DB) return json({ error: "database_unavailable" }, 503, request);
 
@@ -797,6 +826,15 @@ export default {
         return await adminPostsRoute(request, env, user);
       } catch {
         return json({ error: "admin_posts_unavailable" }, 503, request);
+      }
+    }
+
+    if (url.pathname === "/api/stories") {
+      if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405, request);
+      try {
+        return await publicStoriesRoute(request, env);
+      } catch {
+        return json({ error: "stories_unavailable" }, 503, request);
       }
     }
 
