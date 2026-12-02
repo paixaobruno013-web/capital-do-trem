@@ -100,5 +100,5 @@ test('mantém Stories e Feed juntos e desativa somente o FALA UAI', async ({ pag
   await expect(page.locator('#nav a[href*="bate-papo"]')).toHaveCount(0);
 
   await page.goto('/bate-papo.html');
-  await expect(page).toHaveURL(/index\\.html#inicio$/);
+  await expect(page).toHaveURL(/index\.html#inicio$/);
 });
