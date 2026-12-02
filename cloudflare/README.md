@@ -27,6 +27,10 @@ Esta pasta prepara a infraestrutura alternativa do CAPITAL DO TREM, separada do 
 
 Não compartilhar senhas, tokens de acesso, chaves privadas ou códigos de recuperação no chat. Não ativar Firebase Storage/Firestore nem R2 nesta etapa.
 
+## Administração inicial
+
+O bootstrap do administrador deve ser feito somente pelo proprietário, após o primeiro login real, usando o UID confirmado no Firebase Authentication. O procedimento seguro de concessão, verificação e revogação está em `cloudflare/ADMIN-BOOTSTRAP.md`. Nunca conceder acesso administrativo por e-mail, nome ou valor vindo do navegador.
+
 ## Próximas etapas técnicas
 
 1. Confirmar os testes do Worker no GitHub Actions.
