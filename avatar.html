@@ -29,7 +29,7 @@ audio{width:100%;}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}}
 </style></head>
 <body><a class="skip" href="#main">Pular para o conteúdo principal</a>
-<header><img src="./marca.svg" alt="Capital do Trem"><h1>Personalize seu avatar</h1><p class="muted">Personalize seu avatar e sincronize com seu perfil e com o Koe Fala Tu.</p><div class="actions"><a class="btn alt" href="./conta.html">Minha conta</a><a class="btn alt" href="./bate-papo.html">Bate-papo</a><a class="btn alt" href="./mensagens.html">✉️ Minhas conversas</a><button class="alt" id="theme" type="button">☀️ Claro</button></div></header>
+<header><img src="./marca.svg" alt="Capital do Trem"><h1>Personalize seu avatar</h1><p class="muted">Personalize seu avatar e sincronize com seu perfil.</p><div class="actions"><a class="btn alt" href="./conta.html">Minha conta</a><button class="alt" id="theme" type="button">☀️ Claro</button></div></header>
 <main id="main">
 <section class="panel"><h2>Como você quer aparecer?</h2><div class="actions"><button id="photo-mode" type="button">📷 Usar minha foto</button><button id="character-mode" class="alt" type="button">🎭 Criar personagem</button></div>
 <div class="preview"><img id="avatar-preview" alt="Prévia do seu avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='58' fill='%23333'/%3E%3Ctext x='60' y='78' text-anchor='middle' font-size='58'%3E🙂%3C/text%3E%3C/svg%3E"></div>
@@ -43,7 +43,7 @@ audio{width:100%;}
 <p class="status" id="status" role="status" aria-live="polite"></p>
 <div class="actions"><button id="save" type="button">Salvar avatar na minha conta</button><button id="reset" class="alt" type="button">Voltar ao padrão</button></div>
 </section>
-<section class="panel notice" id="sync-note"><strong>Sincronização:</strong> entre na sua conta para salvar o avatar no perfil e exibi-lo nas próximas mensagens do Koe Fala Tu. Sem login, a prévia continua disponível somente neste aparelho.</section>
+<section class="panel notice" id="sync-note"><strong>Sincronização:</strong> entre na sua conta para salvar o avatar no perfil. Sem login, a prévia continua disponível somente neste aparelho.</section>
 </main>
 <script>
 const $=id=>document.getElementById(id),preview=$('avatar-preview'),status=$('status');
@@ -80,7 +80,7 @@ $('save').addEventListener('click',async()=>{
  try{
   const localData=mode==='photo'&&photoData?{mode,photo:photoData}:{mode:'character',character:config()};
   try{localStorage.setItem('capitaldotrem_avatar_preview_v1',JSON.stringify(localData));}catch{}
-  if(!api||!signedIn){status.textContent='Prévia salva neste aparelho. Entre na sua conta para sincronizar com o perfil e o Koe Fala Tu.';return;}
+  if(!api||!signedIn){status.textContent='Prévia salva neste aparelho. Entre na sua conta para sincronizar com o perfil.';return;}
   if(mode==='photo'){
    let path=savedAvatarPath;
    if(photoData.startsWith('data:image/')){const uploaded=await api.uploadMyAvatar(dataUrlToFile(photoData,'avatar.jpg'));path=uploaded.path;}
@@ -89,7 +89,7 @@ $('save').addEventListener('click',async()=>{
   }else{
    await api.saveMyAvatar({type:'character',data:config()});savedAvatarPath=null;
   }
-  status.textContent='Avatar salvo na sua conta! Ele será usado nas próximas mensagens do Koe Fala Tu.';
+  status.textContent='Avatar salvo na sua conta! Ele será usado no seu perfil.';
  }catch(error){status.textContent=error.message||'Não foi possível sincronizar o avatar. Tente novamente.';}
  finally{button.disabled=false;}
 });
@@ -106,12 +106,12 @@ $('reset').addEventListener('click',async()=>{
 async function loadAccountAvatar(){
  try{
   api=await import('./supabase/auth.js');api.initSupabase();const session=await api.getCurrentSession();signedIn=!!session?.user;
-  if(!signedIn){$('sync-note').innerHTML='<strong>Sincronização:</strong> entre na sua conta para salvar o avatar no perfil e exibi-lo nas próximas mensagens do Koe Fala Tu. <a href="./conta.html">Entrar ou criar conta</a>. Sem login, a prévia fica somente neste aparelho.';return;}
+  if(!signedIn){$('sync-note').innerHTML='<strong>Sincronização:</strong> entre na sua conta para salvar o avatar no perfil e exibi-lo no seu perfil. <a href="./conta.html">Entrar ou criar conta</a>. Sem login, a prévia fica somente neste aparelho.';return;}
   const saved=await api.getMyAvatar();
   if(saved.avatar_type==='photo'&&saved.avatar_url){photoData=saved.avatar_url;savedAvatarPath=saved.avatar_path;setMode('photo');status.textContent='Avatar da sua conta carregado.';}
   else if(saved.avatar_type==='character'&&saved.avatar_data){for(const [k,v] of Object.entries(defaults))if(typeof saved.avatar_data[k]==='string'&&[...$(k).options].some(option=>option.value===saved.avatar_data[k]))$(k).value=saved.avatar_data[k];photoData='';savedAvatarPath=null;setMode('character');status.textContent='Personagem sincronizado com sua conta.';}
   else {try{applyStoredAvatar(localStorage.getItem('capitaldotrem_avatar_preview_v1'));}catch{}}
-  $('sync-note').innerHTML='<strong>Conta conectada:</strong> ao salvar, seu avatar será sincronizado com o perfil e aparecerá nas próximas mensagens do Koe Fala Tu.';
+  $('sync-note').innerHTML='<strong>Conta conectada:</strong> ao salvar, seu avatar será sincronizado com seu perfil.';
  }catch(error){try{applyStoredAvatar(localStorage.getItem('capitaldotrem_avatar_preview_v1'));}catch{}status.textContent='Prévia disponível. Para sincronizar, entre na sua conta e tente novamente.';}
 }
 try{applyStoredAvatar(localStorage.getItem('capitaldotrem_avatar_preview_v1'));}catch{}

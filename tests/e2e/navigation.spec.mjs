@@ -86,3 +86,19 @@ test('mantém Pesquisa e a biblioteca de vídeos dessa área desativadas sem rem
   await expect(page.locator('#inicio .home-youtube')).toBeVisible();
   await expect(page.locator('#inicio #youtube-feed-status')).toBeVisible();
 });
+
+
+test('mantém Stories e Feed juntos e desativa somente o FALA UAI', async ({ page }) => {
+  await page.goto('/index.html');
+  await expect(page.locator('#nav button[data-page="inicio"]')).toContainText('Stories e Feed');
+  await expect(page.locator('#nav button[data-page="musicas"]')).toBeVisible();
+  await expect(page.locator('#nav a.nav-profile')).toBeVisible();
+  await expect(page.locator('#nav > *')).toHaveCount(3);
+  await expect(page.locator('.home-stories')).toBeVisible();
+  await expect(page.locator('#home-community-feed')).toBeVisible();
+  await expect(page.locator('#nav a.nav-chat')).toHaveCount(0);
+  await expect(page.locator('#nav a[href*="bate-papo"]')).toHaveCount(0);
+
+  await page.goto('/bate-papo.html');
+  await expect(page).toHaveURL(/index\.html#inicio$/);
+});
