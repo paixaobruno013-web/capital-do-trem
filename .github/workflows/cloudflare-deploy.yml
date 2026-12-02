@@ -1,0 +1,82 @@
+name: Publicar segunda linha Cloudflare
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: capital-do-trem-cloudflare-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Validar, migrar D1 e publicar Worker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Proteger a primeira linha
+        shell: bash
+        run: |
+          if [ "${GITHUB_REF}" != "refs/heads/work/segunda-linha-visual-aprovada-2026-11-30" ]; then
+            echo "::error::Este fluxo só pode ser executado na branch isolada da segunda linha."
+            exit 1
+          fi
+
+      - name: Baixar a segunda linha
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Exigir credenciais configuradas sem exibi-las
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Configure o secret CLOUDFLARE_API_TOKEN."; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Configure a variável CLOUDFLARE_ACCOUNT_ID."; exit 1; }
+          test -n "$FIREBASE_PROJECT_ID" || { echo "::error::Configure a variável FIREBASE_PROJECT_ID."; exit 1; }
+          if ! [[ "$FIREBASE_PROJECT_ID" =~ ^[a-z][a-z0-9-]{4,28}[a-z0-9]$ ]]; then
+            echo "::error::FIREBASE_PROJECT_ID não parece ser um ID válido do Firebase."
+            exit 1
+          fi
+
+      - name: Validar migrações D1 localmente
+        run: |
+          python3 scripts/check-cloudflare-migration.py
+          node scripts/check-cloudflare-worker.mjs
+          node scripts/check-cloudflare-client.mjs
+
+      - name: Instalar Wrangler e dependências do Worker
+        working-directory: cloudflare
+        run: npm install --no-save wrangler@4 jose@6.2.19
+
+      - name: Aplicar migrações no D1 remoto
+        working-directory: cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler d1 migrations apply capital-do-trem --remote --config wrangler.toml
+
+      - name: Publicar Worker da segunda linha
+        working-directory: cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+        run: npx wrangler deploy --config wrangler.toml --var "FIREBASE_PROJECT_ID:$FIREBASE_PROJECT_ID"
+
+      - name: Verificar endpoint de saúde publicado
+        shell: bash
+        env:
+          WORKER_BASE_URL: ${{ vars.CLOUDFLARE_WORKER_URL }}
+        run: |
+          test -n "$WORKER_BASE_URL" || { echo "::error::Configure CLOUDFLARE_WORKER_URL com a URL HTTPS do Worker."; exit 1; }
+          case "$WORKER_BASE_URL" in https://*) ;; *) echo "::error::A URL do Worker precisa usar HTTPS."; exit 1;; esac
+          response="$(curl --fail --silent --show-error --max-time 20 "$WORKER_BASE_URL/api/health")"
+          echo "$response" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("state") == "ready", "Worker ainda não está pronto: " + str(d); assert d.get("database") == "reachable"; assert d.get("schema") == "ready"; assert d.get("tables_found") == 32; print("Worker saudável: 32/32 tabelas D1 e autenticação configurada.")'
