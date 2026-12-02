@@ -100,6 +100,7 @@ export function createCloudflareClient({ baseUrl, getIdToken = null, fetchImpl =
     deletePlaylist: (playlistId) => request("/api/me/playlists/" + validId(playlistId, "Playlist"), { method: "DELETE", auth: true }),
     addSongToPlaylist: (playlistId, songId) => request("/api/me/playlists/" + validId(playlistId, "Playlist") + "/songs/" + validId(songId, "Música"), { method: "POST", auth: true }),
     removeSongFromPlaylist: (playlistId, songId) => request("/api/me/playlists/" + validId(playlistId, "Playlist") + "/songs/" + validId(songId, "Música"), { method: "DELETE", auth: true }),
+    getMyPosts: ({ limit = 30 } = {}) => request("/api/me/posts?limit=" + encodeURIComponent(String(limit)), { auth: true }),
     getMySavedPosts: ({ limit = 30 } = {}) => request("/api/me/saved-posts?limit=" + encodeURIComponent(String(limit)), { auth: true }),
     savePost: (postId) => request("/api/me/saved-posts/" + validId(postId, "Publicação"), { method: "POST", auth: true }),
     unsavePost: (postId) => request("/api/me/saved-posts/" + validId(postId, "Publicação"), { method: "DELETE", auth: true }),
