@@ -2,6 +2,12 @@
   const path = location.pathname.toLowerCase();
   const isHome = path.endsWith('/') || path.endsWith('/index.html');
 
+  // Pesquisa e FALA UAI ficam temporariamente fora do app para reduzir chamadas de rede.
+  if (path.endsWith('/bate-papo.html') || path.endsWith('/mensagens.html')) {
+    location.replace('./index.html#inicio');
+    return;
+  }
+
   // Escala única da navegação: a barra mantém o mesmo tamanho em todas as telas.
   // Ícone e legenda são estilizados separadamente para evitar que ambos herdem 23px.
   const sharedNavStyle = document.createElement('style');
@@ -22,8 +28,8 @@
   // sem alterar o conteúdo nem a barra inferior.
   if (isHome) {
     const homeItems = [
-      ['button[data-page="inicio"]','⌂','Feed'],['a.nav-chat','💬','Chat'],
-      ['button[data-page="musicas"]','♫','Músicas'],['button[data-page="pesquisa"]','⌕','Pesquisa'],['a.nav-profile','👤','Perfil']
+      ['button[data-page="inicio"]','⌂','Feed'],
+      ['button[data-page="musicas"]','♫','Músicas'],['a.nav-profile','👤','Perfil']
     ];
     for (const [selector, glyph, label] of homeItems) {
       const item = document.querySelector('nav#nav '+selector);
@@ -72,7 +78,6 @@
   // Não criar uma segunda barra nas telas que já possuem navegação própria.
   if (document.querySelector('nav#nav')) return;
   const getActive = () => {
-    if (path.endsWith('/bate-papo.html') || path.endsWith('/mensagens.html')) return 'chat';
     if (path.endsWith('/rede.html')) return 'perfil';
     if (isHome) {
       const hash = location.hash.replace(/^#/, '').toLowerCase();
@@ -88,7 +93,6 @@
   nav.setAttribute('aria-label', 'Navegação principal');
   const items = [
     { id: 'feed', label: 'Feed', icon: '⌂', href: './index.html#inicio' },
-    { id: 'chat', label: 'Chat', icon: '💬', href: './bate-papo.html' },
     { id: 'musicas', label: 'Músicas', icon: '♫', href: './index.html#musicas' },
     { id: 'perfil', label: 'Perfil', icon: '👤', href: './rede.html' }
   ];
@@ -132,7 +136,7 @@
       background:#050505!important;box-shadow:none!important;overflow:hidden!important;
     }
     nav#nav a,nav#nav button {
-      flex:1 1 25%!important;width:25%!important;max-width:25%!important;min-width:0!important;
+      flex:1 1 33.333%!important;width:33.333%!important;max-width:33.333%!important;min-width:0!important;
       min-height:62px!important;display:flex!important;flex-direction:column!important;
       align-items:center!important;justify-content:center!important;gap:4px!important;
       padding:4px 1px!important;border:0!important;border-radius:0!important;
