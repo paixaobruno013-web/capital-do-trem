@@ -86,3 +86,17 @@ test('mantém Pesquisa e a biblioteca de vídeos dessa área desativadas sem rem
   await expect(page.locator('#inicio .home-youtube')).toBeVisible();
   await expect(page.locator('#inicio #youtube-feed-status')).toBeVisible();
 });
+
+
+test('mantém Pesquisa e FALA UAI fora da navegação e não baixa páginas de chat', async ({ page }) => {
+  await page.goto('/index.html');
+  await expect(page.locator('#nav button[data-page="pesquisa"]')).toHaveCount(0);
+  await expect(page.locator('#pesquisa')).toHaveCount(0);
+  await expect(page.locator('#nav a.nav-chat')).toHaveCount(0);
+  await expect(page.locator('#nav a[href*="bate-papo"]')).toHaveCount(0);
+  await expect(page.locator('#inicio .home-youtube')).toBeVisible();
+  await expect(page.locator('#inicio #youtube-feed-status')).toBeVisible();
+
+  await page.goto('/bate-papo.html');
+  await expect(page).toHaveURL(/index\.html#inicio$/);
+});
