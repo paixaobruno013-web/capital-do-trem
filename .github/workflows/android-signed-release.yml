@@ -123,6 +123,7 @@ jobs:
       - name: Preparar aplicativo e projeto Android
         run: |
           npm install --no-audit --no-fund
+          node scripts/check-google-native-oauth.mjs
           node scripts/check-music-experience.mjs
           node scripts/check-music-upload-stability.mjs
           node scripts/check-view-once-chat.mjs
