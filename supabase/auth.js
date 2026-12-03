@@ -34,7 +34,7 @@ async function completeNativeOAuthUrl(rawUrl) {
 }
 
 function startNativeOAuthListener() {
-  if (nativeOAuthListenerStarted || !Capacitor.getPlatform() === 'android') return;
+  if (nativeOAuthListenerStarted || Capacitor.getPlatform() !== 'android') return;
   nativeOAuthListenerStarted = true;
   App.addListener('appUrlOpen', ({ url }) => {
     completeNativeOAuthUrl(url).catch(error => {
