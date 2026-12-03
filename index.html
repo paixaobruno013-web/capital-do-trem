@@ -2530,31 +2530,36 @@ document.querySelectorAll('.home-youtube-load[data-youtube-id]').forEach(button=
 <script type="module" src="./home-feed.js"></script>
 </script>
 <script type="module">
-(async()=>{
+(()=>{
  const query=document.getElementById('research-people-query');
  const results=document.getElementById('research-people-results');
  const status=document.getElementById('research-people-status');
- if(!query||!results||!status)return;
- const esc=value=>String(value||'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
- let profiles=[],me=null,following=new Set();
- try{
-  const auth=await import('./supabase/auth.js');
-  const session=await auth.getCurrentSession();me=session?.user||null;
-  profiles=await auth.getPublicProfiles();
-  if(me){
-   const supabase=auth.initSupabase();
-   const {data,error}=await supabase.from('profile_follows').select('followed_id').eq('follower_id',me.id).limit(500);
-   if(error)throw error;
-   following=new Set((data||[]).map(item=>item.followed_id));
-  }
-  render();
- }catch(error){
-  status.textContent='Não foi possível carregar os perfis agora. Verifique sua conexão e tente novamente.';
-  console.info('Pesquisa de perfis indisponível:',error?.message||error);
+ const navButton=document.querySelector('#nav button[data-page="pesquisa"]');
+ if(!query||!results||!status||!navButton)return;
+ let profiles=[],me=null,following=new Set(),loaded=false,loading=false;
+ const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ async function loadProfiles(){
+  if(loaded||loading)return;
+  loading=true;status.textContent='Carregando perfis públicos…';
+  try{
+   const auth=await import('./supabase/auth.js');
+   const session=await auth.getCurrentSession();me=session?.user||null;
+   profiles=await auth.getPublicProfiles();
+   if(me){
+    const supabase=auth.initSupabase();
+    const {data,error}=await supabase.from('profile_follows').select('followed_id').eq('follower_id',me.id).limit(500);
+    if(error)throw error;
+    following=new Set((data||[]).map(item=>item.followed_id));
+   }
+   loaded=true;render();
+  }catch(error){
+   status.textContent='Não foi possível carregar os perfis agora. Toque em Pesquisa para tentar novamente.';
+   console.info('Pesquisa de perfis indisponível:',error?.message||error);
+  }finally{loading=false;}
  }
  function render(){
-  const term=query.value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/^@/,'');
-  const matches=profiles.filter(p=>p.user_id!==me?.id&&(!term||[p.display_name,p.username].some(v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(term)))).slice(0,60);
+  const term=normalize(query.value.trim().replace(/^@/,''));
+  const matches=profiles.filter(p=>p.user_id!==me?.id&&(!term||normalize(p.display_name).includes(term)||normalize(p.username).includes(term))).slice(0,60);
   results.replaceChildren();
   status.textContent=matches.length?matches.length+' perfil(is) encontrado(s).':(term?'Nenhum perfil público encontrado com essa busca.':'Ainda não há outros perfis públicos para mostrar.');
   for(const profile of matches){
@@ -2568,8 +2573,7 @@ document.querySelectorAll('.home-youtube-load[data-youtube-id]').forEach(button=
    copy.append(name,handle);
    const actions=document.createElement('div');actions.className='research-person-actions';
    const follow=document.createElement('button');follow.type='button';follow.className='btn alt';follow.textContent=following.has(profile.user_id)?'Seguindo':'Seguir';
-   follow.disabled=!me;
-   follow.title=me?'':'Entre na sua conta para seguir perfis';
+   follow.disabled=!me;follow.title=me?'':'Entre na sua conta para seguir perfis';
    follow.addEventListener('click',async()=>{
     if(!me)return;follow.disabled=true;
     try{const supabase=(await import('./supabase/auth.js')).initSupabase();if(following.has(profile.user_id)){const {error}=await supabase.from('profile_follows').delete().eq('follower_id',me.id).eq('followed_id',profile.user_id);if(error)throw error;following.delete(profile.user_id);follow.textContent='Seguir';}else{const {error}=await supabase.from('profile_follows').insert({follower_id:me.id,followed_id:profile.user_id});if(error)throw error;following.add(profile.user_id);follow.textContent='Seguindo';}}catch(error){status.textContent='Não foi possível atualizar o seguimento. Tente novamente.';}finally{follow.disabled=false;}
@@ -2578,7 +2582,8 @@ document.querySelectorAll('.home-youtube-load[data-youtube-id]').forEach(button=
    actions.append(follow,chat);row.append(avatar,copy,actions);results.append(row);
   }
  }
- query.addEventListener('input',render);
+ navButton.addEventListener('click',loadProfiles);
+ query.addEventListener('input',()=>{if(loaded)render();});
  document.getElementById('research-go-music')?.addEventListener('click',()=>{document.querySelector('#nav button[data-page="musicas"]')?.click();const songSearch=document.getElementById('song-catalog-search');songSearch?.focus();songSearch?.scrollIntoView({behavior:'smooth',block:'center'});});
 })();
 </script>
