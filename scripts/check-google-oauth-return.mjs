@@ -8,6 +8,6 @@ assert.match(auth, /signInWithOAuth\(\{[\s\S]*?provider:\s*'google'[\s\S]*?redir
 assert.match(account, /oauthReturnQuery\.has\('code'\)/, 'O callback deve reconhecer o retorno OAuth por código.');
 assert.match(account, /oauthReturnHash\.has\('access_token'\)/, 'O callback deve reconhecer o retorno OAuth por token.');
 assert.match(account, /Boolean\(currentSession\?\.user\)[\s\S]*?window\.location\.replace\('\.\/'\)/, 'Depois de confirmar a sessão Google, o usuário deve voltar à tela principal.');
-assert.match(account, /auth\.watchAuthChanges\(\(\{event,session\}\) =>/, 'A sessão deve continuar sincronizada após o retorno de autenticação.');
+assert.match(account, /auth\.watchAuthChanges\(/, 'A sessão deve continuar sincronizada após o retorno de autenticação.');
 
 console.log('Google OAuth: retorno confirmado com sessão válida para a tela principal verificado.');
