@@ -6,10 +6,6 @@ const OPTIONAL_FILES=['./admin.html','./live-update-native.js','./file-picker-gu
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(async cache=>{
     await cache.addAll(CORE_FILES);
-    await Promise.all(OPTIONAL_FILES.map(file=>cache.add(file).catch(error=>{
-      console.warn('Não foi possível armazenar no cache (arquivo complementar):',file,error);
-      return null;
-    })));
   }));
 });
 
