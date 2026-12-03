@@ -294,7 +294,7 @@ async function refreshStories({ notify = false, previousAdmin = new Set(), previ
         publicProfiles = profiles;
         publicProfilesLoaded = true;
       }
-      const profileById = new Map(profiles.map(item => [item.user_id, item]));
+      const profileById = new Map(publicProfiles.map(item => [item.user_id, item]));
       userStories = users.map(story => {
         const person = profileById.get(story.author_id);
         return person ? { ...story, display_name: person.display_name || story.display_name, username: person.username || story.username, avatar_type: person.avatar_type, avatar_url: person.avatar_url, avatar_data: person.avatar_data } : story;
