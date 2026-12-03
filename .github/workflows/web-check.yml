@@ -41,6 +41,8 @@ jobs:
           node --input-type=module --check < capital-ai.js
           node scripts/check-ai-command-center.mjs
           npx tsc --noEmit --target ES2022 --module ESNext --lib ES2022,DOM --skipLibCheck supabase/functions/capital-ai-assistant/index.ts
+      - name: Verificar retorno nativo do Google OAuth Android
+        run: node scripts/check-google-native-oauth.mjs
       - name: Verificar Stories somente pela galeria e retorno Google
         run: |
           node scripts/check-story-video-recording.mjs
