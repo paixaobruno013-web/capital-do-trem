@@ -82,11 +82,11 @@ test('restaura Pesquisa de pessoas sem reativar vídeos externos e mantém os v�
   await page.goto('/index.html');
   await expect(page.locator('#nav button[data-page="pesquisa"]')).toHaveCount(1);
   await expect(page.locator('#pesquisa')).toHaveCount(1);
-  await expect(page.locator('#research-people-query')).toBeVisible();
   await expect(page.locator('#explore-video-library')).toHaveCount(0);
   await expect(page.locator('#inicio .home-youtube')).toBeVisible();
   await expect(page.locator('#inicio #youtube-feed-status')).toBeVisible();
   await page.locator('#nav button[data-page="pesquisa"]').click();
   await expect(page.locator('#pesquisa')).toHaveClass(/active/);
   await expect(page.locator('#research-title')).toContainText('Pesquisar pessoas');
+  await expect(page.locator('#research-people-query')).toBeVisible();
 });
