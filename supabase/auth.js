@@ -34,7 +34,7 @@ async function completeNativeOAuthUrl(rawUrl) {
 }
 
 function startNativeOAuthListener() {
-  if (nativeOAuthListenerStarted || !Capacitor.isNativePlatform()) return;
+  if (nativeOAuthListenerStarted || !Capacitor.getPlatform() === 'android') return;
   nativeOAuthListenerStarted = true;
   App.addListener('appUrlOpen', ({ url }) => {
     completeNativeOAuthUrl(url).catch(error => {
@@ -169,7 +169,7 @@ export async function signInAccount({ email, password }) {
 
 export async function signInWithGoogleAccount({ redirectTo = 'https://paixaobruno013-web.github.io/capital-do-trem/conta.html' } = {}) {
   const supabase = initSupabase();
-  const native = Capacitor.isNativePlatform();
+  const native = Capacitor.getPlatform() === 'android';
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: {
@@ -195,14 +195,20 @@ export async function linkGoogleIdentityToCurrentAccount({ redirectTo = 'https:/
   if (identities.some(identity => identity.provider === 'google')) {
     return { alreadyLinked: true };
   }
+  const native = Capacitor.getPlatform() === 'android';
   const { data, error } = await supabase.auth.linkIdentity({
     provider: 'google',
     options: {
-      redirectTo,
+      redirectTo: native ? NATIVE_OAUTH_REDIRECT : redirectTo,
+      skipBrowserRedirect: native,
       queryParams: { prompt: 'select_account' }
     }
   });
   if (error) throw error;
+  if (native) {
+    if (!data?.url) throw new Error('O Google não forneceu o endereço de autenticação.');
+    await Browser.open({ url: data.url });
+  }
   return data;
 }
 
