@@ -118,6 +118,9 @@ function setSelected(file) {
   say(file.name + ' • ' + (file.size / 1024 / 1024).toFixed(1) + ' MB');
 }
 async function startCamera() {
+  // Nesta versão, Stories aceitam somente arquivos escolhidos na galeria.
+  say('A câmera não está disponível nos Stories. Escolha uma foto ou vídeo da galeria.');
+  return false;
   const requestId = ++cameraRequestId;
   stopCamera();
   clearPreview();
@@ -277,6 +280,9 @@ function closeComposer() {
   addButton?.focus();
 }
 function capturePhoto() {
+  // Captura pela câmera desativada nesta versão; use a galeria.
+  say('Para publicar no Stories, escolha uma foto ou vídeo da galeria.');
+  return;
   if (!stream || !live.videoWidth || !live.videoHeight) {
     say('A câmera ainda não está pronta. Aguarde ou escolha uma mídia do álbum.');
     return;
@@ -351,6 +357,9 @@ function startFilteredRecording() {
   return videoStream;
 }
 async function toggleRecording() {
+  // Gravação pelo aplicativo desativada nesta versão; vídeos da galeria continuam aceitos.
+  say('A gravação está desativada. Escolha um vídeo da galeria.');
+  return;
   if (recorder?.state === 'recording') {
     recorder.stop();
     recordButton.textContent = '● Vídeo';
