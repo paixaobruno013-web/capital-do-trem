@@ -88,6 +88,7 @@
   const items = [
     { id: 'feed', label: 'Feed', icon: '⌂', href: './index.html#inicio' },
     { id: 'musicas', label: 'Músicas', icon: '♫', href: './index.html#musicas' },
+    { id: 'pesquisa', label: 'Pesquisa', icon: '⌕', href: './index.html#pesquisa' },
     { id: 'perfil', label: 'Perfil', icon: '👤', href: './rede.html' }
   ];
   const links = new Map();
@@ -130,7 +131,7 @@
       background:#050505!important;box-shadow:none!important;overflow:hidden!important;
     }
     nav#nav a,nav#nav button {
-      flex:1 1 33.333%!important;width:33.333%!important;max-width:33.333%!important;min-width:0!important;
+      flex:1 1 25%!important;width:25%!important;max-width:25%!important;min-width:0!important;
       min-height:62px!important;display:flex!important;flex-direction:column!important;
       align-items:center!important;justify-content:center!important;gap:4px!important;
       padding:4px 1px!important;border:0!important;border-radius:0!important;
