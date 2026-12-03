@@ -915,6 +915,12 @@ try{
     status.textContent='Crie uma nova senha para concluir a recuperação da sua conta.';
   }else{
     showSession(currentSession);
+    // Após o retorno OAuth bem-sucedido, abrir a tela principal em vez de deixar a pessoa na página de conta.
+    const oauthReturnQuery = new URLSearchParams(window.location.search);
+    const oauthReturnHash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const completedGoogleReturn = Boolean(currentSession?.user) &&
+      (oauthReturnQuery.has('code') || oauthReturnHash.has('access_token'));
+    if (completedGoogleReturn) window.location.replace('./');
   }
   // Se o provedor devolver um erro no callback, explique o que ocorreu
   // sem apagar os parâmetros antes de o Supabase concluir a leitura da sessão.
