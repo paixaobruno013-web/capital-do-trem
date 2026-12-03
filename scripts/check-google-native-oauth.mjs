@@ -10,6 +10,7 @@ assert.equal(pkg.dependencies['@capacitor/browser'], '8.0.5');
 assert.match(pkg.scripts['build:web'], /esbuild supabase\/auth\.js --bundle/);
 assert.match(auth, /capitaldotrem:\/\/auth\/callback/);
 assert.match(auth, /Capacitor\.getPlatform\(\) === 'android'/);
+assert.match(auth, /if \(nativeOAuthListenerStarted \|\| Capacitor\.getPlatform\(\) !== 'android'\) return;/);
 assert.match(auth, /skipBrowserRedirect:\s*native/);
 assert.match(auth, /Browser\.open\(\{\s*url:\s*data\.url\s*\}\)/);
 assert.match(auth, /App\.addListener\('appUrlOpen'/);
