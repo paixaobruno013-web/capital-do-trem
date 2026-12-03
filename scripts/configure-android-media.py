@@ -18,14 +18,14 @@ oauth_filter = """            <intent-filter>
             </intent-filter>
 """
 if "android:scheme=" + '"capitaldotrem"' not in manifest_text:
-    activity_match = re.search(r"<activity\\b[^>]*>", manifest_text)
+    activity_match = re.search(r"<activity\b[^>]*>", manifest_text)
     if not activity_match:
         raise SystemExit("Activity principal não encontrada no AndroidManifest.xml.")
     activity_tag = activity_match.group(0)
     if "android:launchMode=" not in activity_tag:
         updated_tag = activity_tag[:-1] + ' android:launchMode="singleTask">'
         manifest_text = manifest_text.replace(activity_tag, updated_tag, 1)
-    manifest_text = re.sub(r"(</activity>)", oauth_filter + r"\\1", manifest_text, count=1)
+    manifest_text = re.sub(r"(</activity>)", oauth_filter + r"\1", manifest_text, count=1)
     print("Deep link OAuth Android registrado: capitaldotrem://auth/callback.")
 required_permissions = [
     "android.permission.CAMERA",
