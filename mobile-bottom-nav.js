@@ -9,7 +9,7 @@
   sharedNavStyle.textContent = `
     @media (max-width: 759px) {
       nav#nav { height:calc(76px + env(safe-area-inset-bottom,0px))!important; min-height:76px!important; gap:2px!important; padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px))!important; justify-content:space-around!important; align-items:center!important; overflow:hidden!important; }
-      nav#nav > a, nav#nav > button { box-sizing:border-box!important; flex:1 1 20%!important; width:20%!important; min-width:0!important; max-width:20%!important; min-height:52px!important; height:52px!important; padding:4px 1px!important; display:flex!important; flex-direction:column!important; align-items:center!important; justify-content:center!important; gap:3px!important; font:700 11px/1.1 system-ui,Arial,sans-serif!important; text-align:center!important; white-space:normal!important; }
+      nav#nav > a, nav#nav > button { box-sizing:border-box!important; flex:1 1 25%!important; width:25%!important; min-width:0!important; max-width:25%!important; min-height:52px!important; height:52px!important; padding:4px 1px!important; display:flex!important; flex-direction:column!important; align-items:center!important; justify-content:center!important; gap:3px!important; font:700 11px/1.1 system-ui,Arial,sans-serif!important; text-align:center!important; white-space:normal!important; }
       nav#nav > a > span:first-child, nav#nav > button > span:first-child { display:block!important; font-size:19px!important; line-height:21px!important; width:auto!important; height:21px!important; margin:0!important; }
       nav#nav > a > span:last-child, nav#nav > button > span:last-child { display:block!important; font-size:10px!important; line-height:12px!important; margin:0!important; }
       nav#nav > button:before { display:none!important; }
@@ -22,7 +22,7 @@
   // sem alterar o conteúdo nem a barra inferior.
   if (isHome) {
     const homeItems = [
-      ['button[data-page="inicio"]','⌂','Feed'],['a.nav-chat','💬','Chat'],
+      ['button[data-page="inicio"]','⌂','Feed'],
       ['button[data-page="musicas"]','♫','Músicas'],['button[data-page="pesquisa"]','⌕','Pesquisa'],['a.nav-profile','👤','Perfil']
     ];
     for (const [selector, glyph, label] of homeItems) {
@@ -72,7 +72,6 @@
   // Não criar uma segunda barra nas telas que já possuem navegação própria.
   if (document.querySelector('nav#nav')) return;
   const getActive = () => {
-    if (path.endsWith('/bate-papo.html') || path.endsWith('/mensagens.html')) return 'chat';
     if (path.endsWith('/rede.html')) return 'perfil';
     if (isHome) {
       const hash = location.hash.replace(/^#/, '').toLowerCase();
@@ -88,7 +87,6 @@
   nav.setAttribute('aria-label', 'Navegação principal');
   const items = [
     { id: 'feed', label: 'Feed', icon: '⌂', href: './index.html#inicio' },
-    { id: 'chat', label: 'Chat', icon: '💬', href: './bate-papo.html' },
     { id: 'musicas', label: 'Músicas', icon: '♫', href: './index.html#musicas' },
     { id: 'perfil', label: 'Perfil', icon: '👤', href: './rede.html' }
   ];
@@ -132,7 +130,7 @@
       background:#050505!important;box-shadow:none!important;overflow:hidden!important;
     }
     nav#nav a,nav#nav button {
-      flex:1 1 25%!important;width:25%!important;max-width:25%!important;min-width:0!important;
+      flex:1 1 33.333%!important;width:33.333%!important;max-width:33.333%!important;min-width:0!important;
       min-height:62px!important;display:flex!important;flex-direction:column!important;
       align-items:center!important;justify-content:center!important;gap:4px!important;
       padding:4px 1px!important;border:0!important;border-radius:0!important;
