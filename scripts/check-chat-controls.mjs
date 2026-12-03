@@ -40,7 +40,7 @@ const checks = [
 
 
   ['Chat fica fora da navegação principal sem apagar a implementação futura', !home.includes('class="nav-chat"') && !home.includes('mensagens.html?user=') && room.includes("location.replace('./index.html')")],
-  ['navegação móvel mantém Feed, Músicas e Perfil sem item de chat', !/label: 'Chat'/.test(await read('mobile-bottom-nav.js')) && /label: 'Músicas'/.test(await read('mobile-bottom-nav.js')) && /label: 'Perfil'/.test(await read('mobile-bottom-nav.js'))],
+  ['navegação móvel mantém Feed, Músicas e Perfil sem item de chat', !/label: 'Chat'/.test(await read('mobile-bottom-nav.js')) && /label: 'Músicas'/.test(await read('mobile-bottom-nav.js')) && /label: 'Perfil'/.test(await read('mobile-bottom-nav.js')) && /label: 'Pesquisa'/.test(await read('mobile-bottom-nav.js'))],
 
   ['atalho PRIVADO não aparece como cartão ou ícone separado', !/data-open-view="private-conversations-shortcut"/.test(room) && !/id="private-conversations-shortcut"/.test(room) && !/<strong>PRIVADO<\/strong>/.test(room)],
   ['bate-papo por assuntos foi retirado e não chama tabela inexistente', !/id="chat-topics"/.test(room) && !/topic-create-form/.test(room) && !/chat-topics\.js/.test(room) && !/discussion_topics/.test(room)],
