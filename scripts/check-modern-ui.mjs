@@ -33,10 +33,10 @@ for (const [html, token] of [
 
 assert.ok(prepare.includes("'capital-modern-ui.css'"),
   'A folha visual precisa ser copiada para o pacote www/Android/iOS');
-assert.ok(prepare.includes("'chat-modern.css'") && prepare.includes("'capital-futurista.css'"),
-  'Os estilos específicos do chat e de Músicas precisam entrar no pacote www/Android/iOS');
-assert.ok(sw.includes("'./chat-modern.css'") && sw.includes("'./capital-futurista.css'"),
-  'Os estilos específicos do chat e de Músicas precisam estar no cache complementar do PWA');
+assert.ok(!prepare.includes("'chat-modern.css'") && prepare.includes("'capital-futurista.css'"),
+  'A apresentação deve manter o estilo musical e deixar o estilo exclusivo do chat fora do pacote');
+assert.ok(!sw.includes("'./chat-modern.css'") && sw.includes("'./capital-futurista.css'"),
+  'O cache PWA deve manter o estilo musical e deixar o estilo exclusivo do chat fora do pacote');
 assert.ok(home.includes('class="home-social-access"') && home.includes('https://www.youtube.com/@capitaldotrem') && home.includes('https://www.instagram.com/capital.do.trem/'),
   'A tela inicial precisa exibir os acessos oficiais ao YouTube e Instagram');
 const profile = read('../rede.html');
