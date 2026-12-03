@@ -36,8 +36,8 @@ const checks = [
   ['conversa privada oferece menu de anexos e prévia', /id="private-attach"/.test(privateChat) && /id="private-attachment-preview"/.test(privateChat) && /private-attachment-menu/.test(privateChat)],
   ['conversa privada envia arquivo junto da legenda', /sendPrivateMessage\(active\.id,value,selectedPrivateFile,\$\('private-view-once'\)\.checked\)/.test(privateChat)],
   ['conversa privada renderiza foto, vídeo, áudio e documento', /m\.attachment_type==='image'/.test(privateChat) && /m\.attachment_type==='video'/.test(privateChat) && /m\.attachment_type==='audio'/.test(privateChat) && /m\.attachment_type==='document'/.test(privateChat)],
-  ['build Android/iOS inclui páginas e módulo Supabase atualizado', /'mensagens\.html'/.test(prepare) && /'bate-papo\.html'/.test(prepare) && /'supabase\/auth\.js'/.test(prepare)],
-  ['service worker recebeu versão de cache nova e inclui conversas e apoiadores', /capital-do-trem-v\d+/.test(worker) && /mensagens\.html/.test(worker) && /bate-papo\.html/.test(worker) && /supporters-admin\.js/.test(worker) && /supporters-public\.js/.test(worker)]
+  ['pacote Android/iOS mantém Supabase e deixa as páginas de chat fora da apresentação', !/'mensagens\.html'/.test(prepare) && !/'bate-papo\.html'/.test(prepare) && /'supabase\/auth\.js'/.test(prepare)],
+  ['service worker atualiza a versão, mantém apoiadores e deixa conversas fora do cache', /capital-do-trem-v\d+/.test(worker) && !/mensagens\.html/.test(worker) && !/bate-papo\.html/.test(worker) && /supporters-admin\.js/.test(worker) && /supporters-public\.js/.test(worker)]
 ];
 const failed = checks.filter(([, ok]) => !ok);
 for (const [name, ok] of checks) console.log((ok ? 'OK  ' : 'ERRO') + ' ' + name);
