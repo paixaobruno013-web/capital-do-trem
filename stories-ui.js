@@ -14,6 +14,7 @@ const SEEN_KEY = 'capitaldotrem_stories_seen_v3';
 let officialStories = [];
 let userStories = [];
 let publicProfiles = [];
+let publicProfilesLoaded = false;
 let stories = [];
 let currentIndex = 0;
 let advanceTimer = null;
@@ -269,28 +270,30 @@ async function refreshStories({ notify = false, previousAdmin = new Set(), previ
     officialStories = admins;
     userStories = users;
     try {
-      const supabase = initSupabase();
-      const profiles = [];
-      const pageSize = 100;
-      for (let from = 0; ; from += pageSize) {
-        const { data, error } = await supabase.from('profiles')
-          .select('user_id,display_name,username,avatar_type,avatar_url,avatar_data')
-          .eq('is_public', true).order('display_name', { ascending: true })
-          .range(from, from + pageSize - 1);
-        const profilesError = error;
-        if (profilesError) throw profilesError;
-        profiles.push(...(data || []));
-        if (!data || data.length < pageSize) break;
+      if (!publicProfilesLoaded) {
+        const supabase = initSupabase();
+        const profiles = [];
+        const pageSize = 100;
+        for (let from = 0; ; from += pageSize) {
+          const { data, error } = await supabase.from('profiles')
+            .select('user_id,display_name,username,avatar_type,avatar_url,avatar_data')
+            .eq('is_public', true).order('display_name', { ascending: true })
+            .range(from, from + pageSize - 1);
+          if (error) throw error;
+          profiles.push(...(data || []));
+          if (!data || data.length < pageSize) break;
+        }
+        // Mesmo se o próprio perfil estiver privado, ele aparece apenas para a própria conta no primeiro lugar.
+        if (currentStoryUserId && !profiles.some(item => item.user_id === currentStoryUserId)) {
+          const { data: ownProfile, error: ownProfileError } = await supabase.from('profiles')
+            .select('user_id,display_name,username,avatar_type,avatar_url,avatar_data')
+            .eq('user_id', currentStoryUserId).maybeSingle();
+          if (ownProfileError) throw ownProfileError;
+          if (ownProfile) profiles.unshift(ownProfile);
+        }
+        publicProfiles = profiles;
+        publicProfilesLoaded = true;
       }
-      // Mesmo se o próprio perfil estiver privado, ele aparece apenas para a própria conta no primeiro lugar.
-      if (currentStoryUserId && !profiles.some(item => item.user_id === currentStoryUserId)) {
-        const { data: ownProfile, error: ownProfileError } = await supabase.from('profiles')
-          .select('user_id,display_name,username,avatar_type,avatar_url,avatar_data')
-          .eq('user_id', currentStoryUserId).maybeSingle();
-        if (ownProfileError) throw ownProfileError;
-        if (ownProfile) profiles.unshift(ownProfile);
-      }
-      publicProfiles = profiles;
       const profileById = new Map(profiles.map(item => [item.user_id, item]));
       userStories = users.map(story => {
         const person = profileById.get(story.author_id);
