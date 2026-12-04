@@ -20,6 +20,53 @@ const QUOTA_COOLDOWN_MS = 15 * 60 * 1000;
 let presenceCleanup = null;
 let nativeOAuthListenerStarted = false;
 const NATIVE_OAUTH_REDIRECT = 'capitaldotrem://auth/callback';
+const PUBLISHED_SIGNED_URL_CACHE_KEY = 'capitaldotrem_published_signed_urls_v1';
+function readPublishedSignedUrlCache() {
+  try {
+    const value = JSON.parse(localStorage.getItem(PUBLISHED_SIGNED_URL_CACHE_KEY) || '{}');
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  } catch { return {}; }
+}
+
+// Reutiliza links temporários apenas de mídias já publicadas e acessíveis ao público.
+// Reusar exatamente a mesma URL permite aproveitar o cache do navegador e evita
+// pedir novos links assinados a cada abertura do Feed ou do catálogo musical.
+export async function getCachedPublishedMediaUrls(bucket, paths, expiresIn = 60 * 60) {
+  const supabase = initSupabase();
+  const now = Date.now();
+  const cache = readPublishedSignedUrlCache();
+  const result = new Map();
+  const uniquePaths = [...new Set((paths || []).filter(Boolean))];
+  const missing = [];
+
+  for (const path of uniquePaths) {
+    const entry = cache[bucket + ':' + path];
+    if (entry?.url && Number(entry.expiresAt) > now + 30000) result.set(path, entry.url);
+    else missing.push(path);
+  }
+
+  for (let from = 0; from < missing.length; from += 100) {
+    const batch = missing.slice(from, from + 100);
+    const { data, error } = await supabase.storage.from(bucket).createSignedUrls(batch, expiresIn);
+    if (error) throw error;
+    for (const item of data || []) {
+      if (!item.path || !item.signedUrl) continue;
+      result.set(item.path, item.signedUrl);
+      cache[bucket + ':' + item.path] = {
+        url: item.signedUrl,
+        expiresAt: now + Math.max(30, expiresIn - 120) * 1000
+      };
+    }
+  }
+
+  const validEntries = Object.entries(cache)
+    .filter(([, entry]) => entry?.url && Number(entry.expiresAt) > now + 30000)
+    .sort((a, b) => Number(a[1].expiresAt) - Number(b[1].expiresAt))
+    .slice(-300);
+  try { localStorage.setItem(PUBLISHED_SIGNED_URL_CACHE_KEY, JSON.stringify(Object.fromEntries(validEntries))); } catch {}
+  return result;
+}
+
 
 async function completeNativeOAuthUrl(rawUrl) {
   if (!rawUrl || !rawUrl.startsWith(NATIVE_OAUTH_REDIRECT)) return false;
@@ -754,24 +801,16 @@ export async function getPublishedSongsForProfile(userId) {
     if (page.length < pageSize) break;
   }
   if (!songs.length) return [];
-  const storage = supabase.storage.from('capital-do-trem-audio');
   const available = [];
-  // Assina em lotes para respeitar os limites do Storage.
-  for (let from = 0; from < songs.length; from += pageSize) {
-    const batch = songs.slice(from, from + pageSize);
-    const { data: signed, error: signedError } = await storage
-      .createSignedUrls(batch.map(song => song.storage_path), 60 * 60);
-    if (signedError) throw signedError;
-    const urls = new Map((signed || []).map(item => [item.path, item.signedUrl]));
-    for (const song of batch) {
-      const audioUrl = urls.get(song.storage_path);
-      if (!audioUrl) continue;
-      available.push({
-        id: song.id, title: song.title, artist_name: song.artist_name,
-        producer_name: song.producer_name || '', description: song.description || '',
-        audio_url: audioUrl
-      });
-    }
+  const urls = await getCachedPublishedMediaUrls('capital-do-trem-audio', songs.map(song => song.storage_path));
+  for (const song of songs) {
+    const audioUrl = urls.get(song.storage_path);
+    if (!audioUrl) continue;
+    available.push({
+      id: song.id, title: song.title, artist_name: song.artist_name,
+      producer_name: song.producer_name || '', description: song.description || '',
+      audio_url: audioUrl
+    });
   }
   return available;
 }
@@ -810,32 +849,21 @@ export async function getPublishedSongs() {
     if (page.length < pageSize) break;
   }
   if (!items.length) return [];
-  const storage = supabase.storage.from('capital-do-trem-audio');
   const available = [];
-  // Assina lotes menores para o catálogo crescer sem exceder o limite de
-  // caminhos aceitos pelo Storage em uma única chamada.
-  for (let from = 0; from < items.length; from += pageSize) {
-    const batch = items.slice(from, from + pageSize);
-    const paths = batch.map(song => song.storage_path);
-    // O catálogo prepara apenas links de reprodução. Links de download são
-    // assinados sob demanda, quando a pessoa solicita baixar uma faixa.
-    const { data: streamData, error: streamError } = await storage.createSignedUrls(paths, 60 * 60);
-    if (streamError) throw streamError;
-    const signedByPath = new Map((streamData || []).map(item => [item.path, item.signedUrl]));
-    for (const song of batch) {
-      const audioUrl = signedByPath.get(song.storage_path);
-      // Uma falha isolada ao gerar o link de download não deve esconder uma
-      // música que continua disponível para streaming.
-      if (!audioUrl) continue;
-      available.push({
-        id:song.id,
-        title:song.title,
-        artist_name:song.artist_name,
-        producer_name:song.producer_name || '',
-        description:song.description,
-        audio_url:audioUrl
-      });
-    }
+  // Reutiliza links assinados válidos do catálogo público para evitar novas
+  // assinaturas e permitir que o navegador reutilize o áudio em cache.
+  const signedByPath = await getCachedPublishedMediaUrls('capital-do-trem-audio', items.map(song => song.storage_path));
+  for (const song of items) {
+    const audioUrl = signedByPath.get(song.storage_path);
+    if (!audioUrl) continue;
+    available.push({
+      id:song.id,
+      title:song.title,
+      artist_name:song.artist_name,
+      producer_name:song.producer_name || '',
+      description:song.description,
+      audio_url:audioUrl
+    });
   }
   return available;
 }
@@ -860,9 +888,10 @@ export async function getPublishedEvents() {
       .in('id',songIds).eq('status','published');
     if (songsError) throw songsError;
     const songsById = new Map();
-    for (const song of songs || []) {
-      const { data: signed } = await supabase.storage.from('capital-do-trem-audio').createSignedUrl(song.storage_path,60*60);
-      songsById.set(song.id,{title:song.title,artist_name:song.artist_name,audio_url:signed?.signedUrl||null});
+    const publicSongs = songs || [];
+    const signedUrls = await getCachedPublishedMediaUrls('capital-do-trem-audio', publicSongs.map(song => song.storage_path));
+    for (const song of publicSongs) {
+      songsById.set(song.id,{title:song.title,artist_name:song.artist_name,audio_url:signedUrls.get(song.storage_path)||null});
     }
     return events.map(item=>({...item,music:songsById.get(item.music_song_id)||null}));
   }
