@@ -179,7 +179,10 @@
    const response=await fetch(probeUrl.href,{
     method:'GET',mode:'same-origin',cache:'no-store',credentials:'omit',redirect:'follow',signal:controller.signal
    });
-   // Qualquer resposta HTTP confirma que há rota de rede; a saúde do Supabase é independente.
+   // Só confirma internet quando o endpoint dedicado responde corretamente; 404/redirect para a página inicial não contam como conexão válida.
+   if(!response.ok)throw new Error('Endpoint de conexão indisponível: HTTP '+response.status);
+   const probeBody=await response.text();
+   if(probeBody.trim()!=='ok')throw new Error('Resposta inválida no teste de conexão');
    lastProbeAt=Date.now();
    backendStatus=response.status;
    backendRestricted=false;
