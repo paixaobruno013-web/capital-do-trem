@@ -201,6 +201,8 @@ jobs:
         run: node scripts/check-artist-verification.mjs
       - name: Verificar monitoramento local de falhas
         run: node scripts/check-health-monitor.mjs
+      - name: Verificar trava de armazenamento e economia de tráfego
+        run: node scripts/check-storage-budget-and-egress-cache.mjs
       - name: Configurar Deno para validar Edge Functions
         uses: denoland/setup-deno@v2
         with:
