@@ -1,8 +1,9 @@
 import { readFile } from 'node:fs/promises';
 
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
-const [migration, schema, uploader, auth] = await Promise.all([
+const [migration, pauseMigration, schema, uploader, auth] = await Promise.all([
   read('supabase/migrations/20261124130941_repair_admin_music_upload_permissions.sql'),
+  read('supabase/migrations/20261204150000_pause_artist_music_uploads_for_presentation.sql'),
   read('supabase/schema.sql'),
   read('music-upload.js'),
   read('supabase/auth.js')
@@ -19,7 +20,8 @@ const checks = [
   ['storage upload is limited to admin or artist accounts', migration.includes('(select private.is_admin())') && migration.includes("p.account_type = 'artist'")],
   ['migration does not require per-upload rights confirmation', !migration.includes('rights_confirmed_at')],
   ['base schema contains all migration dependencies', schema.includes('create table if not exists public.admin_users') && schema.includes('create table if not exists public.profiles') && schema.includes('create table if not exists public.songs') && schema.includes('create or replace function private.is_admin()') && schema.includes('account_type text')],
-  ['music uploader bootstraps owner and checks admin/artist access', uploader.includes('bootstrapFirstAdmin(') && uploader.includes('isCurrentUserArtistOrAdmin') && uploader.includes('uploadMySong(')],
+  ['music uploader bootstraps owner and exposes uploads only to administrators during presentation', uploader.includes('bootstrapFirstAdmin(') && uploader.includes('isCurrentUserAdmin') && !uploader.includes('isCurrentUserArtistOrAdmin') && uploader.includes('uploadMySong(') && auth.includes('Envios de músicas por MCs e DJs estão temporariamente pausados')],
+  ['latest migration overrides artist upload policies and removes broad registered-user insert access', pauseMigration.includes('drop policy if exists "require_registered_user" on public.songs') && pauseMigration.includes('drop policy if exists "songs_insert_artist_pending_or_admin" on public.songs') && pauseMigration.includes('create policy "songs_insert_admin_only"') && pauseMigration.includes('drop policy if exists "audio_upload_artist_own_folder_or_admin"') && pauseMigration.includes('create policy "audio_upload_admin_only"')],
   ['backend exposes the owner bootstrap and music upload functions', auth.includes('bootstrapFirstAdmin') && auth.includes('uploadMySong')]
 ];
 
