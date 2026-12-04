@@ -24,8 +24,10 @@ set search_path = public
 as $$
 begin
   if new.post_type = 'feed' then
-    if tg_op = 'INSERT' and new.expires_at is null then
+    if tg_op = 'INSERT' then
       new.expires_at := now() + interval '48 hours';
+    elsif new.expires_at is distinct from old.expires_at then
+      new.expires_at := old.expires_at;
     end if;
   elsif new.post_type = 'profile' then
     new.expires_at := null;
