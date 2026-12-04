@@ -47,3 +47,7 @@ console.log('Monitoramento local de falhas e painel de diagnóstico verificados.
 
 assert.match(update, /if\(!alertBox\.isConnected&&document\.body\)document\.body\.append\(alertBox\)/, 'alerta de internet restabelecida deve ser anexado ao DOM antes de ser exibido');
 assert.match(update, /const addTrainAlert=\(\)=>\{[\s\S]*?resumeConnectionMonitor\(\);[\s\S]*?\};/, 'a tela deve confirmar o estado da rede assim que o alerta estiver pronto');
+
+assert.match(update, /consecutiveProbeFailures<2/, 'uma falha isolada na abertura não pode disparar falso alerta offline');
+assert.match(update, /if\(!navigator\.onLine\|\|consecutiveProbeFailures>=2\|\|document\.documentElement\.classList\.contains\('app-offline'\)\)/, 'a perda de internet deve ser confirmada por evento nativo ou duas sondagens falhas');
+assert.match(update, /const wasOffline=confirmedOffline\|\|document\.documentElement\.classList\.contains\('app-offline'\)\|\|lastProbeOnline===false/, 'a confirmação offline precisa permanecer reconhecida no retorno da conexão');
