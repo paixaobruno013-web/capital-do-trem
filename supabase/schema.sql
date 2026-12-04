@@ -462,6 +462,7 @@ drop policy if exists "songs_read_published_owner_admin" on public.songs;
 create policy "songs_read_published_owner_admin" on public.songs
   for select to anon, authenticated
   using (status='published' or user_id=(select auth.uid()) or (select private.is_admin()));
+drop policy if exists "require_registered_user" on public.songs;
 drop policy if exists "songs_insert_registered_users" on public.songs;
 drop policy if exists "songs_insert_own_pending" on public.songs;
 drop policy if exists "songs_insert_admin_only" on public.songs;
