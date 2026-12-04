@@ -160,34 +160,29 @@
  updateHornButton();
  const addTrainAlert=()=>{if(!alertBox.isConnected)document.body.append(alertBox);if(!navigator.onLine||document.documentElement.dataset.offlineFallback==='true')showOffline();};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addTrainAlert,{once:true});
- else addTrainAlert();
+ else window.setTimeout(addTrainAlert,0);
  window.addEventListener('offline',showOffline);
  // navigator.onLine pode continuar true quando o Wi-Fi está conectado, mas sem internet.
  // A verificação usa um endpoint externo ao cache PWA para detectar a queda real.
- const QUOTA_BLOCK_KEY='capitaldotrem_supabase_quota_blocked_until_v1';
- const readQuotaBlockedUntil=()=>{try{return Number(localStorage.getItem(QUOTA_BLOCK_KEY)||0)||0;}catch{return 0;}};
- let probeRunning=false,lastProbeOnline=null,lastProbeAt=0,consecutiveProbeFailures=0,backendRestricted=readQuotaBlockedUntil()>Date.now(),backendStatus=backendRestricted?402:null;
+ let probeRunning=false,lastProbeOnline=null,lastProbeAt=0,consecutiveProbeFailures=0,backendRestricted=false,backendStatus=null;
  async function verifyRealConnection(){
-  // O bloqueio de quota persiste entre telas e reinicializações para evitar novas rajadas de chamadas.
+  // Verifica a internet pelo próprio endereço público do app, sem depender do Supabase.
+  // O parâmetro único impede que o Service Worker responda com uma cópia guardada em cache.
   if(probeRunning||document.hidden)return;
-  if(readQuotaBlockedUntil()>Date.now()){backendRestricted=true;backendStatus=402;return;}
-  if(backendRestricted&&Date.now()-lastProbeAt<900000)return;
   probeRunning=true;
   const controller=new AbortController();
-  const timeout=window.setTimeout(()=>controller.abort(),2500);
+  const timeout=window.setTimeout(()=>controller.abort(),3500);
   try{
-   if(!navigator.onLine){backendRestricted=false;backendStatus=null;throw new Error('Dispositivo sem rede');}
-   const response=await fetch('https://zmjxkfjzrbbxyvgkwirv.supabase.co/auth/v1/health?cdt_probe='+Date.now(),{
-    method:'GET',mode:'cors',cache:'no-store',credentials:'omit',redirect:'follow',
-    headers:{apikey:'sb_publishable_FLbDg6UCePQHb7s0wkywng_J9pNKlsP'},signal:controller.signal
+   if(!navigator.onLine)throw new Error('Dispositivo sem rede');
+   const probeUrl=new URL('./',location.href);
+   probeUrl.searchParams.set('connection-check',String(Date.now()));
+   const response=await fetch(probeUrl.href,{
+    method:'HEAD',mode:'same-origin',cache:'no-store',credentials:'omit',redirect:'follow',signal:controller.signal
    });
-   // Qualquer resposta HTTP confirma que a internet funciona. HTTP 402/5xx indica
-   // indisponibilidade do backend, não falta de internet no aparelho.
+   // Qualquer resposta HTTP confirma que há rota de rede; a saúde do Supabase é independente.
    lastProbeAt=Date.now();
    backendStatus=response.status;
-   backendRestricted=!response.ok;
-   if(response.status===402){try{localStorage.setItem(QUOTA_BLOCK_KEY,String(Date.now()+15*60*1000));}catch{}}
-   else if(response.ok){try{localStorage.removeItem(QUOTA_BLOCK_KEY);}catch{}}
+   backendRestricted=false;
    const wasOffline=document.documentElement.classList.contains('app-offline')||lastProbeOnline===false;
    consecutiveProbeFailures=0;lastProbeOnline=true;
    if(wasOffline)showOnline();else{clearTimeout(connectionDebounceTimer);connectionDebounceTimer=null;markOnline();}
@@ -195,7 +190,6 @@
    lastProbeAt=Date.now();
    backendRestricted=false;backendStatus=null;
    consecutiveProbeFailures++;
-   // Só falhas de rede/timeout confirmam possível falta de internet.
    if(!navigator.onLine||consecutiveProbeFailures>=1||document.documentElement.classList.contains('app-offline')){
     lastProbeOnline=false;
     showOffline();
