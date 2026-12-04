@@ -107,9 +107,12 @@ jobs:
           node scripts/check-intro-opening.mjs
       - name: Conferir proteção e segurança do banco
         run: |
-          grep -q 'create policy "songs_insert_artist_pending_or_admin"' supabase/schema.sql
+          grep -q 'create policy "songs_insert_admin_only"' supabase/schema.sql
           grep -q 'create policy "songs_insert_artist_pending_or_admin"' supabase/migrations/20261124130936_admin_approval_for_artist_songs.sql
-          grep -q 'create policy "audio_upload_artist_own_folder_or_admin"' supabase/schema.sql
+          grep -q 'drop policy if exists "require_registered_user" on public.songs' supabase/migrations/20261204150000_pause_artist_music_uploads_for_presentation.sql
+          grep -q 'create policy "songs_insert_admin_only"' supabase/migrations/20261204150000_pause_artist_music_uploads_for_presentation.sql
+          grep -q 'create policy "audio_upload_admin_only"' supabase/migrations/20261204150000_pause_artist_music_uploads_for_presentation.sql
+          grep -q 'create policy "audio_upload_admin_only"' supabase/schema.sql
           grep -q 'producer_name text not null default' supabase/schema.sql
           grep -q 'video/quicktime' supabase/schema.sql
           grep -q "video/quicktime':'mov'" supabase/auth.js
