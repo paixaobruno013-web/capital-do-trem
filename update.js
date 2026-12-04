@@ -186,15 +186,28 @@
   const timeout=window.setTimeout(()=>controller.abort(),3500);
   try{
    if(!navigator.onLine)throw new Error('Dispositivo sem rede');
-   const probeUrl=new URL('./connection-check.txt',location.href);
+   const nativeProbe=Boolean(window.Capacitor?.isNativePlatform?.());
+   // No Android nativo, same-origin aponta para os arquivos locais do APK e não
+   // comprova acesso à internet. Usa um endpoint público de conectividade.
+   // Na PWA, usa o arquivo leve hospedado junto com o próprio aplicativo.
+   const probeUrl=nativeProbe
+    ? new URL('https://www.gstatic.com/generate_204')
+    : new URL('./connection-check.txt',location.href);
    probeUrl.searchParams.set('connection-check',String(Date.now()));
    const response=await fetch(probeUrl.href,{
-    method:'GET',mode:'same-origin',cache:'no-store',credentials:'omit',redirect:'follow',signal:controller.signal
+    method:'GET',mode:nativeProbe?'no-cors':'same-origin',cache:'no-store',
+    credentials:'omit',redirect:'follow',signal:controller.signal
    });
-   // Só confirma internet quando o endpoint dedicado responde corretamente; 404/redirect para a página inicial não contam como conexão válida.
-   if(!response.ok)throw new Error('Endpoint de conexão indisponível: HTTP '+response.status);
-   const probeBody=await response.text();
-   if(probeBody.trim()!=='ok')throw new Error('Resposta inválida no teste de conexão');
+   if(nativeProbe){
+    // Resposta opaca é esperada em no-cors; fetch só resolve quando o host
+    // público foi alcançado. Falha/rejeição/timeout significa sem internet.
+    if(!response||response.type!=='opaque')throw new Error('Falha na verificação externa de conectividade');
+   }else{
+    // Na PWA, só confirma internet com HTTP 200 e conteúdo exato do endpoint.
+    if(!response.ok)throw new Error('Endpoint de conexão indisponível: HTTP '+response.status);
+    const probeBody=await response.text();
+    if(probeBody.trim()!=='ok')throw new Error('Resposta inválida no teste de conexão');
+   }
    lastProbeAt=Date.now();
    backendStatus=response.status;
    backendRestricted=false;
