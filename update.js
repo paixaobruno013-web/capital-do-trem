@@ -174,10 +174,10 @@
   const timeout=window.setTimeout(()=>controller.abort(),3500);
   try{
    if(!navigator.onLine)throw new Error('Dispositivo sem rede');
-   const probeUrl=new URL('./',location.href);
+   const probeUrl=new URL('./connection-check.txt',location.href);
    probeUrl.searchParams.set('connection-check',String(Date.now()));
    const response=await fetch(probeUrl.href,{
-    method:'HEAD',mode:'same-origin',cache:'no-store',credentials:'omit',redirect:'follow',signal:controller.signal
+    method:'GET',mode:'same-origin',cache:'no-store',credentials:'omit',redirect:'follow',signal:controller.signal
    });
    // Qualquer resposta HTTP confirma que há rota de rede; a saúde do Supabase é independente.
    lastProbeAt=Date.now();
@@ -216,7 +216,7 @@
   if(document.hidden)return;
   // Sondagem curta para não perder o início da queda; durante a confirmação
   // e enquanto offline, verifica a cada segundo para detectar o retorno sem atraso.
-  const delay=backendRestricted?900000:(connectionDebounceTimer||confirmedOffline)?5000:(lowPowerMode()?45000:60000);
+  const delay=backendRestricted?900000:(connectionDebounceTimer||confirmedOffline)?5000:(lowPowerMode()?45000:10000);
   connectionProbeTimer=window.setTimeout(async()=>{
    await verifyRealConnection();
    scheduleConnectionProbe();
