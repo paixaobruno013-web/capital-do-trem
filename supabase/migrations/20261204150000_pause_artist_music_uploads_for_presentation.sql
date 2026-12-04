@@ -2,6 +2,7 @@
 -- O catálogo existente, as faixas publicadas e os arquivos de áudio não são alterados nem removidos.
 -- Somente o administrador pode inserir novas faixas e novos objetos no bucket musical.
 
+drop policy if exists "require_registered_user" on public.songs;
 drop policy if exists "songs_insert_registered_users" on public.songs;
 drop policy if exists "songs_insert_own_pending" on public.songs;
 drop policy if exists "songs_insert_admin_only" on public.songs;
