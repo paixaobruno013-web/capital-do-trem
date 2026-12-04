@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
-const [home, story, eventComposer, account, auth, musicUpload, uploadPolicy, prepare, eventPolicy, songPolicy, directSongPolicy, artistAccountPolicy, approvalPolicy, uploadChangePolicy, schema, adminPanel, androidConfig, iosConfig, videoPolicy] = await Promise.all([
+const [home, story, eventComposer, account, auth, musicUpload, uploadPolicy, prepare, eventPolicy, songPolicy, directSongPolicy, artistAccountPolicy, approvalPolicy, uploadChangePolicy, pauseUploadPolicy, schema, adminPanel, androidConfig, iosConfig, videoPolicy] = await Promise.all([
   read('index.html'),
   read('home-story-composer.js'),
   read('event-social-composer.js'),
@@ -15,6 +15,7 @@ const [home, story, eventComposer, account, auth, musicUpload, uploadPolicy, pre
   read('supabase/migrations/20261111174839_restrict_artist_music_to_artist_accounts.sql'),
   read('supabase/migrations/20261124130936_admin_approval_for_artist_songs.sql'),
   read('supabase/migrations/20261124130939_remove_per_upload_rights_confirmation.sql'),
+  read('supabase/migrations/20261204150000_pause_artist_music_uploads_for_presentation.sql'),
   read('supabase/schema.sql'),
   read('admin.html'),
   read('scripts/configure-android-media.py'),
@@ -42,8 +43,8 @@ const checks = [
   ['painel musical fica na área de perfil artístico', account.includes('id="artist-profile-area" hidden') && account.includes("artistProfileArea.hidden=(profile?.account_type||'user')!=='artist'")],
   ['formulário de envio musical fica na Central de Músicas', ['music-upload-file','music-upload-title','music-upload-artist','music-upload-producer'].every(id => home.includes('id="'+id+'"')) && home.includes('id="music-upload-form"')],
   ['envio de áudio chama uploadMySong com nome do produtor', musicUpload.includes('uploadMySong({') && musicUpload.includes('producerName:') && musicUpload.includes('music-upload-producer')],
-  ['envio musical não exige ficha artística preenchida', auth.includes("accountProfile?.account_type !== 'artist'") && !auth.includes('if (!artistProfile) throw new Error') && musicUpload.includes('isCurrentUserArtistOrAdmin')],
-  ['verificação de acesso musical inicializa a conta proprietária antes de validar o papel', musicUpload.includes('bootstrapFirstAdmin(') && musicUpload.includes('isCurrentUserArtistOrAdmin') && musicUpload.includes('A conta proprietária ainda não recebeu a permissão administrativa')],
+  ['envio musical fica pausado para MCs/DJs e preserva o catálogo', auth.includes('export async function uploadMySong(') && auth.includes('const isAdmin = await isCurrentUserAdmin();') && auth.includes('Envios de músicas por MCs e DJs estão temporariamente pausados') && musicUpload.includes('isCurrentUserAdmin') && musicUpload.includes('bootstrapFirstAdmin')],
+  ['verificação de acesso musical confirma o administrador proprietário antes de liberar o painel', musicUpload.includes('bootstrapFirstAdmin()') && musicUpload.includes('isCurrentUserAdmin()') && musicUpload.indexOf('bootstrapFirstAdmin()') < musicUpload.indexOf('isCurrentUserAdmin()') && musicUpload.includes('A conta proprietária ainda não recebeu a permissão administrativa') && auth.includes("user.email || '').toLowerCase() !== 'capitaldotrem07@gmail.com'")],
   ['RLS mantém aprovação de catálogo e upload restrito sem confirmação individual de direitos', uploadChangePolicy.includes('drop policy if exists "songs_insert_artist_pending_or_admin"') && uploadChangePolicy.includes('create policy "songs_insert_artist_pending_or_admin"') && uploadChangePolicy.includes("status = 'pending'") && uploadChangePolicy.includes("status = 'published'") && !uploadChangePolicy.includes('rights_confirmed_at') && approvalPolicy.includes('audio_upload_artist_own_folder_or_admin')],
   ['upload musical exige perfil Artista/DJ no cadastro e no Storage', auth.includes("accountProfile?.account_type !== 'artist'") && artistAccountPolicy.includes("p.account_type = 'artist'") && artistAccountPolicy.includes('audio_upload_artist_own_folder_or_admin') && schema.slice(schema.indexOf('create policy \"audio_upload_artist_own_folder_or_admin\"')).includes("p.account_type = 'artist'")],
   ['MC/DJ envia para aprovação e admin publica diretamente sem confirmação por faixa', auth.includes("file_size:file.size,status:isAdmin?'published':'pending'") && !auth.includes('rightsConfirmed !== true') && !home.includes('music-upload-rights') && !musicUpload.includes('rightsConfirmed:') && musicUpload.includes('aguardando aprovação do administrador') && musicUpload.includes("song.status === 'published'")],
