@@ -666,13 +666,11 @@ export async function uploadMySong({ file, title, artistName, producerName = '',
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError) throw userError;
   if (!user) throw new Error('Entre na sua conta para enviar uma música.');
-  // MCs/DJs enviam para revisão; somente o administrador publica diretamente.
+  // Pausa temporária: somente administradores podem enviar áudio enquanto
+  // o consumo de armazenamento e tráfego é monitorado para a apresentação.
   const isAdmin = await isCurrentUserAdmin();
   if (!isAdmin) {
-    const { data: accountProfile, error: accountError } = await supabase.from('profiles')
-      .select('account_type').eq('user_id', user.id).maybeSingle();
-    if (accountError) throw accountError;
-    if (accountProfile?.account_type !== 'artist') throw new Error('Somente contas Artista / DJ podem publicar músicas.');
+    throw new Error('Envios de músicas por MCs e DJs estão temporariamente pausados. O catálogo existente continua disponível.');
   }
   if (!(file instanceof File)) throw new Error('Selecione um arquivo de áudio.');
   // Alguns seletores de arquivo do Android informam aliases ou MIME genérico.
