@@ -82,8 +82,12 @@ function clearPreview() {
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = '';
   photoPreview.hidden = true;
+  photoPreview.onerror = null;
+  photoPreview.onload = null;
+  photoPreview.dataset.previewFallback = '';
   photoPreview.removeAttribute('src');
   videoPreview.pause();
+  videoPreview.onerror = null;
   videoPreview.hidden = true;
   videoPreview.removeAttribute('src');
   live.hidden = true; // Stories da primeira linha usam somente mídia escolhida na galeria.
@@ -106,10 +110,30 @@ function setSelected(file) {
   const isVideo = file.type.startsWith('video/');
   if (isVideo) {
     live.hidden = true;
+    videoPreview.onerror = () => {
+      if (previewUrl) say('O vídeo foi selecionado, mas este formato não abriu na prévia. Tente MP4.');
+    };
     videoPreview.src = previewUrl;
     videoPreview.hidden = false;
   } else {
     live.hidden = true;
+    photoPreview.onerror = () => {
+      // Alguns Androids/WebViews devolvem um Blob URL que não é decodificado
+      // corretamente após o seletor de arquivos. Tenta a mesma mídia via Data URL.
+      const activeUrl = previewUrl;
+      if (!activeUrl || photoPreview.dataset.previewFallback === activeUrl) return;
+      photoPreview.dataset.previewFallback = activeUrl;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (previewUrl !== activeUrl || typeof reader.result !== 'string') return;
+        photoPreview.src = reader.result;
+      };
+      reader.onerror = () => {
+        if (previewUrl === activeUrl) say('A foto foi escolhida, mas não abriu. Tente selecionar a imagem novamente.');
+      };
+      reader.readAsDataURL(file);
+    };
+    photoPreview.onload = () => { photoPreview.dataset.previewFallback = ''; };
     photoPreview.src = previewUrl;
     photoPreview.hidden = false;
   }
