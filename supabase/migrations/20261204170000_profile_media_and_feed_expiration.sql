@@ -67,7 +67,8 @@ begin
     select count(*) into v_count
     from public.post_media pm
     join public.posts p on p.id = pm.post_id
-    where pm.owner_id = new.owner_id and p.post_type = 'profile';
+    where pm.owner_id = new.owner_id
+      and (p.post_type = 'profile' or (p.post_type = 'feed' and p.expires_at is null));
 
     if v_count >= 6 then
       raise exception 'O perfil permite no máximo 6 fotos ou vídeos permanentes.';
