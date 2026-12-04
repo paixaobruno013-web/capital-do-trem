@@ -127,6 +127,9 @@
   // Reinicia o ciclo mesmo se a conexão voltar antes de o alerta entrar no DOM.
   playedThisOutage=false;offlineFeedbackSent=false;
   try{if(typeof navigator.vibrate==='function')navigator.vibrate(0);}catch(error){}
+  // Garante que o aviso esteja no DOM mesmo se a confirmação da rede
+  // acontecer antes da inicialização visual do alerta no Android.
+  if(!alertBox.isConnected&&document.body)document.body.append(alertBox);
   if(!alertBox.isConnected)return;
   // O retorno também recebe confirmação tátil e a corneta, quando o navegador
   // já liberou áudio após uma interação anterior do usuário.
@@ -158,7 +161,12 @@
  });
  alertBox.append(trainMark,alertText,hornButton);
  updateHornButton();
- const addTrainAlert=()=>{if(!alertBox.isConnected)document.body.append(alertBox);if(!navigator.onLine||document.documentElement.dataset.offlineFallback==='true')showOffline();};
+ const addTrainAlert=()=>{
+  if(!alertBox.isConnected&&document.body)document.body.append(alertBox);
+  if(!navigator.onLine||document.documentElement.dataset.offlineFallback==='true')showOffline();
+  // Confirma o estado real da rede assim que a interface estiver pronta.
+  resumeConnectionMonitor();
+ };
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addTrainAlert,{once:true});
  else window.setTimeout(addTrainAlert,0);
  window.addEventListener('offline',showOffline);
