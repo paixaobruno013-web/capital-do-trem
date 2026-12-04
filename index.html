@@ -1822,7 +1822,7 @@ function readOfflineJson(key,fallback=[]){
      playlistList.replaceChildren();
      if(!userPlaylists.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Entre na sua conta e carregue suas playlists enquanto estiver online.';playlistList.append(empty);}
     }
-    if(playlistStatus&&userPlaylists.length)playlistStatus.textContent='Modo offline: playlists guardadas aqui. O player vai usar as faixas que conseguiu preparar automaticamente.';
+    if(playlistStatus&&userPlaylists.length)playlistStatus.textContent='Modo offline: suas playlists ficam guardadas aqui. Para ouvir sem internet, use “Guardar para ouvir offline” nas músicas desejadas.';
     return;
    }
    try{
