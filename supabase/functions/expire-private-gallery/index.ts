@@ -36,7 +36,35 @@ Deno.serve(async (req: Request) => {
     deleted += expired.length;
     if (expired.length < 500) break;
   }
-  return new Response(JSON.stringify({ ok: true, deleted, checked_at: new Date().toISOString() }), {
+  let expiredFeedPosts = 0;
+  for (let batch = 0; batch < 10; batch++) {
+    const { data: posts, error: postsError } = await admin.from("posts")
+      .select("id").eq("post_type", "feed").lte("expires_at", new Date().toISOString())
+      .order("expires_at", { ascending: true }).limit(100);
+    if (postsError) return new Response(JSON.stringify({ error: postsError.message, deleted, expiredFeedPosts }), { status: 500, headers: { ...cors, "Content-Type": "application/json" } });
+    if (!posts?.length) break;
+    const ids = posts.map((post) => post.id);
+    const { data: media, error: mediaError } = await admin.from("post_media")
+      .select("id,bucket_id,storage_path").in("post_id", ids);
+    if (mediaError) return new Response(JSON.stringify({ error: mediaError.message, deleted, expiredFeedPosts }), { status: 500, headers: { ...cors, "Content-Type": "application/json" } });
+    const byBucket = new Map<string, string[]>();
+    for (const item of media || []) {
+      const bucket = item.bucket_id || "capital-do-trem-social";
+      const paths = byBucket.get(bucket) || [];
+      paths.push(item.storage_path);
+      byBucket.set(bucket, paths);
+    }
+    for (const [bucket, paths] of byBucket) {
+      const { error: removeError } = await admin.storage.from(bucket).remove(paths);
+      if (removeError) return new Response(JSON.stringify({ error: removeError.message, deleted, expiredFeedPosts }), { status: 500, headers: { ...cors, "Content-Type": "application/json" } });
+    }
+    const { error: deleteError } = await admin.from("posts").delete().in("id", ids);
+    if (deleteError) return new Response(JSON.stringify({ error: deleteError.message, deleted, expiredFeedPosts }), { status: 500, headers: { ...cors, "Content-Type": "application/json" } });
+    expiredFeedPosts += ids.length;
+    if (ids.length < 100) break;
+  }
+
+  return new Response(JSON.stringify({ ok: true, deleted, expiredFeedPosts, checked_at: new Date().toISOString() }), {
     status: 200, headers: { ...cors, "Content-Type": "application/json" }
   });
 });
