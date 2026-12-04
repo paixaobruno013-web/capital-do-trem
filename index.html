@@ -1615,28 +1615,9 @@ if('mediaSession' in navigator){
  for(const [action,handler] of [['play',()=>audioPlayer.play()],['pause',()=>audioPlayer.pause()],['seekbackward',details=>{audioPlayer.currentTime=Math.max(0,audioPlayer.currentTime-(details.seekOffset||10));}],['seekforward',details=>{audioPlayer.currentTime=Math.min(audioPlayer.duration||Infinity,audioPlayer.currentTime+(details.seekOffset||10));}],['seekto',details=>{if(Number.isFinite(details.seekTime))audioPlayer.currentTime=details.seekTime;}]]){try{navigator.mediaSession.setActionHandler(action,handler);}catch{}}
 }
 window.addEventListener('pagehide',()=>{if(audioObjectUrl){URL.revokeObjectURL(audioObjectUrl);audioObjectUrl='';}});
-// Informa quando o aparelho perde ou recupera a conexão.
-const connectionStatus=document.getElementById('connection-status');
-let reconnectNoticeTimer;
-function updateConnectionStatus(isReconnect=false){
- clearTimeout(reconnectNoticeTimer);
- if(!connectionStatus)return;
- if(!navigator.onLine){
-  connectionStatus.textContent='⚠️ ALERTA — VOCÊ TÁ OFFLINE. As partes já carregadas podem continuar disponíveis, mas mapas, links e serviços externos podem não funcionar.';
-  connectionStatus.hidden=false;
-  reconnectNoticeTimer=setTimeout(()=>{connectionStatus.hidden=true;},5000);
- }else if(isReconnect){
-  connectionStatus.textContent='Conexão restabelecida. Você já pode tentar novamente os recursos que precisam de internet.';
-  connectionStatus.hidden=false;
-  reconnectNoticeTimer=setTimeout(()=>{connectionStatus.hidden=true;},5000);
- }else{
-  connectionStatus.hidden=true;
- }
-}
-// O alerta sonoro/visual e a vibração de 3 segundos são centralizados em update.js.
-window.addEventListener('offline',()=>updateConnectionStatus());
-window.addEventListener('online',()=>updateConnectionStatus(true));
-updateConnectionStatus();
+// O estado de conexão e os alertas visuais/sonoros são centralizados em update.js.
+// Evita que navigator.onLine, impreciso em alguns WebViews Android, mostre um
+// falso aviso imediato antes da confirmação por uma sondagem externa.
 
 // Vitrine pública: mostra apenas artistas aprovados pela equipe.
 (async()=>{
