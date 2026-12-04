@@ -1,4 +1,4 @@
-import {initSupabase,getCurrentSession,submitMyPost,getPostSocial,togglePostLike,addPostComment,updateMyPost,deleteMyPost,getPublishedSongs,getMyPlaylists,createMyStory} from './supabase/auth.js';
+import {initSupabase,getCurrentSession,submitMyPost,getPostSocial,togglePostLike,addPostComment,updateMyPost,deleteMyPost,getPublishedSongs,getCachedPublishedMediaUrls,getMyPlaylists,createMyStory} from './supabase/auth.js';
 import {loadPostMusic,createPostMusicControl} from './post-music.js';
 const supabase=initSupabase();
 const $=id=>document.getElementById(id);
@@ -85,9 +85,8 @@ if(root&&form){
   const map=new Map(),groups=new Map();
   for(const row of rows){const bucket=row.bucket_id||'capital-do-trem-social';const list=groups.get(bucket)||[];list.push(row);groups.set(bucket,list)}
   await Promise.all([...groups].map(async([bucket,list])=>{
-   const {data,error}=await supabase.storage.from(bucket).createSignedUrls(list.map(x=>x.storage_path),3600);
-   if(error)throw error;
-   for(const item of data||[])if(item.path&&item.signedUrl)map.set(bucket+':'+item.path,item.signedUrl);
+   const urls=await getCachedPublishedMediaUrls(bucket,list.map(item=>item.storage_path),3600);
+   for(const [path,url] of urls)map.set(bucket+':'+path,url);
   }));
   return map;
  }
