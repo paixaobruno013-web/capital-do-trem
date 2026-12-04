@@ -44,3 +44,6 @@ assert.match(update, /connectionDebounceTimer=window\.setTimeout\(\(\)=>\{[\s\S]
 assert.match(update, /window\.addEventListener\('online',\(\)=>window\.setTimeout\(resumeConnectionMonitor,300\)\)/, 'evento online deve confirmar a conexão assim que a rede voltar');
 
 console.log('Monitoramento local de falhas e painel de diagnóstico verificados.');
+
+assert.match(update, /if\(!alertBox\.isConnected&&document\.body\)document\.body\.append\(alertBox\)/, 'alerta de internet restabelecida deve ser anexado ao DOM antes de ser exibido');
+assert.match(update, /const addTrainAlert=\(\)=>\{[\s\S]*?resumeConnectionMonitor\(\);[\s\S]*?\};/, 'a tela deve confirmar o estado da rede assim que o alerta estiver pronto');
