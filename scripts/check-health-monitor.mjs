@@ -29,7 +29,7 @@ assert.match(diagnostic, /Exportar relatório/, 'diagnóstico deve permitir expo
 assert.match(diagnostic, /clearIncidents/, 'diagnóstico deve permitir limpar histórico');
 assert.match(update, /item\.kind==='javascript'\|\|item\.kind==='promise'/, 'tarefas longas e falhas de recursos não devem disparar falso alerta de instabilidade');
 assert.match(update, /duplicate\|\|recoveryShown/, 'erros repetidos em sequência devem ser deduplicados no alerta');
-assert.match(update, /const delay=\(connectionDebounceTimer\|\|confirmedOffline\)\?5000:\(lowPowerMode\(\)\?45000:60000\)/, 'monitor deve reduzir sondagens durante queda e economia de bateria');
+assert.match(update, /const delay=backendRestricted\?900000:\(connectionDebounceTimer\|\|confirmedOffline\)\?5000:\(lowPowerMode\(\)\?45000:60000\)/, 'monitor deve reduzir sondagens durante queda e economia de bateria');
 assert.match(update, /method:'HEAD',mode:'same-origin',cache:'no-store'/, 'a conexão deve ser confirmada pelo endereço do app sem depender do Supabase');
 assert.doesNotMatch(update, /fetch\('https:\/\/zmjxkfjzrbbxyvgkwirv\.supabase\.co\/auth\/v1\/health/, 'o alerta de internet não deve confundir indisponibilidade do Supabase com falta de rede');
 assert.match(update, /if\(document\.hidden\)return/, 'sondagens devem ser pausadas quando o app está em segundo plano');
