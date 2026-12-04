@@ -191,7 +191,7 @@
    // comprova acesso à internet. Usa um endpoint público de conectividade.
    // Na PWA, usa o arquivo leve hospedado junto com o próprio aplicativo.
    const probeUrl=nativeProbe
-    ? new URL('https://www.gstatic.com/generate_204')
+    ? new URL('https://connectivitycheck.gstatic.com/generate_204')
     : new URL('./connection-check.txt',location.href);
    probeUrl.searchParams.set('connection-check',String(Date.now()));
    const response=await fetch(probeUrl.href,{
