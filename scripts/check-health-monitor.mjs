@@ -32,6 +32,8 @@ assert.match(update, /duplicate\|\|recoveryShown/, 'erros repetidos em sequênci
 assert.match(update, /const delay=backendRestricted\?900000:\(connectionDebounceTimer\|\|confirmedOffline\)\?5000:\(lowPowerMode\(\)\?45000:10000\)/, 'monitor deve verificar a conexão com frequência sem sacrificar a economia de bateria');
 assert.match(update, /new URL\('\.\/connection-check\.txt',location\.href\)/, 'monitor deve usar endpoint leve e dedicado para verificar a internet');
 assert.match(update, /method:'GET',mode:'same-origin',cache:'no-store'/, 'a verificação deve usar GET sem cache para evitar incompatibilidade com hospedagem e Service Worker');
+assert.match(update, /if\(!response\.ok\)throw new Error\('Endpoint de conexão indisponível: HTTP '\+response\.status\)/, 'respostas HTTP de erro não podem confirmar internet ativa');
+assert.match(update, /probeBody\.trim\(\)!=='ok'/, 'monitor deve validar o conteúdo do endpoint dedicado');
 assert.doesNotMatch(update, /fetch\('https:\/\/zmjxkfjzrbbxyvgkwirv\.supabase\.co\/auth\/v1\/health/, 'o alerta de internet não deve confundir indisponibilidade do Supabase com falta de rede');
 assert.match(update, /if\(document\.hidden\)return/, 'sondagens devem ser pausadas quando o app está em segundo plano');
 assert.match(update, /battery\.addEventListener\('levelchange'/, 'mudanças no nível da bateria devem recalibrar o monitor');
