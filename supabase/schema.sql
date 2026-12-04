@@ -95,6 +95,8 @@ create table if not exists public.posts (
   content text not null check (char_length(content) between 1 and 1500),
   status text not null default 'pending'
     check (status in ('pending', 'published', 'rejected')),
+  post_type text not null default 'feed' check (post_type in ('feed', 'profile')),
+  expires_at timestamptz,
   created_at timestamptz not null default now()
 );
 
