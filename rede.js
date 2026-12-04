@@ -388,6 +388,58 @@ async function loadMyProfile(){
  for(const [id,value] of [['stat-posts',stats.posts],['stat-followers',stats.followers],['stat-following',stats.following]]){const el=$(id);if(el)el.textContent=value}
 }
 let activeProfileView='posts';
+async function renderProfileMediaPublisher(userId,grid){
+ if(me?.id!==userId)return;
+ const panel=document.createElement('section');panel.className='card profile-media-publisher';panel.style.cssText='margin:0 0 12px;padding:14px;border:1px solid #ed1c2477;border-radius:14px;background:#101010';
+ const heading=document.createElement('strong');heading.textContent='📸 Arquivos permanentes do perfil';
+ const note=document.createElement('p');note.className='muted';note.textContent='Até 6 fotos ou vídeos. O que você publicar aqui ficará salvo no perfil e também aparecerá no Feed.';
+ const status=document.createElement('p');status.className='status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+ const picker=document.createElement('input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime';picker.hidden=true;
+ const button=document.createElement('button');button.type='button';button.className='btn primary';button.textContent='＋ Adicionar foto ou vídeo';
+ const count=document.createElement('small');count.className='muted';count.textContent='Verificando espaço…';
+ panel.append(heading,note,count,button,picker,status);grid.append(panel);
+ async function refreshCount(){
+  const posts=await supabase.from('posts').select('id').eq('author_id',userId).eq('post_type','profile');
+  if(posts.error)throw posts.error;
+  const ids=(posts.data||[]).map(row=>row.id);
+  let total=0;
+  if(ids.length){const media=await supabase.from('post_media').select('id',{count:'exact',head:true}).in('post_id',ids);if(media.error)throw media.error;total=media.count||0;}
+  count.textContent=total+' de 6 arquivos utilizados';
+  button.disabled=total>=6;
+  if(total>=6)button.textContent='Limite de 6 arquivos atingido';
+  return total;
+ }
+ try{await refreshCount()}catch(error){count.textContent='Não foi possível verificar o limite agora.';button.disabled=true;status.textContent=error.message||'Tente novamente mais tarde.';return}
+ button.addEventListener('click',()=>picker.click());
+ picker.addEventListener('change',async()=>{
+  const file=picker.files?.[0];if(!file)return;
+  const image=file.type.startsWith('image/'),video=file.type.startsWith('video/');
+  if(!image&&!video){status.textContent='Escolha uma foto ou vídeo compatível.';picker.value='';return}
+  if(file.size<1||file.size>(image?10:50)*1024*1024){status.textContent=image?'A foto deve ter até 10 MB.':'O vídeo deve ter até 50 MB.';picker.value='';return}
+  button.disabled=true;picker.disabled=true;status.textContent='Salvando no seu perfil…';
+  let post=null,path='';
+  try{
+   const current=await refreshCount();if(current>=6)throw new Error('Seu perfil já atingiu o limite de 6 arquivos.');
+   const created=await supabase.from('posts').insert({author_id:me.id,content:image?'📸 Foto do perfil':'🎬 Vídeo do perfil',status:'published',post_type:'profile'}).select('id').single();
+   if(created.error)throw created.error;post=created.data;
+   const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov'})[file.type];
+   if(!ext)throw new Error('Formato de arquivo não compatível.');
+   path=me.id+'/profile/'+crypto.randomUUID()+'.'+ext;
+   const uploaded=await supabase.storage.from('capital-do-trem-social').upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false});
+   if(uploaded.error)throw uploaded.error;
+   const linked=await supabase.from('post_media').insert({post_id:post.id,owner_id:me.id,bucket_id:'capital-do-trem-social',storage_path:path,media_type:video?'video':'image',mime_type:file.type,byte_size:file.size,alt_text:'Mídia permanente do perfil',sort_order:0});
+   if(linked.error)throw linked.error;
+   status.textContent='Arquivo salvo! Ele ficará no seu perfil e também aparecerá no Feed.';
+   document.dispatchEvent(new CustomEvent('capital:profile-media-updated',{detail:{userId:me.id,postId:post.id}}));
+   await loadProfilePosts(userId,'posts');
+  }catch(error){
+   if(path){try{await supabase.storage.from('capital-do-trem-social').remove([path]);}catch{}}
+   if(post?.id){try{await supabase.from('posts').delete().eq('id',post.id).eq('author_id',me.id);}catch{}}
+   status.textContent=error.message||'Não foi possível salvar o arquivo.';
+   try{await refreshCount()}catch{}
+  }finally{picker.disabled=false;picker.value='';button.disabled=false;}
+ });
+}
 async function loadProfilePosts(userId,view=activeProfileView){activeProfileView=view;document.querySelectorAll('[data-profile-view]').forEach(b=>b.classList.toggle('active',b.dataset.profileView===view));const grid=$('profile-posts');grid.innerHTML='<p class="empty">Carregando…</p>';
 if(view==='music'){
  grid.replaceChildren();
@@ -460,7 +512,7 @@ if(view==='music'){
  if(!songs.length)grid.innerHTML='<p class="empty">As músicas publicadas por este artista aparecerão aqui.</p>';
  return;
 }
-let postsQ;if(view==='likes'){const liked=await supabase.from('post_likes').select('post_id').eq('user_id',userId).order('created_at',{ascending:false}).limit(100);if(liked.error)throw liked.error;const ids=(liked.data||[]).map(x=>x.post_id);postsQ=ids.length?await supabase.from('posts').select('id,content,created_at').in('id',ids).eq('status','published'):{data:[],error:null};}else postsQ=await supabase.from('posts').select('id,content,created_at').eq('author_id',userId).eq('status','published').order('created_at',{ascending:false}).limit(60);if(postsQ.error)throw postsQ.error;const data=postsQ.data||[];const ids=data.map(x=>x.id);let media=[];if(ids.length){const q=await supabase.from('post_media').select('post_id,storage_path,media_type,bucket_id').in('post_id',ids).order('sort_order');if(q.error)throw q.error;media=q.data||[]}const visibleMedia=media.filter(m=>view==='videos'?m.media_type==='video':view==='photos'?m.media_type!=='video':true);const urls=await resolveMediaUrls(visibleMedia);const postMusic=await loadPostMusic(supabase,ids);grid.replaceChildren();const mediaByPost=new Map();for(const item of visibleMedia){const list=mediaByPost.get(item.post_id)||[];list.push(item);mediaByPost.set(item.post_id,list)}for(const post of data){const postMedia=mediaByPost.get(post.id)||[];if(!postMedia.length)continue;for(let index=0;index<postMedia.length;index++){const item=postMedia[index],url=urls.get((item.bucket_id||'capital-do-trem-social')+':'+item.storage_path)||'',isVideo=item.media_type==='video';const card=document.createElement('article');card.className='profile-post-card profile-media-tile';const el=document.createElement(isVideo?'video':'img');if(isVideo){el.controls=false;el.muted=true;el.preload='none';el.playsInline=true;el.setAttribute('webkit-playsinline','');el.dataset.mediaSrc=url;}else{el.src=url;el.alt=post.content||'Publicação';}makeProfilePostMediaOpenable(el,isVideo?'video':'image',post.content||(isVideo?'Vídeo da publicação':'Foto da publicação'),buildProfileMediaActions(post,item,index,url));const kind=document.createElement('span');kind.className='profile-media-kind'+(isVideo?' is-video':postMedia.length>1?' is-carousel':'');kind.textContent=isVideo?'▶':postMedia.length>1?'▣':'▧';card.append(el,kind);grid.append(card)}}if(!grid.children.length)grid.innerHTML='<p class="empty">'+(view==='likes'?'As publicações curtidas aparecerão aqui.':view==='videos'?'Seus vídeos publicados aparecerão aqui.':'Suas fotos aparecerão aqui.')+'</p>'}
+let postsQ;if(view==='likes'){const liked=await supabase.from('post_likes').select('post_id').eq('user_id',userId).order('created_at',{ascending:false}).limit(100);if(liked.error)throw liked.error;const ids=(liked.data||[]).map(x=>x.post_id);postsQ=ids.length?await supabase.from('posts').select('id,content,created_at').in('id',ids).eq('status','published'):{data:[],error:null};}else postsQ=await supabase.from('posts').select('id,content,created_at,post_type').eq('author_id',userId).eq('status','published').eq('post_type','profile').order('created_at',{ascending:false}).limit(60);if(postsQ.error)throw postsQ.error;const data=postsQ.data||[];const ids=data.map(x=>x.id);let media=[];if(ids.length){const q=await supabase.from('post_media').select('post_id,storage_path,media_type,bucket_id').in('post_id',ids).order('sort_order');if(q.error)throw q.error;media=q.data||[]}const visibleMedia=media.filter(m=>view==='videos'?m.media_type==='video':view==='photos'?m.media_type!=='video':true);const urls=await resolveMediaUrls(visibleMedia);const postMusic=await loadPostMusic(supabase,ids);grid.replaceChildren();const mediaByPost=new Map();for(const item of visibleMedia){const list=mediaByPost.get(item.post_id)||[];list.push(item);mediaByPost.set(item.post_id,list)}for(const post of data){const postMedia=mediaByPost.get(post.id)||[];if(!postMedia.length)continue;for(let index=0;index<postMedia.length;index++){const item=postMedia[index],url=urls.get((item.bucket_id||'capital-do-trem-social')+':'+item.storage_path)||'',isVideo=item.media_type==='video';const card=document.createElement('article');card.className='profile-post-card profile-media-tile';const el=document.createElement(isVideo?'video':'img');if(isVideo){el.controls=false;el.muted=true;el.preload='none';el.playsInline=true;el.setAttribute('webkit-playsinline','');el.dataset.mediaSrc=url;}else{el.src=url;el.alt=post.content||'Publicação';}makeProfilePostMediaOpenable(el,isVideo?'video':'image',post.content||(isVideo?'Vídeo da publicação':'Foto da publicação'),buildProfileMediaActions(post,item,index,url));const kind=document.createElement('span');kind.className='profile-media-kind'+(isVideo?' is-video':postMedia.length>1?' is-carousel':'');kind.textContent=isVideo?'▶':postMedia.length>1?'▣':'▧';card.append(el,kind);grid.append(card)}}if(!grid.querySelector('.profile-post-card')){const empty=document.createElement('p');empty.className='empty';empty.textContent=view==='likes'?'As publicações curtidas aparecerão aqui.':view==='videos'?'Seus vídeos publicados aparecerão aqui.':'Suas fotos permanentes aparecerão aqui.';grid.append(empty)}if(view==='posts')await renderProfileMediaPublisher(userId,grid)}
 document.querySelectorAll('[data-profile-view]').forEach(b=>b.addEventListener('click',()=>loadProfilePosts(currentProfileUserId||profile?.user_id,b.dataset.profileView).catch(e=>notice('global-status',e.message))));
 async function toggleFollow(target,button){if(!me){notice('global-status','Entre na sua conta para seguir perfis.');return}button.disabled=true;try{const existing=await supabase.from('profile_follows').select('follower_id').eq('follower_id',me.id).eq('followed_id',target).maybeSingle();if(existing.error)throw existing.error;if(existing.data){const r=await supabase.from('profile_follows').delete().eq('follower_id',me.id).eq('followed_id',target);if(r.error)throw r.error;button.textContent='Seguir'}else{const r=await supabase.from('profile_follows').insert({follower_id:me.id,followed_id:target});if(r.error)throw r.error;button.textContent='Seguindo'} }catch(e){notice('global-status',e.message||'Não foi possível atualizar seguidores.')}finally{button.disabled=false}}
 const avatarPicker=$('edit-avatar'),coverPicker=$('edit-cover'),profileCoverPreview=$('profile-cover'),profileAvatarPreview=$('profile-avatar');let avatarPreviewUrl=null,coverPreviewUrl=null;
