@@ -73,10 +73,11 @@ assert.ok(chat.includes('href="./chat-modern.css?v=1"') &&
   chatStyles.includes('#chat-online-profiles'),
   'O FALA UAI precisa carregar o alinhamento compacto do grupo e dos perfis online');
 assert.ok(home.includes('<section id="music-upload-area" class="card music-upload-area" hidden') &&
-  musicUpload.includes('isCurrentUserArtistOrAdmin()') &&
+  musicUpload.includes('isCurrentUserAdmin()') &&
   musicUpload.includes('setUploadVisibility(false)') &&
-  musicUpload.includes('setUploadVisibility(true)'),
-  'O painel de envio musical deve iniciar oculto e só aparecer após validar conta de artista/MC/DJ ou administrador');
+  musicUpload.includes('setUploadVisibility(true)') &&
+  musicUpload.includes('Envios de músicas por MCs e DJs estão temporariamente pausados'),
+  'O painel de envio musical deve iniciar oculto e só aparecer após validar administrador durante a pausa temporária de envios de MCs/DJs');
 assert.ok(musicStyles.includes('#musicas #music-upload-area') &&
   musicStyles.includes('#musicas #published-song-catalog'),
   'A identidade visual nova precisa atingir o painel de envio e o catálogo musical reais');
