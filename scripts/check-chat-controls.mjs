@@ -39,8 +39,8 @@ const checks = [
   ['FALA UAI não mantém diretório por localização nem solicita GPS', !/id="fazer-amigos"/.test(room) && !/chat-friends-directory|chat-friends-distance|chat-friends-search/.test(room) && !/getPublicProfiles\(\)[\s\S]{0,500}não usamos GPS/.test(room)],
 
 
-  ['botão Chat da página inicial abre o FALA UAI', /class=\"nav-chat\" href=\"\.\/bate-papo\.html\"/.test(home)],
-  ['navegação móvel abre o FALA UAI', /label: 'Chat', icon: '💬', href: '\.\/bate-papo\.html'/.test(await read('mobile-bottom-nav.js'))],
+  ['Chat fica fora da navegação principal sem apagar a implementação futura', !home.includes('class="nav-chat"') && !home.includes('mensagens.html?user=') && room.includes("location.replace('./index.html')")],
+  ['navegação móvel mantém Feed, Músicas e Perfil sem item de chat', !/label: 'Chat'/.test(await read('mobile-bottom-nav.js')) && /label: 'Músicas'/.test(await read('mobile-bottom-nav.js')) && /label: 'Perfil'/.test(await read('mobile-bottom-nav.js')) && /label: 'Pesquisa'/.test(await read('mobile-bottom-nav.js'))],
 
   ['atalho PRIVADO não aparece como cartão ou ícone separado', !/data-open-view="private-conversations-shortcut"/.test(room) && !/id="private-conversations-shortcut"/.test(room) && !/<strong>PRIVADO<\/strong>/.test(room)],
   ['bate-papo por assuntos foi retirado e não chama tabela inexistente', !/id="chat-topics"/.test(room) && !/topic-create-form/.test(room) && !/chat-topics\.js/.test(room) && !/discussion_topics/.test(room)],
@@ -67,7 +67,7 @@ const checks = [
   ['mensagens privadas possuem botão de emojis e seletor', /id="private-emoji-toggle"/.test(privateChat) && /id="emoji-tray"[^>]*data-emoji-picker/.test(privateChat)],
   ['mensagens do bate-papo geral usam imagens emoji com fallback', /function appendEmojiText\(/.test(room) && /appendEmojiText\(body,part\)/.test(room)],
   ['conversas privadas e grupo renderizam emojis com suporte visual ampliado', /function appendEmojiText\(/.test(privateChat) && /appendEmojiText\(body,m\.content\|\|''\)/.test(privateChat) && /appendEmojiText\(body,m\.content\|\|''\)/.test(privateChat)],
-  ['service worker inclui os módulos de chat e mensagens privadas', /chat-enhancements\.js/.test(worker) && /emoji-picker\.js/.test(worker) && /mensagens\.html/.test(worker)],
+  ['service worker deixa páginas e módulos de chat fora do pacote de apresentação', !/chat-enhancements\.js/.test(worker) && !/emoji-picker\.js/.test(worker) && !/mensagens\.html/.test(worker)],
   ['aviso compacto de atualização exibe identidade 🚂 e botão vermelho', /🚂 NOVA ATUALIZAÇÃO DISPONÍVEL/.test(await read('update.js')) && /button.textContent='ATUALIZAR'/.test(await read('update.js')) && /background:#ed1c24/.test(await read('update.js'))],
 
   ['seletor mantém campo de mensagem e envio visíveis enquanto aberto', !privateChat.includes('#compose.emoji-open #message,#compose.emoji-open #send,#compose.emoji-open #private-emoji-toggle{display:none}') && !room.includes('.composer.emoji-open #message,.composer.emoji-open #camera-open,.composer.emoji-open #record-audio,.composer.emoji-open #send,.composer.emoji-open .chat-tools{display:none!important}')],

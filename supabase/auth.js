@@ -3,6 +3,9 @@
 // Nunca inserir a chave service_role neste arquivo.
 
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { Capacitor } from '@capacitor/core';
+import { App } from '@capacitor/app';
+import { Browser } from '@capacitor/browser';
 
 const SUPABASE_URL = 'https://zmjxkfjzrbbxyvgkwirv.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_FLbDg6UCePQHb7s0wkywng_J9pNKlsP';
@@ -15,6 +18,34 @@ let quotaBlockedUntil = readQuotaBlockedUntil();
 const nativeFetch = globalThis.fetch.bind(globalThis);
 const QUOTA_COOLDOWN_MS = 15 * 60 * 1000;
 let presenceCleanup = null;
+let nativeOAuthListenerStarted = false;
+const NATIVE_OAUTH_REDIRECT = 'capitaldotrem://auth/callback';
+
+async function completeNativeOAuthUrl(rawUrl) {
+  if (!rawUrl || !rawUrl.startsWith(NATIVE_OAUTH_REDIRECT)) return false;
+  const callback = new URL(rawUrl);
+  const code = callback.searchParams.get('code');
+  if (!code) throw new Error('O Google retornou sem o código de confirmação. Tente entrar novamente.');
+  const { error } = await initSupabase().auth.exchangeCodeForSession(code);
+  if (error) throw error;
+  try { await Browser.close(); } catch {}
+  window.location.replace('./');
+  return true;
+}
+
+function startNativeOAuthListener() {
+  if (nativeOAuthListenerStarted || Capacitor.getPlatform() !== 'android') return;
+  nativeOAuthListenerStarted = true;
+  App.addListener('appUrlOpen', ({ url }) => {
+    completeNativeOAuthUrl(url).catch(error => {
+      console.error('[Capital do Trem] Falha ao concluir retorno Google:', error);
+      window.dispatchEvent(new CustomEvent('capital:auth-error', { detail: { message: error.message || 'Não foi possível concluir o acesso pelo Google.' } }));
+    });
+  });
+  App.getLaunchUrl().then(launch => {
+    if (launch?.url) return completeNativeOAuthUrl(launch.url);
+  }).catch(error => console.error('[Capital do Trem] Não foi possível verificar o link inicial:', error));
+}
 
 export function initSupabase() {
   if (client) return client;
@@ -97,6 +128,7 @@ export function initSupabase() {
     });
   }
 
+  startNativeOAuthListener();
   return client;
 }
 
@@ -137,14 +169,20 @@ export async function signInAccount({ email, password }) {
 
 export async function signInWithGoogleAccount({ redirectTo = 'https://paixaobruno013-web.github.io/capital-do-trem/conta.html' } = {}) {
   const supabase = initSupabase();
+  const native = Capacitor.getPlatform() === 'android';
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: {
-      redirectTo,
+      redirectTo: native ? NATIVE_OAUTH_REDIRECT : redirectTo,
+      skipBrowserRedirect: native,
       queryParams: { prompt: 'select_account' }
     }
   });
   if (error) throw error;
+  if (native) {
+    if (!data?.url) throw new Error('O Google não forneceu o endereço de autenticação.');
+    await Browser.open({ url: data.url });
+  }
   return data;
 }
 
@@ -157,14 +195,20 @@ export async function linkGoogleIdentityToCurrentAccount({ redirectTo = 'https:/
   if (identities.some(identity => identity.provider === 'google')) {
     return { alreadyLinked: true };
   }
+  const native = Capacitor.getPlatform() === 'android';
   const { data, error } = await supabase.auth.linkIdentity({
     provider: 'google',
     options: {
-      redirectTo,
+      redirectTo: native ? NATIVE_OAUTH_REDIRECT : redirectTo,
+      skipBrowserRedirect: native,
       queryParams: { prompt: 'select_account' }
     }
   });
   if (error) throw error;
+  if (native) {
+    if (!data?.url) throw new Error('O Google não forneceu o endereço de autenticação.');
+    await Browser.open({ url: data.url });
+  }
   return data;
 }
 
@@ -622,13 +666,11 @@ export async function uploadMySong({ file, title, artistName, producerName = '',
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError) throw userError;
   if (!user) throw new Error('Entre na sua conta para enviar uma música.');
-  // MCs/DJs enviam para revisão; somente o administrador publica diretamente.
+  // Pausa temporária: somente administradores podem enviar áudio enquanto
+  // o consumo de armazenamento e tráfego é monitorado para a apresentação.
   const isAdmin = await isCurrentUserAdmin();
   if (!isAdmin) {
-    const { data: accountProfile, error: accountError } = await supabase.from('profiles')
-      .select('account_type').eq('user_id', user.id).maybeSingle();
-    if (accountError) throw accountError;
-    if (accountProfile?.account_type !== 'artist') throw new Error('Somente contas Artista / DJ podem publicar músicas.');
+    throw new Error('Envios de músicas por MCs e DJs estão temporariamente pausados. O catálogo existente continua disponível.');
   }
   if (!(file instanceof File)) throw new Error('Selecione um arquivo de áudio.');
   // Alguns seletores de arquivo do Android informam aliases ou MIME genérico.

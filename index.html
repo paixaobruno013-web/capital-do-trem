@@ -2,17 +2,6 @@
 <html lang="pt-BR">
 <head>
 <script>
-/* Se o Android encerrar o WebView ao abrir a câmera, retoma diretamente o bate-papo ao reabrir o app. */
-(()=>{try{
- const key='capitaldotrem_return_to_chat_after_camera';
- const started=Number(localStorage.getItem(key)||0);
- if(started&&Date.now()-started<3*60*1000){
-  localStorage.removeItem(key);
-  location.replace('./bate-papo.html?retorno-camera=1');
- }else if(started)localStorage.removeItem(key);
-}catch(error){}})();
-</script>
-<script>
 /* Retoma a tela de origem antes de montar a abertura quando o Android recria o WebView após o seletor. */
 (()=>{
  const FILE_PICKER_RETURN_KEY='capitaldotrem_file_picker_return_at_v1';
@@ -973,11 +962,7 @@ body.light header.header-has-custom-background::before{
 #home-story-composer.has-selection .home-story-save{bottom:calc(env(safe-area-inset-bottom,0px) + 250px)}
 @media(max-width:390px){.home-story-tools-rail{right:5px;gap:5px}.home-story-tools-rail button{min-width:74px;min-height:36px;padding:5px 7px}.home-story-tools-rail button span{font-size:10px}.home-story-publish-actions{gap:5px}.home-story-publish-actions button{font-size:11px}}
 
-</style><script>
-// Se o Android encerrar o processo enquanto a câmera nativa está aberta, retoma a conversa em vez de reiniciar na página inicial.
-try{const key='capitaldotrem_return_to_chat_after_camera';const started=Number(localStorage.getItem(key)||0);if(started&&Date.now()-started<3*60*1000){localStorage.removeItem(key);location.replace('./bate-papo.html?retorno-camera=1');}}catch(error){}
-</script>
-<link rel="stylesheet" href="./capital-futurista.css?v=7">
+</style><link rel="stylesheet" href="./capital-futurista.css?v=7">
 <link rel="stylesheet" href="./capital-modern-ui.css?v=6">
 <style>.music-upload-area{display:block;margin:0 0 14px;border:1px solid rgba(237,28,36,.42);background:linear-gradient(155deg,#171012,#090909);box-shadow:0 10px 28px rgba(0,0,0,.25)}.music-upload-area .home-section-heading{margin-bottom:10px}.music-upload-area form{display:grid;gap:9px}.music-upload-area form[hidden]{display:none!important}.music-upload-area input[type=file]{display:block;width:100%;min-height:48px;padding:10px;border:1px dashed rgba(237,28,36,.65);border-radius:12px;background:#100d0e;color:#fff}.music-upload-area button[type=submit]{width:100%;min-height:48px;border-radius:13px;font-weight:800;letter-spacing:.02em}.my-uploaded-song{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin:8px 0}.my-uploaded-song-main{min-width:0;flex:1}.my-uploaded-song-main strong{display:block;overflow-wrap:anywhere}.my-uploaded-song-actions{display:flex;gap:7px;flex-wrap:wrap}.my-uploaded-song audio{width:100%;max-width:380px;margin-top:8px}.my-uploaded-song-actions button{min-height:38px;padding:7px 10px}</style><style>
 .music-section-banner{position:relative;display:flex;align-items:center;justify-content:center;width:100%;max-height:230px;min-height:0;margin:0 0 14px;overflow:hidden;border-radius:12px;background:#000}
@@ -1102,7 +1087,6 @@ body:not(.light) header::before,body.light header::before{background-image:linea
 <p id="connection-status" class="connection-status" role="status" aria-live="polite" hidden></p>
 <nav id="nav" aria-label="Navegação principal">
 <button class="active" data-page="inicio" aria-controls="inicio" aria-current="page">⌂ Feed</button>
-<a class="nav-chat" href="./bate-papo.html" aria-label="Abrir FALA UAI">💬 Chat</a>
 <button data-page="musicas" aria-controls="musicas">♫ Músicas</button>
 <button data-page="pesquisa" aria-controls="pesquisa">⌕ Pesquisa</button>
 
@@ -1151,7 +1135,7 @@ body:not(.light) header::before,body.light header::before{background-image:linea
 <div class="home-youtube-grid" aria-live="polite"></div>
 </section>
 <div class="home-shortcuts reference-shortcuts" aria-label="Atalhos principais"><button type="button" data-go="musicas"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="music-note-stem" d="M10 17V5.2L21 3v12"/><circle cx="7" cy="18" r="3.2"/><circle cx="18" cy="16" r="3.2"/></svg>Músicas</button><button type="button" data-go="artistas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v3h4v3a5 5 0 0 1-5 5 5 5 0 0 1-3 2.8V20h5v2H6v-2h5v-3.2A5 5 0 0 1 8 14a5 5 0 0 1-5-5V6h4V3zm10 5v4a3 3 0 0 0 2-3V8h-2zM5 8v1a3 3 0 0 0 2 3V8H5z"/></svg>Ranking</button><a href="./conta.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.5-2-3.5-2.4 1a7.8 7.8 0 0 0-1.7-1L15 3H9l-.4 3a7.8 7.8 0 0 0-1.7 1l-2.4-1-2 3.5 2 1.5a7.8 7.8 0 0 0 0 2l-2 1.5 2 3.5 2.4-1a7.8 7.8 0 0 0 1.7 1L9 21h6l.4-3a7.8 7.8 0 0 0 1.7-1l2.4 1 2-3.5-2.1-1.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>Configurações</a></div></section>
-<!-- Interface principal com Feed, Chat, Músicas, Pesquisa de pessoas e Perfil. -->
+<!-- Interface principal com Feed, Músicas, Pesquisa de pessoas e Perfil. -->
 <section class="page" id="musicas">
 <div class="music-brandbar" aria-label="Capital do Trem ao vivo"><strong>CAPITAL DO TREM</strong><span><i aria-hidden="true"></i> AO VIVO</span></div>
 <p class="music-tagline">Seu universo do Funk. Sua comunidade. Seu som.</p>
@@ -1237,7 +1221,7 @@ body:not(.light) header::before,body.light header::before{background-image:linea
  <button id="research-go-music" class="btn alt" type="button" style="margin-top:12px">♫ Buscar músicas no catálogo</button>
  </section>
 </section>
-<section class="page" id="amigos"><div class="card"><h2>🤝 Fazer amigos</h2><p class="muted">A área Fazer Amigos agora fica logo abaixo do bate-papo Fala Trem, para facilitar o acesso à comunidade.</p><a class="btn" href="./bate-papo.html#fazer-amigos">Abrir Fazer Amigos no Koe Fala Tu</a></div></section>
+
 <section class="page" id="social"><div class="card"><h2>❤️ Ação social</h2><p>Um espaço para divulgar campanhas solidárias, arrecadações e iniciativas comunitárias.</p><p class="muted">As campanhas oficiais serão publicadas após implantação de moderação e canal administrativo. Para sugerir uma ação, envie uma apresentação com objetivo, responsável, data e local.</p><a class="btn instagram-button" href="https://www.instagram.com/capital.do.trem" target="_blank" rel="noopener">Apresentar uma ação social</a></div></section>
 <section class="page" id="artistas">
 <div class="card"><h2>🎤 Artistas do Capital</h2></section>
@@ -1810,7 +1794,7 @@ function readOfflineJson(key,fallback=[]){
   const api=await import('./supabase/auth.js');api.initSupabase();
   const playerModule=await import('./capital-music-player.js');
   const session=await api.getCurrentSession().catch(()=>null);
-  const musicPlayer=playerModule.createCapitalMusicPlayer('capital-music-player',{showPlaylists:true,onPlay:song=>{if(session)api.recordSongPlay(song.id).catch(()=>{});const index=songs.findIndex(item=>item.id===song?.id);if(index>=0)setTimeout(()=>cacheOfflineSongsInBackground(songs.slice(index,index+3),3),900);},onRefreshAudio:song=>api.getSongPlaybackUrl(song.id)});window.capitalMusicPlayer=musicPlayer;
+  const musicPlayer=playerModule.createCapitalMusicPlayer('capital-music-player',{showPlaylists:true,onPlay:song=>{if(session)api.recordSongPlay(song.id).catch(()=>{});},onRefreshAudio:song=>api.getSongPlaybackUrl(song.id)});window.capitalMusicPlayer=musicPlayer;
   let songs=[];
   try{
    songs=await api.getPublishedSongs();
@@ -1838,7 +1822,7 @@ function readOfflineJson(key,fallback=[]){
      playlistList.replaceChildren();
      if(!userPlaylists.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Entre na sua conta e carregue suas playlists enquanto estiver online.';playlistList.append(empty);}
     }
-    if(playlistStatus&&userPlaylists.length)playlistStatus.textContent='Modo offline: playlists guardadas aqui. O player vai usar as faixas que conseguiu preparar automaticamente.';
+    if(playlistStatus&&userPlaylists.length)playlistStatus.textContent='Modo offline: suas playlists ficam guardadas aqui. Para ouvir sem internet, use “Guardar para ouvir offline” nas músicas desejadas.';
     return;
    }
    try{
@@ -1857,7 +1841,7 @@ function readOfflineJson(key,fallback=[]){
     const name=document.createElement('strong');name.textContent=playlist.name;
     const count=document.createElement('span');count.className='muted';count.textContent=(playlist.songs?.length||0)+' faixa(s)';
     const actions=document.createElement('div');actions.className='social';
-    const playList=document.createElement('button');playList.type='button';playList.className='btn alt';playList.textContent='▶ Ouvir playlist';playList.addEventListener('click',()=>{const playlistSongs=(playlist.songs||[]).map(entry=>songs.find(song=>song.id===entry.song_id)).filter(Boolean);if(navigator.onLine)setTimeout(()=>cacheOfflineSongsInBackground(playlistSongs,6),900);musicPlayer.setPlaylists(userPlaylists);const picker=document.querySelector('#capital-music-player .ct-player-playlist');if(picker){picker.value=playlist.id;picker.dispatchEvent(new Event('change'));}document.getElementById('capital-music-player')?.scrollIntoView({behavior:'smooth',block:'center'});});
+    const playList=document.createElement('button');playList.type='button';playList.className='btn alt';playList.textContent='▶ Ouvir playlist';playList.addEventListener('click',()=>{musicPlayer.setPlaylists(userPlaylists);const picker=document.querySelector('#capital-music-player .ct-player-playlist');if(picker){picker.value=playlist.id;picker.dispatchEvent(new Event('change'));}document.getElementById('capital-music-player')?.scrollIntoView({behavior:'smooth',block:'center'});});
     const rename=document.createElement('button');rename.type='button';rename.className='btn alt';rename.textContent='✏️ Renomear';rename.addEventListener('click',async()=>{const value=prompt('Novo nome da playlist:',playlist.name);if(value===null)return;try{await api.renameMyPlaylist(playlist.id,value);await refreshPlaylists();}catch(error){if(playlistStatus)playlistStatus.textContent=error.message||'Não foi possível renomear a playlist.';}});
     const remove=document.createElement('button');remove.type='button';remove.className='btn alt';remove.textContent='Excluir';remove.classList.add('music-action-button','music-delete-button');remove.addEventListener('click',async()=>{if(!confirm('Excluir a playlist “'+playlist.name+'”? As músicas originais não serão apagadas.'))return;try{await api.deleteMyPlaylist(playlist.id);await refreshPlaylists();}catch(error){if(playlistStatus)playlistStatus.textContent=error.message||'Não foi possível excluir a playlist.';}});
     actions.append(playList,rename,remove);row.append(name,count,actions);
@@ -1920,7 +1904,7 @@ function readOfflineJson(key,fallback=[]){
   const searchInput=document.getElementById('song-catalog-search');
   const countLabel=document.getElementById('song-catalog-count');
   if(session)renderMusicLibrary();
-  musicPlayer.setCatalog(songs);if(navigator.onLine)setTimeout(()=>cacheOfflineSongsInBackground(songs,2),1800);
+  musicPlayer.setCatalog(songs);
   if(!songs.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='As músicas publicadas pela comunidade aparecerão aqui.';container.append(empty);return;}
   for(const song of songs){
    const card=document.createElement('article');card.className='item music-track-row';card.style.margin='10px 0';card.dataset.songId=song.id;songCards.set(song.id,card);card.dataset.searchText=[song.title,song.artist_name,song.description].filter(Boolean).join(' ').toLocaleLowerCase('pt-BR');
@@ -2063,7 +2047,9 @@ function readOfflineJson(key,fallback=[]){
   const BRANDING_CACHE_KEY='capitaldotrem_public_branding_cache_v1';
   let cachedBranding=null;
   try{const saved=localStorage.getItem(BRANDING_CACHE_KEY);if(saved){const parsed=JSON.parse(saved);if(parsed&&typeof parsed==='object')cachedBranding=parsed;}}catch{}
-  const skipOpeningAfterFilePicker=document.documentElement.classList.contains('intro-smoke-skip');
+  // A abertura em vídeo/imagem foi removida desta versão para reduzir espera e consumo de dados.
+  // Mantém a tela principal imediata em Android e iPhone Safari.
+  const skipOpeningAfterFilePicker=true;
   const openingScreenAtBoot=document.getElementById('intro-smoke');
   if(skipOpeningAfterFilePicker){openingScreenAtBoot?.remove();}
   else if(openingScreenAtBoot){openingScreenAtBoot.classList.add('custom-opening-screen');document.documentElement.classList.remove('intro-brand-pending');}
@@ -2578,8 +2564,7 @@ document.querySelectorAll('.home-youtube-load[data-youtube-id]').forEach(button=
     if(!me)return;follow.disabled=true;
     try{const supabase=(await import('./supabase/auth.js')).initSupabase();if(following.has(profile.user_id)){const {error}=await supabase.from('profile_follows').delete().eq('follower_id',me.id).eq('followed_id',profile.user_id);if(error)throw error;following.delete(profile.user_id);follow.textContent='Seguir';}else{const {error}=await supabase.from('profile_follows').insert({follower_id:me.id,followed_id:profile.user_id});if(error)throw error;following.add(profile.user_id);follow.textContent='Seguindo';}}catch(error){status.textContent='Não foi possível atualizar o seguimento. Tente novamente.';}finally{follow.disabled=false;}
    });
-   const chat=document.createElement('a');chat.className='btn primary';chat.href='./mensagens.html?user='+encodeURIComponent(profile.user_id);chat.textContent='💬 Conversar';
-   actions.append(follow,chat);row.append(avatar,copy,actions);results.append(row);
+   actions.append(follow);row.append(avatar,copy,actions);results.append(row);
   }
  }
  navButton.addEventListener('click',loadProfiles);

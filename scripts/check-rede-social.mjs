@@ -22,7 +22,7 @@ const checks=[
 [html.includes('.profile-post-card')&&html.includes('.profile-post-caption'),'Cartões de publicações do perfil têm estilo próprio'],
 [js.includes('capital-do-trem-social')&&js.includes("bucket_id:'capital-do-trem-social'")&&js.includes('50*1024*1024')&&js.includes('10*1024*1024'),'Upload social usa bucket privado e limites por tipo'],
 [js.includes('createSignedUrls')&&js.includes('resolveMediaUrls')&&js.includes('bucket_id'),'Feed, perfil e mural geram URLs assinadas do bucket correto'],
-[html.includes('./mobile-bottom-nav.js')&&nav.includes("href: './bate-papo.html'")&&html.includes('id="eventos"')&&html.includes('./index.html#eventos'),'Chat permanece na barra inferior e a área de eventos continua acessível sem atalho superior'],
+[html.includes('./mobile-bottom-nav.js')&&!nav.includes("label: 'Chat'")&&nav.includes("label: 'Perfil'")&&nav.includes("label: 'Músicas'")&&nav.includes("label: 'Pesquisa'")&&html.includes('id="eventos"')&&html.includes('./index.html#eventos'),'Chat fica fora da barra de apresentação; a área de eventos permanece acessível sem atalho superior'],
 [js.includes('song-preview-button')&&js.includes('musicPlayer.playSong(song)')&&js.includes('Ouvir no player 3D'),'Músicas usam o player 3D compartilhado'],
 [js.includes('createCapitalMusicPlayer')&&js.includes('capital-music-player.js'),'Catálogo mantém apenas um player ativo entre as músicas'],
 [html.includes('#feed-list .post-media')&&html.includes('aspect-ratio:1/1')&&html.includes('object-fit:cover'),'Feed apresenta fotos e vídeos em prévia quadrada']

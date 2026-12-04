@@ -25,7 +25,7 @@ assert.match(html, /getOfflineMusic\(cachedSong\.id\)/, 'o catálogo offline dev
 assert.match(html, /audio_url:URL\.createObjectURL\(saved\.blob\)/, 'o player deve receber a URL local do áudio guardado');
 assert.match(html, /musicPlayer\.setCatalog\(songs\)/, 'o catálogo local deve alimentar o player e a fila da playlist');
 assert.match(html, /userPlaylists=readOfflineJson\(OFFLINE_MUSIC_PLAYLISTS_KEY,\[\]\)/, 'playlists locais devem carregar mesmo sem sessão de rede');
-assert.match(html, /O player vai usar as faixas que conseguiu preparar automaticamente/, 'a interface deve explicar o cache automático');
+assert.doesNotMatch(html, /O player vai usar as faixas que conseguiu preparar automaticamente/, 'a interface não deve prometer preparação automática de faixas');
 assert.match(player, /const songs=\(selected\?\.songs\|\|\[\]\)\.map\(entry=>catalog\.find\(song=>song\.id===entry\.song_id\)\)\.filter\(Boolean\)/, 'a playlist deve montar a fila a partir do catálogo local disponível');
 
 assert.match(html, /OFFLINE_MUSIC_MAX_BYTES=120\*1024\*1024/, 'cache automático deve ter limite de 120 MB');
@@ -33,11 +33,11 @@ assert.match(html, /OFFLINE_MUSIC_MAX_TRACK_BYTES=25\*1024\*1024/, 'faixas muito
 assert.match(html, /OFFLINE_MUSIC_MAX_TRACKS=12/, 'cache automático deve limitar a quantidade de faixas');
 assert.match(html, /async function cacheOfflineSong\(song\)/, 'deve existir cache automático de faixas');
 assert.match(html, /fetch\(song\.audio_url,\{cache:'no-store'\}\)/, 'o áudio deve ser armazenado enquanto houver conexão');
-assert.match(html, /cacheOfflineSongsInBackground\(songs,2\)/, 'as primeiras músicas devem ser preparadas em segundo plano');
-assert.match(html, /cacheOfflineSongsInBackground\(songs\.slice\(index,index\+3\),3\)/, 'a música atual e as próximas faixas devem ser preparadas automaticamente');
-assert.match(html, /cacheOfflineSongsInBackground\(playlistSongs,6\)/, 'a playlist escolhida deve preparar até seis faixas automaticamente');
+assert.doesNotMatch(html, /cacheOfflineSongsInBackground\(songs,2\)/, 'o catálogo não deve baixar músicas automaticamente ao abrir');
+assert.doesNotMatch(html, /cacheOfflineSongsInBackground\(songs\.slice\(index,index\+3\),3\)/, 'tocar uma faixa não deve iniciar downloads automáticos em segundo plano');
+assert.doesNotMatch(html, /cacheOfflineSongsInBackground\(playlistSongs,6\)/, 'abrir uma playlist não deve iniciar downloads automáticos em segundo plano');
 assert.match(html, /while\(\(total\+blob\.size>OFFLINE_MUSIC_MAX_BYTES\|\|count>=OFFLINE_MUSIC_MAX_TRACKS\)/, 'o cache deve remover faixas antigas ao atingir o limite');
 
 assert.match(html, /window\.addEventListener\('offline',async\(\)=>\{[\s\S]*?getOfflineMusic\(song\.id\)[\s\S]*?musicPlayer\.setQueue\(/, 'ao perder a conexão, o player deve montar uma fila com as faixas locais');
-assert.match(html, /O player vai usar as faixas que conseguiu preparar automaticamente/, 'a interface deve explicar o cache automático');
+assert.doesNotMatch(html, /O player vai usar as faixas que conseguiu preparar automaticamente/, 'a interface não deve prometer preparação automática de faixas');
 console.log('Offline, playlists e cache automático: 22/22 verificações aprovadas.');

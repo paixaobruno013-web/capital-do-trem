@@ -41,6 +41,12 @@ jobs:
           node --input-type=module --check < capital-ai.js
           node scripts/check-ai-command-center.mjs
           npx tsc --noEmit --target ES2022 --module ESNext --lib ES2022,DOM --skipLibCheck supabase/functions/capital-ai-assistant/index.ts
+      - name: Verificar retorno nativo do Google OAuth Android
+        run: node scripts/check-google-native-oauth.mjs
+      - name: Verificar Stories somente pela galeria e retorno Google
+        run: |
+          node scripts/check-story-video-recording.mjs
+          node scripts/check-google-oauth-return.mjs
       - name: Verificar fluxos prioritários de publicação
         run: |
           node --check home-story-composer.js
@@ -60,10 +66,12 @@ jobs:
         run: node scripts/check-personal-area-covers.mjs
       - name: Verificar sintaxe do módulo Supabase
         run: node --input-type=module --check < supabase/auth.js
-      - name: Verificar sintaxe e presença do gravador de áudio do chat
+      - name: Verificar código preservado do chat fora do pacote de apresentação
         run: |
           node --check chat-enhancements.js
-          test -s www/chat-enhancements.js
+          test ! -e www/chat-enhancements.js
+          test -s bate-papo.html
+          test -s mensagens.html
           grep -q 'audio/x-m4a' supabase/auth.js
       - name: Verificar sintaxe dos scripts das páginas
         run: node scripts/check-inline-scripts.mjs
@@ -99,9 +107,12 @@ jobs:
           node scripts/check-intro-opening.mjs
       - name: Conferir proteção e segurança do banco
         run: |
-          grep -q 'create policy "songs_insert_artist_pending_or_admin"' supabase/schema.sql
+          grep -q 'create policy "songs_insert_admin_only"' supabase/schema.sql
           grep -q 'create policy "songs_insert_artist_pending_or_admin"' supabase/migrations/20261124130936_admin_approval_for_artist_songs.sql
-          grep -q 'create policy "audio_upload_artist_own_folder_or_admin"' supabase/schema.sql
+          grep -q 'drop policy if exists "require_registered_user" on public.songs' supabase/migrations/20261204150000_pause_artist_music_uploads_for_presentation.sql
+          grep -q 'create policy "songs_insert_admin_only"' supabase/migrations/20261204150000_pause_artist_music_uploads_for_presentation.sql
+          grep -q 'create policy "audio_upload_admin_only"' supabase/migrations/20261204150000_pause_artist_music_uploads_for_presentation.sql
+          grep -q 'create policy "audio_upload_admin_only"' supabase/schema.sql
           grep -q 'producer_name text not null default' supabase/schema.sql
           grep -q 'video/quicktime' supabase/schema.sql
           grep -q "video/quicktime':'mov'" supabase/auth.js
@@ -250,8 +261,10 @@ jobs:
             echo "ERRO: política de privacidade contém informação desatualizada sobre cadastro."
             exit 1
           fi
-          test -s www/bate-papo.html
-          test -s www/mensagens.html
+          test ! -e www/bate-papo.html
+          test ! -e www/mensagens.html
+          test -s bate-papo.html
+          test -s mensagens.html
           test -s www/diagnostico.html
           test -s www/supabase/auth.js
           test -s supabase/schema.sql

@@ -33,10 +33,10 @@ for (const [html, token] of [
 
 assert.ok(prepare.includes("'capital-modern-ui.css'"),
   'A folha visual precisa ser copiada para o pacote www/Android/iOS');
-assert.ok(prepare.includes("'chat-modern.css'") && prepare.includes("'capital-futurista.css'"),
-  'Os estilos específicos do chat e de Músicas precisam entrar no pacote www/Android/iOS');
-assert.ok(sw.includes("'./chat-modern.css'") && sw.includes("'./capital-futurista.css'"),
-  'Os estilos específicos do chat e de Músicas precisam estar no cache complementar do PWA');
+assert.ok(!prepare.includes("'chat-modern.css'") && prepare.includes("'capital-futurista.css'"),
+  'A apresentação deve manter o estilo musical e deixar o estilo exclusivo do chat fora do pacote');
+assert.ok(!sw.includes("'./chat-modern.css'") && sw.includes("'./capital-futurista.css'"),
+  'O cache PWA deve manter o estilo musical e deixar o estilo exclusivo do chat fora do pacote');
 assert.ok(home.includes('class="home-social-access"') && home.includes('https://www.youtube.com/@capitaldotrem') && home.includes('https://www.instagram.com/capital.do.trem/'),
   'A tela inicial precisa exibir os acessos oficiais ao YouTube e Instagram');
 const profile = read('../rede.html');
@@ -73,10 +73,11 @@ assert.ok(chat.includes('href="./chat-modern.css?v=1"') &&
   chatStyles.includes('#chat-online-profiles'),
   'O FALA UAI precisa carregar o alinhamento compacto do grupo e dos perfis online');
 assert.ok(home.includes('<section id="music-upload-area" class="card music-upload-area" hidden') &&
-  musicUpload.includes('isCurrentUserArtistOrAdmin()') &&
+  musicUpload.includes('isCurrentUserAdmin()') &&
   musicUpload.includes('setUploadVisibility(false)') &&
-  musicUpload.includes('setUploadVisibility(true)'),
-  'O painel de envio musical deve iniciar oculto e só aparecer após validar conta de artista/MC/DJ ou administrador');
+  musicUpload.includes('setUploadVisibility(true)') &&
+  musicUpload.includes('Envios de músicas por MCs e DJs estão temporariamente pausados'),
+  'O painel de envio musical deve iniciar oculto e só aparecer após validar administrador durante a pausa temporária de envios de MCs/DJs');
 assert.ok(musicStyles.includes('#musicas #music-upload-area') &&
   musicStyles.includes('#musicas #published-song-catalog'),
   'A identidade visual nova precisa atingir o painel de envio e o catálogo musical reais');

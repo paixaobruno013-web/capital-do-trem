@@ -1,4 +1,4 @@
-import { getCurrentSession, isCurrentUserArtistOrAdmin, bootstrapFirstAdmin, uploadMySong, watchAuthChanges } from './supabase/auth.js';
+import { getCurrentSession, isCurrentUserAdmin, bootstrapFirstAdmin, uploadMySong, watchAuthChanges } from './supabase/auth.js';
 
 const $ = id => document.getElementById(id);
 const form = $('music-upload-form');
@@ -62,11 +62,11 @@ if (form && access && status && fileInput && submit) {
           bootstrapError = error;
         }
       }
-      const allowed = await withAccessTimeout(isCurrentUserArtistOrAdmin(), 'A verificação de permissões demorou mais que o esperado. Atualize a página e tente novamente.');
+      const allowed = await withAccessTimeout(isCurrentUserAdmin(), 'A verificação administrativa demorou mais que o esperado. Atualize a página e tente novamente.');
       if (!allowed) {
         access.textContent = isOwner
           ? 'A conta proprietária ainda não recebeu a permissão administrativa. É necessário aplicar a atualização de permissões no Supabase e tocar em “Verificar acesso novamente”.'
-          : 'A conta conectada ainda não foi reconhecida como Administrador ou Artista / MC / DJ. O envio permanece protegido; confira o tipo da conta e tente verificar novamente.';
+          : 'Envios de músicas por MCs e DJs estão temporariamente pausados para proteger o catálogo. As músicas já publicadas continuam disponíveis.';
         if (bootstrapError) console.warn('Bootstrap administrativo ainda não confirmado.', bootstrapError);
         retry.hidden = false;
         return;

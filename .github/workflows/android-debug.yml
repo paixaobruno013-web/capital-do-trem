@@ -36,6 +36,8 @@ jobs:
         run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
       - name: Instalar dependências web e Capacitor
         run: npm install
+      - name: Verificar retorno nativo do Google OAuth
+        run: node scripts/check-google-native-oauth.mjs
       - name: Verificar catálogo, player, playlists e envio de músicas
         run: node scripts/check-music-experience.mjs
       - name: Verificar alertas de conexão e reprodução de playlists offline
