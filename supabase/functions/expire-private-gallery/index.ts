@@ -64,7 +64,27 @@ Deno.serve(async (req: Request) => {
     if (ids.length < 100) break;
   }
 
-  return new Response(JSON.stringify({ ok: true, deleted, expiredFeedPosts, checked_at: new Date().toISOString() }), {
+  let expiredStories = 0;
+  for (const table of ["user_stories", "admin_stories"] as const) {
+    for (let batch = 0; batch < 10; batch++) {
+      const { data: stories, error: storiesError } = await admin.from(table)
+        .select("id,media_path").lte("expires_at", new Date().toISOString())
+        .order("expires_at", { ascending: true }).limit(100);
+      if (storiesError) return new Response(JSON.stringify({ error: storiesError.message, deleted, expiredFeedPosts, expiredStories }), { status: 500, headers: { ...cors, "Content-Type": "application/json" } });
+      if (!stories?.length) break;
+      const paths = stories.map((story) => story.media_path).filter((path): path is string => Boolean(path));
+      if (paths.length) {
+        const { error: removeError } = await admin.storage.from("capital-do-trem-media").remove(paths);
+        if (removeError) return new Response(JSON.stringify({ error: removeError.message, deleted, expiredFeedPosts, expiredStories }), { status: 500, headers: { ...cors, "Content-Type": "application/json" } });
+      }
+      const { error: deleteError } = await admin.from(table).delete().in("id", stories.map((story) => story.id));
+      if (deleteError) return new Response(JSON.stringify({ error: deleteError.message, deleted, expiredFeedPosts, expiredStories }), { status: 500, headers: { ...cors, "Content-Type": "application/json" } });
+      expiredStories += stories.length;
+      if (stories.length < 100) break;
+    }
+  }
+
+  return new Response(JSON.stringify({ ok: true, deleted, expiredFeedPosts, expiredStories, checked_at: new Date().toISOString() }), {
     status: 200, headers: { ...cors, "Content-Type": "application/json" }
   });
 });
