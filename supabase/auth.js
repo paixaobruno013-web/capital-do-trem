@@ -59,7 +59,10 @@ export async function getCachedPublishedMediaUrls(bucket, paths, expiresIn = 60 
     }
   }
 
-  const validEntries = Object.entries(cache)
+  // Mescla novamente com o cache atual antes de gravar, evitando que duas
+  // telas carregadas ao mesmo tempo sobrescrevam os links uma da outra.
+  const mergedCache = { ...readPublishedSignedUrlCache(), ...cache };
+  const validEntries = Object.entries(mergedCache)
     .filter(([, entry]) => entry?.url && Number(entry.expiresAt) > now + 30000)
     .sort((a, b) => Number(a[1].expiresAt) - Number(b[1].expiresAt))
     .slice(-300);
