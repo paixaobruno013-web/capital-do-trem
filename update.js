@@ -102,6 +102,10 @@
   if(confirmedOffline||connectionDebounceTimer)return;
   connectionDebounceTimer=window.setTimeout(()=>{
    connectionDebounceTimer=null;
+   // Uma falha isolada no endpoint durante a abertura não significa que o
+   // aparelho esteja offline. Exige duas sondagens falhas; o evento offline
+   // nativo do aparelho continua sendo suficiente após os mesmos 13 segundos.
+   if(navigator.onLine&&consecutiveProbeFailures<2)return;
    confirmedOffline=true;
    displayOffline();
    scheduleConnectionProbe();
@@ -194,15 +198,17 @@
    lastProbeAt=Date.now();
    backendStatus=response.status;
    backendRestricted=false;
-   const wasOffline=document.documentElement.classList.contains('app-offline')||lastProbeOnline===false;
+   const wasOffline=confirmedOffline||document.documentElement.classList.contains('app-offline')||lastProbeOnline===false;
    consecutiveProbeFailures=0;lastProbeOnline=true;
    if(wasOffline)showOnline();else{clearTimeout(connectionDebounceTimer);connectionDebounceTimer=null;markOnline();}
   }catch(error){
    lastProbeAt=Date.now();
    backendRestricted=false;backendStatus=null;
    consecutiveProbeFailures++;
-   if(!navigator.onLine||consecutiveProbeFailures>=1||document.documentElement.classList.contains('app-offline')){
-    lastProbeOnline=false;
+   lastProbeOnline=false;
+   // Uma única falha HTTP/rede pode ser transitória (especialmente ao abrir
+   // o app). O monitor só inicia a confirmação offline após duas falhas.
+   if(!navigator.onLine||consecutiveProbeFailures>=2||document.documentElement.classList.contains('app-offline')){
     showOffline();
    }
   }finally{
