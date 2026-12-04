@@ -45,6 +45,8 @@ assert.match(update, /else resumeConnectionMonitor\(\)/, 'retorno ao primeiro pl
 assert.match(update, /window\.addEventListener\('offline',showOffline\)/, 'evento offline do aparelho deve iniciar a confirmação automática de 13 segundos');
 assert.match(update, /connectionDebounceTimer=window\.setTimeout\(\(\)=>\{[\s\S]*?\},13000\)/, 'alerta offline só dispara após 13 segundos contínuos sem internet');
 assert.match(update, /window\.addEventListener\('online',\(\)=>window\.setTimeout\(resumeConnectionMonitor,300\)\)/, 'evento online deve confirmar a conexão assim que a rede voltar');
+assert.doesNotMatch(await readFile('index.html', 'utf8'), /updateConnectionStatus|connectionStatus\.textContent/, 'a página inicial não pode manter um segundo alerta baseado apenas em navigator.onLine');
+assert.match(update, /connectivitycheck\.gstatic\.com\/generate_204/, 'o Android deve usar o endpoint público de verificação de conectividade');
 
 console.log('Monitoramento local de falhas e painel de diagnóstico verificados.');
 
