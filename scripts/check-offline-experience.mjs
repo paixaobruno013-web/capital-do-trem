@@ -1,15 +1,21 @@
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
-const [update, html, player] = await Promise.all([
+const [update, html, player, endpoint, serviceWorker] = await Promise.all([
   readFile('update.js', 'utf8'),
   readFile('index.html', 'utf8'),
-  readFile('capital-music-player.js', 'utf8')
+  readFile('capital-music-player.js', 'utf8'),
+  readFile('connection-check.txt', 'utf8'),
+  readFile('sw.js', 'utf8')
 ]);
 
 assert.match(update, /connectionDebounceTimer=window\.setTimeout\([\s\S]*?\},13000\)/, 'alerta offline deve aguardar 13 segundos contínuos');
 assert.match(update, /backendRestricted\?900000:\(connectionDebounceTimer\|\|confirmedOffline\)\?5000:\(lowPowerMode\(\)\?45000:10000\)/, 'monitoramento reduz sondagens quando o backend está restrito, em economia de bateria/dados e durante queda/recuperação');
 assert.match(update, /method:'GET',mode:'same-origin',cache:'no-store'/, 'a verificação deve usar endpoint dedicado, GET sem cache e não depender do Supabase');
+assert.match(update, /if\(!response\.ok\)throw new Error\('Endpoint de conexão indisponível: HTTP '\+response\.status\)/, 'respostas HTTP de erro não podem ser confundidas com internet ativa');
+assert.match(update, /probeBody\.trim\(\)!=='ok'/, 'a verificação deve validar o conteúdo exato do endpoint dedicado');
+assert.equal(endpoint.trim(), 'ok', 'o endpoint de conexão deve responder com o marcador esperado');
+assert.match(serviceWorker, /if\(event\.request\.headers\.has\('Authorization'\)\|\|url\.search\)return/, 'a sondagem com parâmetro único deve passar diretamente pela rede, sem cache do Service Worker');
 assert.match(update, /else window\.setTimeout\(addTrainAlert,0\)/, 'a inicialização do alerta deve aguardar o monitor para evitar corrida no Android');
 assert.match(update, /function showOnline\(\)[\s\S]*?displayOnline\(\);/, 'alerta online deve disparar imediatamente ao detectar o retorno');
 assert.match(update, /nativeHaptics\.vibrate\(\{duration:450\}\)[\s\S]*?navigator\.vibrate\(\[160,90,160\]\)[\s\S]*?if\(audioUnlocked\)playTrainHorn\(\)/, 'alerta online deve oferecer vibração e corneta quando o áudio estiver liberado');
