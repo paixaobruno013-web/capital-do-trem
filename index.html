@@ -2047,7 +2047,9 @@ function readOfflineJson(key,fallback=[]){
   const BRANDING_CACHE_KEY='capitaldotrem_public_branding_cache_v1';
   let cachedBranding=null;
   try{const saved=localStorage.getItem(BRANDING_CACHE_KEY);if(saved){const parsed=JSON.parse(saved);if(parsed&&typeof parsed==='object')cachedBranding=parsed;}}catch{}
-  const skipOpeningAfterFilePicker=document.documentElement.classList.contains('intro-smoke-skip');
+  // A abertura em vídeo/imagem foi removida desta versão para reduzir espera e consumo de dados.
+  // Mantém a tela principal imediata em Android e iPhone Safari.
+  const skipOpeningAfterFilePicker=true;
   const openingScreenAtBoot=document.getElementById('intro-smoke');
   if(skipOpeningAfterFilePicker){openingScreenAtBoot?.remove();}
   else if(openingScreenAtBoot){openingScreenAtBoot.classList.add('custom-opening-screen');document.documentElement.classList.remove('intro-brand-pending');}
