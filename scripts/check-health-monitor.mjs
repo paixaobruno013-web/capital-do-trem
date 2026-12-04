@@ -29,14 +29,9 @@ assert.match(diagnostic, /Exportar relatório/, 'diagnóstico deve permitir expo
 assert.match(diagnostic, /clearIncidents/, 'diagnóstico deve permitir limpar histórico');
 assert.match(update, /item\.kind==='javascript'\|\|item\.kind==='promise'/, 'tarefas longas e falhas de recursos não devem disparar falso alerta de instabilidade');
 assert.match(update, /duplicate\|\|recoveryShown/, 'erros repetidos em sequência devem ser deduplicados no alerta');
-assert.match(update, /const QUOTA_BLOCK_KEY='capitaldotrem_supabase_quota_blocked_until_v1'/);
-assert.match(update, /readQuotaBlockedUntil\(\)>Date\.now\(\)/, 'bloqueio de quota deve persistir entre recargas');
-assert.match(update, /localStorage\.setItem\(QUOTA_BLOCK_KEY,String\(Date\.now\(\)\+15\*60\*1000\)\)/);
-assert.match(update, /localStorage\.removeItem\(QUOTA_BLOCK_KEY\)/, 'o bloqueio persistente deve ser removido quando o backend voltar');
-assert.match(update, /backendRestricted&&Date\.now\(\)-lastProbeAt<900000/, 'backend restrito deve limitar sondagens repetidas por quinze minutos');
-assert.match(update, /backendRestricted=!response\.ok/, 'respostas HTTP do Supabase devem ser separadas de falhas de internet');
-assert.match(update, /const delay=backendRestricted\?900000:\(connectionDebounceTimer\|\|confirmedOffline\)\?5000:\(lowPowerMode\(\)\?45000:60000\)/, 'monitor deve reduzir consultas e tratar restrição do backend separadamente');
-assert.match(update, /backendStatus=response\.status/, 'diagnóstico deve registrar o status HTTP do backend');
+assert.match(update, /const delay=\(connectionDebounceTimer\|\|confirmedOffline\)\?5000:\(lowPowerMode\(\)\?45000:60000\)/, 'monitor deve reduzir sondagens durante queda e economia de bateria');
+assert.match(update, /method:'HEAD',mode:'same-origin',cache:'no-store'/, 'a conexão deve ser confirmada pelo endereço do app sem depender do Supabase');
+assert.doesNotMatch(update, /fetch\('https:\/\/zmjxkfjzrbbxyvgkwirv\.supabase\.co\/auth\/v1\/health/, 'o alerta de internet não deve confundir indisponibilidade do Supabase com falta de rede');
 assert.match(update, /if\(document\.hidden\)return/, 'sondagens devem ser pausadas quando o app está em segundo plano');
 assert.match(update, /battery\.addEventListener\('levelchange'/, 'mudanças no nível da bateria devem recalibrar o monitor');
 assert.match(update, /battery\.addEventListener\('chargingchange'/, 'estado de carregamento deve recalibrar o monitor');
