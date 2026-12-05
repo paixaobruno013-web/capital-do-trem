@@ -9,6 +9,9 @@ const checks=[
  [player.includes('function configureMediaSession()')&&player.includes("['play',()=>playCurrent()]")&&player.includes("['nexttrack',()=>step(1)]"),'Expõe comandos de mídia do sistema'],
  [player.includes('function ensureAudioSource()')&&player.includes('function playCurrent()')&&player.includes('if(autoplay)playCurrent()')&&!/audio\.src=url;audio\.load\(\);title/.test(player),'Só solicita o arquivo musical quando a pessoa inicia a reprodução'],
  [player.includes("['seekto',details=>")&&player.includes("['seekbackward',details=>"),'Suporta busca pela tela de bloqueio quando disponível'],
+ [player.includes("@capgo/capacitor-media-session")&&player.includes('MediaSession.setMetadata')&&player.includes("setNativeState('playing')"),'Publica metadados e estado no serviço nativo de mídia'],
+ [player.includes('MediaSession.setActionHandler')&&player.includes("['nexttrack',()=>step(1)]"),'Recebe comandos da notificação e da tela bloqueada'],
+ [index.includes('capital-music-player.bundle.js'),'Carrega o player empacotado para navegador e Capacitor'],
  [prepare.includes("'persistent-music-player.js'"),'Inclui o módulo no pacote Android/PWA'],
  [sw.includes("'./persistent-music-player.js'"),'Inclui o módulo no cache offline']
 ];
