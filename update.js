@@ -184,6 +184,7 @@
   probeRunning=true;
   const controller=new AbortController();
   const timeout=window.setTimeout(()=>controller.abort(),3500);
+  let probeStatus=null;
   try{
    if(!navigator.onLine)throw new Error('Dispositivo sem rede');
    const nativeProbe=Boolean(window.Capacitor?.isNativePlatform?.());
@@ -208,6 +209,9 @@
      return response;
     }));
     if(!responses)throw new Error('Nenhum verificador externo confirmou a internet');
+    probeStatus=responses.status;
+    // Cancela a outra sondagem assim que um endpoint confirma a internet.
+    controller.abort();
    }else{
     // Na PWA, só confirma internet com HTTP 200 e conteúdo exato do endpoint.
     const probeUrl=new URL('./connection-check.txt',location.href);
@@ -219,9 +223,10 @@
     if(!response.ok)throw new Error('Endpoint de conexão indisponível: HTTP '+response.status);
     const probeBody=await response.text();
     if(probeBody.trim()!=='ok')throw new Error('Resposta inválida no teste de conexão');
+    probeStatus=response.status;
    }
    lastProbeAt=Date.now();
-   backendStatus=response.status;
+   backendStatus=probeStatus;
    backendRestricted=false;
    const wasOffline=confirmedOffline||document.documentElement.classList.contains('app-offline')||lastProbeOnline===false;
    consecutiveProbeFailures=0;lastProbeOnline=true;
