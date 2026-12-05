@@ -17,9 +17,6 @@ const config: CapacitorConfig = {
     backgroundColor: '#000000'
   },
   plugins: {
-    MediaSession: {
-      foregroundService: 'playback'
-    },
     LiveUpdate: {
       readyTimeout: 10000,
       autoBlockRolledBackBundles: true,
