@@ -1055,6 +1055,12 @@ body.light #musicas,body.light #pesquisa{background:#f5f5f5!important;color:#111
 body.light #musicas>.card,body.light #musicas .music-catalog-panel,body.light #musicas .music-library,body.light #musicas .music-playlist-manager,body.light #musicas .music-local-picker,body.light #musicas #my-uploaded-songs-panel,body.light #pesquisa>.research-panel,body.light #pesquisa .research-panel{background:#fff!important;background-image:none!important;color:#111}
 body.light #pesquisa .research-search-field{background:#f7f7f7!important}
 body.light #pesquisa .research-search-field input{color:#111!important}
+/* Restaura o visual clássico: sem papel de parede nas áreas Música e Pesquisa. */
+#musicas,#pesquisa,#musicas::before,#musicas::after,#pesquisa::before,#pesquisa::after{background-image:none!important;background-color:#080808!important}
+#musicas>.card,#musicas .music-catalog-panel,#musicas .music-library,#musicas .music-playlist-manager,#musicas .music-local-picker,#musicas #my-uploaded-songs-panel,#musicas #published-song-catalog,#pesquisa>.research-panel,#pesquisa .research-panel{background-image:none!important}
+#pesquisa .research-search-icon{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,rgba(237,28,36,.18),rgba(237,28,36,0) 72%);color:#ff4050!important}
+#pesquisa .research-search-icon svg{width:27px;height:27px;stroke-width:2.35;filter:drop-shadow(0 0 4px rgba(237,28,36,.42))}
+body.light #musicas,body.light #pesquisa,body.light #musicas::before,body.light #musicas::after,body.light #pesquisa::before,body.light #pesquisa::after{background-image:none!important;background-color:#f5f5f5!important}
 </style>
 
 </head>
@@ -1240,7 +1246,7 @@ body.light #pesquisa .research-search-field input{color:#111!important}
   <h2 id="research-title">Pesquisar</h2>
   <p class="muted">Uma busca só para encontrar músicas, artistas e usuários do Capital do Trem.</p>
   <label class="research-search-label" for="research-people-query">O que você procura?</label>
-  <div class="research-search-field"><span class="research-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></span><input id="research-people-query" type="search" inputmode="search" autocomplete="off" placeholder="Buscar música, artista ou @usuário..." aria-label="Buscar músicas, artistas e usuários" aria-controls="research-people-results"></div>
+  <div class="research-search-field"><span class="research-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="10.5" cy="10.5" r="7.1"></circle><path d="m15.8 15.8 5 5"></path></svg></span><input id="research-people-query" type="search" inputmode="search" autocomplete="off" placeholder="Buscar música, artista ou @usuário..." aria-label="Buscar músicas, artistas e usuários" aria-controls="research-people-results"></div>
   <p id="research-people-status" class="muted" role="status" aria-live="polite">Abra Pesquisa para carregar perfis públicos e economizar dados.</p>
   <div id="research-people-results" class="research-people-results" aria-live="polite"></div>
  </section>
