@@ -1403,6 +1403,13 @@ let activePageId=pages.find(page=>page.classList.contains('active'))?.id||'inici
 function go(id){
  const target=pages.find(page=>page.id===id);
  if(!target)return;
+ // Recuperação explícita de visibilidade: algumas WebViews mantêm display:none após alternância de abas.
+ pages.forEach(page=>{
+  const visible=page===target;
+  page.classList.toggle('active',visible);
+  page.style.setProperty('display',visible?'block':'none','important');
+  page.style.setProperty('visibility',visible?'visible':'hidden','important');
+ });
  document.body.classList.toggle('music-page-active',id==='musicas');
  // Usa a tela realmente ativa para evitar estado em memória defasado no WebView.
  const current=pages.find(page=>page.classList.contains('active'))||pages.find(page=>page.id===activePageId);
@@ -1413,7 +1420,12 @@ function go(id){
   current.querySelectorAll('audio,video').forEach(media=>{try{media.pause();}catch{}});
  }
  activePageId=target.id;
- pages.forEach(page=>page.classList.toggle('active',page===target));
+ pages.forEach(page=>{
+  const visible=page===target;
+  page.classList.toggle('active',visible);
+  page.style.setProperty('display',visible?'block':'none','important');
+  page.style.setProperty('visibility',visible?'visible':'hidden','important');
+ });
  const activeTab=tabs.find(tab=>tab.dataset.page===id);
  tabs.forEach(tab=>{
   const active=tab===activeTab;
