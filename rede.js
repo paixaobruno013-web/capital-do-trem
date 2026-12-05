@@ -110,7 +110,8 @@ $('clear-post-file')?.addEventListener('click',()=>{postFile.value='';clearPostP
 updatePostCaptionCount();
 
 async function resolveMediaUrls(items){const groups=new Map();for(const item of items||[]){const bucketId=item.bucket_id||'capital-do-trem-social';const list=groups.get(bucketId)||[];list.push(item);groups.set(bucketId,list)}const urls=new Map();await Promise.all([...groups].map(async([bucketId,rows])=>{const {data,error}=await supabase.storage.from(bucketId).createSignedUrls(rows.map(row=>row.storage_path),60*60);if(error)throw error;for(const entry of data||[])if(entry.path&&entry.signedUrl)urls.set(bucketId+':'+entry.path,entry.signedUrl)}));return urls}
-function switchTab(tab){document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===tab));if(tab==='feed')loadFeed();if(tab==='midias')renderMedia();if(tab==='buscar')renderPeople(allPeople)}
+function closeProfileEditor(){const editor=$('profile-edit');if(editor){editor.hidden=true;editor.setAttribute('hidden','');}const menu=$('profile-settings-menu');if(menu){menu.open=false;menu.removeAttribute('open')}}
+function switchTab(tab){if(tab!=='perfil')closeProfileEditor();document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===tab));if(tab==='feed')loadFeed();if(tab==='midias')renderMedia();if(tab==='buscar')renderPeople(allPeople)}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 let profileImageViewer=null;
 function openProfileImage(src,alt){
