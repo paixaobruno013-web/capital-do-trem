@@ -52,7 +52,7 @@ test('abre a página inicial e navega para Música e volta ao Feed', async ({ pa
   const musicVisibility = await page.locator('#music-catalog-heading').evaluate(el => {
     const chain=[]; for(let node=el;node&&chain.length<12;node=node.parentElement){
       const css=getComputedStyle(node),rect=node.getBoundingClientRect();
-      chain.push({tag:node.tagName,id:node.id,className:node.className,display:css.display,visibility:css.visibility,opacity:css.opacity,width:rect.width,height:rect.height,hidden:node.hidden});
+      chain.push({tag:node.tagName,id:node.id,className:node.className,display:css.display,visibility:css.visibility,opacity:css.opacity,position:css.position,transform:css.transform,flex:css.flex,gridArea:css.gridArea,width:rect.width,height:rect.height,offsetWidth:node.offsetWidth,offsetHeight:node.offsetHeight,scrollHeight:node.scrollHeight,hidden:node.hidden});
     }
     return {bodyClass:document.body.className,htmlClass:document.documentElement.className,introPresent:!!document.getElementById('intro-smoke'),chain};
   });
