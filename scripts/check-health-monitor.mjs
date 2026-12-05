@@ -39,7 +39,8 @@ assert.match(update, /probeStatus=responses\.status;[\s\S]*?controller\.abort\(\
 assert.match(update, /probeStatus=response\.status/, 'a PWA deve guardar o status da própria resposta');
 assert.match(update, /backendStatus=probeStatus/, 'o monitor não pode ler response fora do escopo da sondagem');
 assert.doesNotMatch(update, /backendStatus=response\.status/, 'o monitor não pode usar response fora do escopo do bloco');
-assert.match(update, /mode:nativeProbe\?'no-cors':'same-origin'/, 'a sondagem deve usar no-cors no Android e same-origin na PWA');
+assert.match(update, /method:'GET',mode:'no-cors',cache:'no-store'/, 'a sondagem Android deve usar no-cors sem cache');
+assert.match(update, /method:'GET',mode:'same-origin',cache:'no-store'/, 'a sondagem PWA deve usar same-origin sem cache');
 assert.match(update, /response\.type!=='opaque'/, 'o Android deve validar que a sondagem externa foi alcançada');
 assert.match(update, /if\(!response\.ok\)throw new Error\('Endpoint de conexão indisponível: HTTP '\+response\.status\)/, 'respostas HTTP de erro não podem confirmar internet ativa');
 assert.match(update, /probeBody\.trim\(\)!=='ok'/, 'monitor deve validar o conteúdo do endpoint dedicado');
