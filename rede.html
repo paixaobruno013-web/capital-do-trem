@@ -175,6 +175,12 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--red);box
  .profile-edit-media-heading small{display:none}
  .profile-edit-file-hint{font-size:8px!important}
 }
+
+/* Prévia das imagens dentro do editor de perfil. */
+.profile-edit-preview{display:block;width:100%;height:116px;margin:10px 0 12px;border:1px solid #454545;border-radius:12px;background:#090909;object-fit:cover}
+.profile-edit-avatar-preview{width:116px;height:116px;margin:10px auto 12px;border-radius:50%;object-fit:cover}
+.profile-edit-cover-preview{height:116px;border-radius:12px}
+.profile-edit-preview:not([src]),.profile-edit-preview[src=""]{visibility:hidden}
 </style><link rel="stylesheet" href="./capital-futurista.css?v=5">
 <style>
 .profile-menu-community{display:grid;gap:9px;padding:8px 2px 4px;border-top:1px solid #333}
@@ -217,11 +223,13 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--red);box
 </section></nav></div></details><section class="card profile-edit-details" id="profile-edit" hidden aria-label="Editar perfil"><div class="profile-edit-fields"><div class="profile-edit-field"><label for="edit-name">Nome de perfil</label><input id="edit-name" maxlength="80" placeholder="Como quer aparecer"></div><div class="profile-edit-field"><label for="edit-username">Nome de usuário @</label><input id="edit-username" maxlength="32" minlength="3" autocapitalize="none" autocomplete="username" spellcheck="false" placeholder="seu_usuario"></div><div class="profile-edit-field"><label for="edit-city">Cidade</label><input id="edit-city" maxlength="100" placeholder="Sua cidade"></div><div class="profile-edit-field profile-edit-bio-field"><label for="edit-bio">Descrição</label><textarea id="edit-bio" maxlength="500" rows="2" placeholder="Conte um pouco sobre você"></textarea></div></div><div class="profile-edit-media-grid" aria-label="Fotos do perfil">
 <section class="profile-edit-media-card profile-edit-avatar-card">
 <div class="profile-edit-media-heading"><strong>Foto de perfil</strong></div>
+<img id="edit-avatar-preview" class="profile-edit-preview profile-edit-avatar-preview" alt="Prévia da foto de perfil">
 <label class="profile-gallery-button" for="edit-avatar">＋ Escolher foto de perfil pela galeria</label>
 <input id="edit-avatar" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Escolher foto de perfil na galeria" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">
 </section>
 <section class="profile-edit-media-card profile-edit-cover-card">
 <div class="profile-edit-media-heading"><strong>Capa do perfil</strong></div>
+<img id="edit-cover-preview" class="profile-edit-preview profile-edit-cover-preview" alt="Prévia da capa do perfil">
 <label class="profile-gallery-button" for="edit-cover">＋ Escolher capa pela galeria</label>
 <input id="edit-cover" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Escolher foto de capa na galeria" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">
 
