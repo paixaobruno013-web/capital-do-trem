@@ -145,10 +145,8 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--red);box
 
 
 /* Editor direto e compacto: fora do menu de configurações, com todos os controles reunidos. */
-.profile-edit-details{margin:10px 0!important;padding:12px!important;border:1px solid #ed1c24!important;border-radius:15px!important;background:linear-gradient(145deg,#151515,#090909)!important;box-shadow:0 12px 30px #0007}
-.profile-edit-details>summary{display:none!important}
-.profile-edit-details[open]{display:block!important}
-.profile-edit-details:not([open]){display:none!important}
+.profile-edit-details{display:block;margin:10px 0!important;padding:12px!important;border:1px solid #ed1c24!important;border-radius:15px!important;background:linear-gradient(145deg,#151515,#090909)!important;box-shadow:0 12px 30px #0007}
+#profile-edit[hidden]{display:none!important}
 .profile-edit-details>h3{margin:0 0 10px!important;font-size:18px!important}
 .profile-edit-fields{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px}
 .profile-edit-field{min-width:0}
@@ -216,7 +214,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--red);box
 <div class="profile-menu-info"><strong>🔖 Publicações salvas</strong><p>Sua coleção particular. Só você pode ver o que guardou.</p><div id="saved-publications-login" class="muted">Entre na sua conta para acessar seus itens salvos.</div><div id="saved-publications-list" class="list" aria-live="polite" hidden></div><p id="saved-publications-status" class="muted" role="status" aria-live="polite"></p></div>
 <div class="profile-menu-info"><strong>📣 Mural da comunidade</strong><p>Publicações aprovadas pela equipe do Capital do Trem. Para enviar uma divulgação, acesse sua conta.</p><a href="./conta.html">Acessar minha conta</a></div>
 <div class="profile-menu-info"><strong>Mais do Capital do Trem</strong><p><a href="https://youtube.com/@capitaldotrem" target="_blank" rel="noopener">▶ YouTube</a> · <a href="https://www.instagram.com/capital.do.trem" target="_blank" rel="noopener">📸 Instagram</a> · <a href="./apoiadores.html">🤝 Apoiadores</a></p></div>
-</section></nav></div></details><details class="card profile-edit-details" id="profile-edit"><summary>✏️ Editar perfil</summary><div class="profile-edit-fields"><div class="profile-edit-field"><label for="edit-name">Nome de perfil</label><input id="edit-name" maxlength="80" placeholder="Como quer aparecer"></div><div class="profile-edit-field"><label for="edit-username">Nome de usuário @</label><input id="edit-username" maxlength="32" minlength="3" autocapitalize="none" autocomplete="username" spellcheck="false" placeholder="seu_usuario"></div><div class="profile-edit-field"><label for="edit-city">Cidade</label><input id="edit-city" maxlength="100" placeholder="Sua cidade"></div><div class="profile-edit-field profile-edit-bio-field"><label for="edit-bio">Descrição</label><textarea id="edit-bio" maxlength="500" rows="2" placeholder="Conte um pouco sobre você"></textarea></div></div><div class="profile-edit-media-grid" aria-label="Fotos do perfil">
+</section></nav></div></details><section class="card profile-edit-details" id="profile-edit" hidden aria-label="Editar perfil"><div class="profile-edit-fields"><div class="profile-edit-field"><label for="edit-name">Nome de perfil</label><input id="edit-name" maxlength="80" placeholder="Como quer aparecer"></div><div class="profile-edit-field"><label for="edit-username">Nome de usuário @</label><input id="edit-username" maxlength="32" minlength="3" autocapitalize="none" autocomplete="username" spellcheck="false" placeholder="seu_usuario"></div><div class="profile-edit-field"><label for="edit-city">Cidade</label><input id="edit-city" maxlength="100" placeholder="Sua cidade"></div><div class="profile-edit-field profile-edit-bio-field"><label for="edit-bio">Descrição</label><textarea id="edit-bio" maxlength="500" rows="2" placeholder="Conte um pouco sobre você"></textarea></div></div><div class="profile-edit-media-grid" aria-label="Fotos do perfil">
 <section class="profile-edit-media-card profile-edit-avatar-card">
 <div class="profile-edit-media-heading"><strong>Foto de perfil</strong></div>
 <label class="profile-gallery-button" for="edit-avatar">＋ Escolher foto de perfil pela galeria</label>
@@ -226,9 +224,9 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--red);box
 <div class="profile-edit-media-heading"><strong>Capa do perfil</strong></div>
 <label class="profile-gallery-button" for="edit-cover">＋ Escolher capa pela galeria</label>
 <input id="edit-cover" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Escolher foto de capa na galeria" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">
-<select id="cover-preset" hidden><option value="">Manter capa atual</option><option value="red">Vermelho</option><option value="minas">Minas Gerais</option><option value="funk">Funk</option><option value="train">Trilhos</option></select>
+
 </section>
-</div><label hidden><input id="edit-public" type="checkbox" style="width:auto"> Deixar meu perfil público para aparecer na busca e permitir seguidores</label><button class="btn primary" id="save-profile" style="display:block;width:100%;margin:12px 0 0">Salvar</button><p class="status" id="profile-edit-status" role="status"></p></details>
+</div><label hidden><input id="edit-public" type="checkbox" style="width:auto"> Deixar meu perfil público para aparecer na busca e permitir seguidores</label><button class="btn primary" id="save-profile" style="display:block;width:100%;margin:12px 0 0">Salvar</button><p class="status" id="profile-edit-status" role="status"></p></section>
 </div>
 <div class="card profile-content-card"><div class="profile-subtabs" role="tablist" aria-label="Publicações do perfil"><button class="btn active" data-profile-view="posts" aria-label="Publicações" title="Publicações">▦</button><button class="btn" data-profile-view="photos" aria-label="Fotos" title="Fotos">▧</button><button class="btn" data-profile-view="videos" aria-label="Vídeos" title="Vídeos">▶</button><button class="btn" data-profile-view="music" aria-label="Músicas" title="Músicas">♫</button></div><div id="profile-posts" class="profile-grid"><p class="empty">Carregando…</p></div></div>
 </section>
