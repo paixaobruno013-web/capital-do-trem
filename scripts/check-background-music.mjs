@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 const read=path=>readFile(new URL('../'+path,import.meta.url),'utf8');
-const [index,player,persistent,prepare,sw]=await Promise.all(['index.html','capital-music-player.js','persistent-music-player.js','scripts/prepare-web.mjs','sw.js'].map(read));
+const [index,player,persistent,prepare,sw,rede]=await Promise.all(['index.html','capital-music-player.js','persistent-music-player.js','scripts/prepare-web.mjs','sw.js','rede.js'].map(read));
 const checks=[
  [index.includes('persistent-music-player.js'),'Carrega o gerenciador do player persistente'],
  [persistent.includes("document.body.append(root)")&&persistent.includes("ROOT_ID='capital-music-player'"),'Move o player musical para fora das páginas que alternam'],
@@ -12,6 +12,7 @@ const checks=[
  [player.includes("@capgo/capacitor-media-session")&&player.includes('MediaSession.setMetadata')&&player.includes("setNativeState('playing')"),'Publica metadados e estado no serviço nativo de mídia'],
  [player.includes('MediaSession.setActionHandler')&&player.includes("['nexttrack',()=>step(1)]"),'Recebe comandos da notificação e da tela bloqueada'],
  [index.includes('capital-music-player.bundle.js'),'Carrega o player empacotado para navegador e Capacitor'],
+ [rede.includes("from './capital-music-player.bundle.js'")&&!rede.includes("from './capital-music-player.js'"),'A Rede Social usa o player empacotado e não importa dependência nativa sem bundle'],
  [prepare.includes("'persistent-music-player.js'"),'Inclui o módulo no pacote Android/PWA'],
  [sw.includes("'./persistent-music-player.js'"),'Inclui o módulo no cache offline']
 ];
