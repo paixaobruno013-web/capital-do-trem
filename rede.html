@@ -143,6 +143,40 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--red);box
 #profile-edit-status{padding:8px 2px 0}
 @media(max-width:520px){.profile-edit-media-grid{grid-template-columns:1fr;gap:10px}.profile-edit-media-card{padding:13px}.profile-edit-avatar-stage{height:145px}.profile-edit-cover-stage{height:155px}}
 
+
+/* Editor direto e compacto: fora do menu de configurações, com todos os controles reunidos. */
+.profile-edit-details{margin:10px 0!important;padding:12px!important;border:1px solid #ed1c24!important;border-radius:15px!important;background:linear-gradient(145deg,#151515,#090909)!important;box-shadow:0 12px 30px #0007}
+.profile-edit-details>summary{display:none!important}
+.profile-edit-details[open]{display:block!important}
+.profile-edit-details:not([open]){display:none!important}
+.profile-edit-details>h3{margin:0 0 10px!important;font-size:18px!important}
+.profile-edit-fields{display:grid;grid-template-columns:1fr 1fr;gap:7px 10px}
+.profile-edit-field{min-width:0}
+.profile-edit-field label{margin:0 0 3px!important;font-size:12px!important}
+.profile-edit-field input,.profile-edit-field textarea{min-height:39px!important;margin:0!important;padding:8px 10px!important;border-radius:9px!important;font-size:14px!important}
+.profile-edit-field textarea{min-height:48px!important;max-height:64px!important;resize:vertical}
+.profile-edit-field small{display:block;margin-top:3px;font-size:10px;line-height:1.25}
+.profile-edit-bio-field{grid-column:1/-1}
+.profile-edit-media-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;margin-top:9px!important}
+.profile-edit-media-card{min-width:0!important;padding:8px!important;border:1px solid #333!important;border-radius:11px!important;background:#101010!important}
+.profile-edit-media-heading{display:flex;align-items:center;gap:6px!important;margin-bottom:6px!important}
+.profile-edit-media-heading strong{font-size:12px!important}
+.profile-edit-media-heading small{display:block;font-size:10px!important;line-height:1.2}
+.profile-edit-avatar-stage,.profile-edit-cover-stage{height:52px!important;min-height:52px!important;margin:0 0 6px!important;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;background:#080808}
+.profile-edit-avatar-stage img{width:48px!important;height:48px!important;object-fit:cover;border-radius:50%;border:2px solid #ed1c24}
+.profile-edit-cover-stage img{width:100%!important;height:52px!important;object-fit:cover!important}
+.profile-edit-media-card .profile-gallery-button{min-height:34px!important;padding:7px 5px!important;border-radius:8px!important;font-size:11px!important}
+.profile-edit-file-hint{display:block;margin-top:4px!important;font-size:9px!important}
+#save-profile{min-height:42px!important;margin:9px 0 0!important;border-radius:10px!important}
+#profile-edit-status{min-height:18px!important;margin:4px 0 0!important;font-size:12px!important}
+@media(max-width:420px){
+ .profile-edit-details{padding:9px!important}
+ .profile-edit-fields{gap:6px}
+ .profile-edit-media-grid{gap:6px!important}
+ .profile-edit-media-card{padding:6px!important}
+ .profile-edit-media-heading small{display:none}
+ .profile-edit-file-hint{font-size:8px!important}
+}
 </style><link rel="stylesheet" href="./capital-futurista.css?v=5">
 <style>
 .profile-menu-community{display:grid;gap:9px;padding:8px 2px 4px;border-top:1px solid #333}
@@ -168,7 +202,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--red);box
 <div class="profile-menu-info"><strong>🔖 Publicações salvas</strong><p>Sua coleção particular. Só você pode ver o que guardou.</p><div id="saved-publications-login" class="muted">Entre na sua conta para acessar seus itens salvos.</div><div id="saved-publications-list" class="list" aria-live="polite" hidden></div><p id="saved-publications-status" class="muted" role="status" aria-live="polite"></p></div>
 <div class="profile-menu-info"><strong>📣 Mural da comunidade</strong><p>Publicações aprovadas pela equipe do Capital do Trem. Para enviar uma divulgação, acesse sua conta.</p><a href="./conta.html">Acessar minha conta</a></div>
 <div class="profile-menu-info"><strong>Mais do Capital do Trem</strong><p><a href="https://youtube.com/@capitaldotrem" target="_blank" rel="noopener">▶ YouTube</a> · <a href="https://www.instagram.com/capital.do.trem" target="_blank" rel="noopener">📸 Instagram</a> · <a href="./apoiadores.html">🤝 Apoiadores</a></p></div>
-</section></nav><details class="card profile-edit-details" id="profile-edit"><summary>✏️ Editar perfil</summary><h3>Editar perfil</h3><label for="edit-name">Nome de perfil</label><input id="edit-name" maxlength="80" placeholder="Como quer aparecer"><label for="edit-username">Nome de usuário @</label><input id="edit-username" maxlength="32" minlength="3" autocapitalize="none" autocomplete="username" spellcheck="false" placeholder="seu_usuario"><small class="muted">3 a 32 caracteres: letras minúsculas, números e _. A troca é permitida uma vez a cada 30 dias.</small><label for="edit-city">Cidade</label><input id="edit-city" maxlength="100" placeholder="Sua cidade"><label for="edit-bio">Descrição</label><textarea id="edit-bio" maxlength="500" rows="2" placeholder="Conte um pouco sobre você"></textarea><div class="profile-edit-media-grid" aria-label="Fotos do perfil">
+</section></nav></div></details><details class="card profile-edit-details" id="profile-edit"><summary>✏️ Editar perfil</summary><div class="profile-edit-fields"><div class="profile-edit-field"><label for="edit-name">Nome de perfil</label><input id="edit-name" maxlength="80" placeholder="Como quer aparecer"></div><div class="profile-edit-field"><label for="edit-username">Nome de usuário @</label><input id="edit-username" maxlength="32" minlength="3" autocapitalize="none" autocomplete="username" spellcheck="false" placeholder="seu_usuario"><small class="muted">3 a 32 caracteres: letras minúsculas, números e _.</small></div><div class="profile-edit-field"><label for="edit-city">Cidade</label><input id="edit-city" maxlength="100" placeholder="Sua cidade"></div><div class="profile-edit-field profile-edit-bio-field"><label for="edit-bio">Descrição</label><textarea id="edit-bio" maxlength="500" rows="2" placeholder="Conte um pouco sobre você"></textarea></div></div><div class="profile-edit-media-grid" aria-label="Fotos do perfil">
 <section class="profile-edit-media-card profile-edit-avatar-card">
 <div class="profile-edit-media-heading"><span class="profile-edit-media-icon">📷</span><div><strong>Foto de perfil</strong><small>Imagem redonda que identifica você</small></div></div>
 <div class="profile-edit-avatar-stage"><img id="edit-avatar-preview" alt="Prévia da foto de perfil" loading="lazy"></div>
@@ -184,7 +218,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--red);box
 <select id="cover-preset" hidden><option value="">Manter capa atual</option><option value="red">Vermelho</option><option value="minas">Minas Gerais</option><option value="funk">Funk</option><option value="train">Trilhos</option></select>
 <small class="profile-edit-file-hint">JPG, PNG ou WebP · até 5 MB</small>
 </section>
-</div><label hidden><input id="edit-public" type="checkbox" style="width:auto"> Deixar meu perfil público para aparecer na busca e permitir seguidores</label><button class="btn primary" id="save-profile" style="display:block;width:100%;margin:12px 0 0">✓ Salvar</button><p class="status" id="profile-edit-status" role="status"></p></details></div></details>
+</div><label hidden><input id="edit-public" type="checkbox" style="width:auto"> Deixar meu perfil público para aparecer na busca e permitir seguidores</label><button class="btn primary" id="save-profile" style="display:block;width:100%;margin:12px 0 0">✓ Salvar</button><p class="status" id="profile-edit-status" role="status"></p></details>
 </div>
 <div class="card profile-content-card"><div class="profile-subtabs" role="tablist" aria-label="Publicações do perfil"><button class="btn active" data-profile-view="posts" aria-label="Publicações" title="Publicações">▦</button><button class="btn" data-profile-view="photos" aria-label="Fotos" title="Fotos">▧</button><button class="btn" data-profile-view="videos" aria-label="Vídeos" title="Vídeos">▶</button><button class="btn" data-profile-view="music" aria-label="Músicas" title="Músicas">♫</button></div><div id="profile-posts" class="profile-grid"><p class="empty">Carregando…</p></div></div>
 </section>
