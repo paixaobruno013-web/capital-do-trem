@@ -61,6 +61,9 @@ button,.btn,nav button{min-height:44px}.btn{display:inline-block;border:0;border
 main{max-width:950px;margin:auto;padding:18px 14px 70px}
 /* Mantém o contêiner principal expandido quando o cabeçalho é recolhido nas abas internas. */
 #main-content{display:block!important;box-sizing:border-box!important;width:100%!important;height:auto!important;min-height:calc(100vh - 90px)!important;flex:1 0 auto!important;overflow:visible!important;}
+/* As páginas internas podem herdar um contêiner colapsado em layouts com navegação lateral. Dimensiona a página pela viewport. */
+#main-content .page.active{width:calc(100vw - 260px)!important;max-width:calc(100vw - 260px)!important;min-width:0!important;box-sizing:border-box!important;}
+@media(max-width:759px){#main-content .page.active{width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;}}
 /* Evita que o conteúdo das áreas recolha a zero ao alternar de aba no WebView/Chromium. */
 main > .page.active{display:block!important;width:100%!important;min-width:0!important;height:auto!important;min-height:calc(100vh - 90px)!important;overflow:visible!important;}
 #main-content > #inicio.page.active,#main-content > #musicas.page.active,#main-content > #pesquisa.page.active{display:block!important;position:relative!important;float:none!important;clear:both!important;width:100%!important;max-width:none!important;height:auto!important;min-height:600px!important;overflow:visible!important;}.hero{padding:22px;border-radius:18px;background:linear-gradient(130deg,var(--panel),var(--panel2));border:1px solid var(--line)}.hero h2{font-size:clamp(24px,5vw,38px);line-height:1.1;margin:0 0 8px}.muted{color:var(--muted)}
