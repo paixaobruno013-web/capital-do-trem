@@ -24,7 +24,7 @@ const checks=[
 [js.includes('createSignedUrls')&&js.includes('resolveMediaUrls')&&js.includes('bucket_id'),'Feed, perfil e mural geram URLs assinadas do bucket correto'],
 [html.includes('./mobile-bottom-nav.js')&&!nav.includes("label: 'Chat'")&&nav.includes("label: 'Perfil'")&&nav.includes("label: 'Músicas'")&&nav.includes("label: 'Pesquisa'")&&html.includes('id="eventos"')&&html.includes('./index.html#eventos'),'Chat fica fora da barra de apresentação; a área de eventos permanece acessível sem atalho superior'],
 [js.includes('song-preview-button')&&js.includes('musicPlayer.playSong(song)')&&js.includes('Ouvir no player 3D'),'Músicas usam o player 3D compartilhado'],
-[js.includes('createCapitalMusicPlayer')&&js.includes('capital-music-player.js'),'Catálogo mantém apenas um player ativo entre as músicas'],
+[js.includes('createCapitalMusicPlayer')&&js.includes("from './capital-music-player.bundle.js'")&&js.includes('onRefreshAudio:song=>api.getSongPlaybackUrl(song.id)')&&!js.includes("const audio=document.createElement('audio')")&&js.includes("switchTab('musicas');musicPlayer.playSong(song)"),'Catálogo e playlists mantêm um único player compartilhado com renovação do link e reprodução pelo perfil'],
 [html.includes('#feed-list .post-media')&&html.includes('aspect-ratio:1/1')&&html.includes('object-fit:cover'),'Feed apresenta fotos e vídeos em prévia quadrada']
 ];
 for(const [ok,msg] of checks){if(!ok)throw new Error(msg);console.log('OK',msg)}
