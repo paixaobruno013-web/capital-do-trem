@@ -622,6 +622,9 @@ async function loadSongs(){
    new Promise((_,reject)=>window.setTimeout(()=>reject(new Error('O catálogo demorou mais de 12 segundos para responder. Você ainda pode selecionar músicas do aparelho; tente atualizar o catálogo quando a conexão voltar.')),12000))
   ]);
   renderSongs(allSongs);renderPostMusicOptions();
+  // Recarrega o gerenciador depois do catálogo para que todas as faixas
+  // publicadas apareçam nas opções de adicionar às playlists pessoais.
+  await loadPlaylists();
  }catch(e){
   if(root){
    root.replaceChildren();
