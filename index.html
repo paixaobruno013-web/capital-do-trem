@@ -2000,18 +2000,20 @@ function readOfflineJson(key,fallback=[]){
    const input=document.createElement('input');input.type='text';input.maxLength=1000;input.placeholder='Escreva um comentário…';input.setAttribute('aria-label','Comentário sobre '+song.title);input.style.flex='1';input.style.minWidth='180px';input.style.margin='0';
    const submit=document.createElement('button');submit.type='submit';submit.textContent='Comentar';form.append(input,submit);comments.append(form);
    const status=document.createElement('p');status.className='muted';status.setAttribute('role','status');comments.append(status);card.append(comments);
+   // Mostra a faixa imediatamente. A consulta de curtidas/comentários acontece em segundo plano,
+   // para que dezenas de músicas não fiquem esperando uma requisição social por faixa.
+   container.append(card);
    let liked=false;
-   try{
-    const state=await api.getSongSocial(song.id);liked=state.liked;count.textContent='Curtidas: '+state.likeCount;like.textContent=liked?'❤️ Curtido':'❤️ Curtir';
+   api.getSongSocial(song.id).then(state=>{
+    liked=state.liked;count.textContent='Curtidas: '+state.likeCount;like.textContent=liked?'❤️ Curtido':'❤️ Curtir';
     for(const item of state.comments){const row=document.createElement('div');row.className='item';const who=document.createElement('strong');who.textContent=item.author_name||'Usuário Uai';const body=document.createElement('p');body.textContent=item.content;row.append(who,body);commentList.append(row);}
-   }catch(error){count.textContent='Entre na sua conta para ver e interagir';}
+   }).catch(error=>{count.textContent='Não foi possível carregar curtidas agora';});
    like.addEventListener('click',async()=>{like.disabled=true;try{liked=await api.toggleSongLike(song.id);const state=await api.getSongSocial(song.id);count.textContent='Curtidas: '+state.likeCount;like.textContent=liked?'❤️ Curtido':'❤️ Curtir';}catch(error){status.textContent='Entre na sua conta para curtir.';}finally{like.disabled=false;}});
    form.addEventListener('submit',async event=>{event.preventDefault();const value=input.value.trim();if(!value)return;submit.disabled=true;try{const item=await api.addSongComment(song.id,value);const row=document.createElement('div');row.className='item';const who=document.createElement('strong');who.textContent=item.author_name||'Usuário Uai';const body=document.createElement('p');body.textContent=item.content;row.append(who,body);commentList.append(row);input.value='';status.textContent='Comentário publicado.';}catch(error){status.textContent=error.message||'Entre na sua conta para comentar.';}finally{submit.disabled=false;}});
-   container.append(card);
   }
   const filterSongs=()=>{const query=(searchInput?.value||'').trim().toLocaleLowerCase('pt-BR');let visible=0;container.querySelectorAll(':scope > article').forEach(card=>{const match=!query||card.dataset.searchText.includes(query);card.hidden=!match;if(match)visible++;});if(countLabel)countLabel.textContent=query?`${visible} de ${songs.length} música(s) encontrada(s)`:`${songs.length} música(s) no catálogo`;};
   searchInput?.addEventListener('input',filterSongs);filterSongs();
- }catch(error){container.replaceChildren();const message=document.createElement('p');message.className='muted';message.textContent='Não foi possível carregar o catálogo agora. Confira sua conexão e tente novamente. Se não houver músicas aprovadas, elas aparecerão aqui quando a equipe publicar os primeiros lançamentos.';container.append(message);}
+ }catch(error){console.error('[Capital do Trem] Falha ao montar o catálogo musical:',error);const message=document.createElement('p');message.className='muted';message.textContent='Algumas informações não carregaram. As músicas já exibidas continuam disponíveis; confira sua conexão e tente novamente.';if(!container.children.length){message.textContent='Não foi possível carregar o catálogo agora. Confira sua conexão e tente novamente.';}container.append(message);}
 })();
 
 </script>
