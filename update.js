@@ -190,20 +190,32 @@
    // No Android nativo, same-origin aponta para os arquivos locais do APK e não
    // comprova acesso à internet. Usa um endpoint público de conectividade.
    // Na PWA, usa o arquivo leve hospedado junto com o próprio aplicativo.
-   const probeUrl=nativeProbe
-    ? new URL('https://connectivitycheck.gstatic.com/generate_204')
-    : new URL('./connection-check.txt',location.href);
-   probeUrl.searchParams.set('connection-check',String(Date.now()));
-   const response=await fetch(probeUrl.href,{
-    method:'GET',mode:nativeProbe?'no-cors':'same-origin',cache:'no-store',
-    credentials:'omit',redirect:'follow',signal:controller.signal
-   });
    if(nativeProbe){
-    // Resposta opaca é esperada em no-cors; fetch só resolve quando o host
-    // público foi alcançado. Falha/rejeição/timeout significa sem internet.
-    if(!response||response.type!=='opaque')throw new Error('Falha na verificação externa de conectividade');
+    // Alguns provedores/roteadores bloqueiam um dos verificadores do Android.
+    // Consultamos dois endpoints independentes em paralelo; basta um responder.
+    const endpoints=[
+     'https://connectivitycheck.gstatic.com/generate_204',
+     'https://www.google.com/generate_204'
+    ];
+    const responses=await Promise.any(endpoints.map(async endpoint=>{
+     const probeUrl=new URL(endpoint);
+     probeUrl.searchParams.set('connection-check',String(Date.now()));
+     const response=await fetch(probeUrl.href,{
+      method:'GET',mode:'no-cors',cache:'no-store',
+      credentials:'omit',redirect:'follow',signal:controller.signal
+     });
+     if(!response||response.type!=='opaque')throw new Error('Verificador externo sem resposta válida');
+     return response;
+    }));
+    if(!responses)throw new Error('Nenhum verificador externo confirmou a internet');
    }else{
     // Na PWA, só confirma internet com HTTP 200 e conteúdo exato do endpoint.
+    const probeUrl=new URL('./connection-check.txt',location.href);
+    probeUrl.searchParams.set('connection-check',String(Date.now()));
+    const response=await fetch(probeUrl.href,{
+     method:'GET',mode:'same-origin',cache:'no-store',
+     credentials:'omit',redirect:'follow',signal:controller.signal
+    });
     if(!response.ok)throw new Error('Endpoint de conexão indisponível: HTTP '+response.status);
     const probeBody=await response.text();
     if(probeBody.trim()!=='ok')throw new Error('Resposta inválida no teste de conexão');
