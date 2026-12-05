@@ -71,13 +71,42 @@ export async function getCachedPublishedMediaUrls(bucket, paths, expiresIn = 60 
 }
 
 
-async function completeNativeOAuthUrl(rawUrl) {
+async function completeNativeAuthUrl(rawUrl) {
   if (!rawUrl || !rawUrl.startsWith(NATIVE_OAUTH_REDIRECT)) return false;
   const callback = new URL(rawUrl);
-  const code = callback.searchParams.get('code');
-  if (!code) throw new Error('O Google retornou sem o código de confirmação. Tente entrar novamente.');
-  const { error } = await initSupabase().auth.exchangeCodeForSession(code);
-  if (error) throw error;
+  const hash = new URLSearchParams(callback.hash.replace(/^#/, ''));
+  const params = callback.searchParams;
+  const authError = params.get('error_description') || hash.get('error_description') ||
+    params.get('error') || hash.get('error');
+  if (authError) throw new Error(decodeURIComponent(authError).slice(0, 240));
+
+  const code = params.get('code');
+  if (code) {
+    const { error } = await initSupabase().auth.exchangeCodeForSession(code);
+    if (error) throw error;
+  } else {
+    const tokenHash = params.get('token_hash') || hash.get('token_hash');
+    const type = params.get('type') || hash.get('type') || 'signup';
+    if (tokenHash) {
+      const { error } = await initSupabase().auth.verifyOtp({ token_hash: tokenHash, type });
+      if (error) throw error;
+    } else {
+      const accessToken = params.get('access_token') || hash.get('access_token');
+      const refreshToken = params.get('refresh_token') || hash.get('refresh_token');
+      if (!accessToken || !refreshToken) {
+        throw new Error('O link chegou ao aplicativo, mas não trouxe os dados de confirmação. Solicite um novo e-mail e tente novamente.');
+      }
+      const { error } = await initSupabase().auth.setSession({
+        access_token: accessToken,
+        refresh_token: refreshToken
+      });
+      if (error) throw error;
+    }
+  }
+
+  const { data: { session }, error: sessionError } = await initSupabase().auth.getSession();
+  if (sessionError) throw sessionError;
+  if (!session?.user) throw new Error('O e-mail foi confirmado, mas a sessão não foi iniciada. Entre com seu e-mail e senha.');
   try { await Browser.close(); } catch {}
   window.location.replace('./');
   return true;
@@ -87,13 +116,13 @@ function startNativeOAuthListener() {
   if (nativeOAuthListenerStarted || Capacitor.getPlatform() !== 'android') return;
   nativeOAuthListenerStarted = true;
   App.addListener('appUrlOpen', ({ url }) => {
-    completeNativeOAuthUrl(url).catch(error => {
+    completeNativeAuthUrl(url).catch(error => {
       console.error('[Capital do Trem] Falha ao concluir retorno Google:', error);
       window.dispatchEvent(new CustomEvent('capital:auth-error', { detail: { message: error.message || 'Não foi possível concluir o acesso pelo Google.' } }));
     });
   });
   App.getLaunchUrl().then(launch => {
-    if (launch?.url) return completeNativeOAuthUrl(launch.url);
+    if (launch?.url) return completeNativeAuthUrl(launch.url);
   }).catch(error => console.error('[Capital do Trem] Não foi possível verificar o link inicial:', error));
 }
 
@@ -201,7 +230,7 @@ export async function registerAccount({ email, password, displayName, username, 
     password,
     options: {
       data: { name: String(displayName || cleanEmail.split('@')[0]).trim().slice(0, 80), username: cleanUsername, account_type: accountType === 'artist' ? 'artist' : 'user' },
-      emailRedirectTo: window.location.href
+      emailRedirectTo: Capacitor.getPlatform() === 'android' ? NATIVE_OAUTH_REDIRECT : window.location.href
     }
   });
   if (error) throw error;
