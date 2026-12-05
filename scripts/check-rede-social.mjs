@@ -47,11 +47,12 @@ console.log('Proteção de tráfego: reprodução manual e carregamento sob dema
 
 
 const profileEditorChecks = [
+  [!html.includes('id="cover-preset"') && !js.includes('coverPreset'), 'Editor não exibe opções extras de capa'],
   [html.includes('id="profile-edit"') && html.includes('id="profile-settings-menu"'), 'Editor e menu de configurações existem separadamente'],
-  [html.indexOf('</details><details class="card profile-edit-details" id="profile-edit"') > html.indexOf('id="profile-settings-menu"'), 'Editor de perfil fica fora dos três pontinhos'],
+  [html.includes('<section class="card profile-edit-details" id="profile-edit" hidden') && !html.includes('<details class="card profile-edit-details" id="profile-edit"'), 'Editor é uma área independente, sem abrir como menu de configurações'],
   [['edit-name','edit-username','edit-city','edit-bio','edit-avatar','edit-cover','save-profile'].every(id => html.includes('id="'+id+'"')), 'Editor contém nome, @usuário, cidade, descrição, foto, capa e salvar'],
   [html.includes('for="edit-avatar"') && html.includes('for="edit-cover"') && html.includes('accept="image/jpeg,image/png,image/webp"'), 'Botões de foto e capa estão ligados à galeria do celular'],
-  [js.includes("menu=$('profile-settings-menu');if(menu)menu.open=false") && js.includes("editor.open=true") && js.includes("editor.scrollIntoView"), 'Botão Editar fecha configurações e abre diretamente o formulário'],
+  [js.includes("menu=$('profile-settings-menu');if(menu){menu.open=false;menu.removeAttribute('open')}") && js.includes("editor.hidden=false") && js.includes("editor.scrollIntoView") && js.includes("event.stopPropagation()"), 'Botão Editar fecha os três pontinhos e abre diretamente o formulário'],
   [js.includes("['edit-name',profile.display_name||'']") && js.includes("['edit-username',profile.username||'']") && js.includes("['edit-city',profile.city||'']") && js.includes("['edit-bio',profile.bio||'']"), 'Campos do editor são preenchidos com os dados salvos'],
   [js.includes("previewGalleryImage(avatarPicker,profileAvatarPreview,'avatar')") && js.includes("previewGalleryImage(coverPicker,profileCoverPreview,'cover')") && js.includes('URL.createObjectURL(file)'), 'Fotos escolhidas exibem prévia antes de salvar'],
   [js.includes('api.uploadMyAvatar(file)') && js.includes('api.saveMyAvatar({type:\'photo\',path:uploaded.path})') && js.includes('api.uploadMyCover(file)'), 'Foto e capa usam os serviços de envio e salvamento do perfil'],
