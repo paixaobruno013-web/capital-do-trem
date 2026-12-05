@@ -2023,6 +2023,9 @@ function readOfflineJson(key,fallback=[]){
 </script>
 <script type="module">
 (async()=>{
+ // Remove a camada antiga de abertura antes de qualquer importação ou consulta remota.
+ // Assim, uma falha/lentidão de autenticação nunca encobre o Feed, Música ou Pesquisa.
+ document.getElementById('intro-smoke')?.remove();
  try{
   const auth=await import('./supabase/auth.js');
   auth.initSupabase();
@@ -2032,9 +2035,7 @@ function readOfflineJson(key,fallback=[]){
   // A abertura em vídeo/imagem foi removida desta versão para reduzir espera e consumo de dados.
   // Mantém a tela principal imediata em Android e iPhone Safari.
   const skipOpeningAfterFilePicker=true;
-  const openingScreenAtBoot=document.getElementById('intro-smoke');
-  if(skipOpeningAfterFilePicker){openingScreenAtBoot?.remove();}
-  else if(openingScreenAtBoot){openingScreenAtBoot.classList.add('custom-opening-screen');document.documentElement.classList.remove('intro-brand-pending');}
+  // A abertura já foi removida no início do módulo, antes da inicialização do Supabase.
   const brandingRequest=auth.getPublicBranding().then(value=>{try{localStorage.setItem(BRANDING_CACHE_KEY,JSON.stringify(value||{}));}catch{}return value||{};});
   // A identidade visual nunca pode bloquear a entrada no aplicativo: limita a espera do banco.
   const brandingTimeout=new Promise(resolve=>window.setTimeout(()=>resolve(null),1800));
