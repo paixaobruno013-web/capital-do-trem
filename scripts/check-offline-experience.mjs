@@ -15,7 +15,7 @@ assert.match(update, /method:'GET',mode:'same-origin',cache:'no-store'/, 'a veri
 assert.match(update, /if\(!response\.ok\)throw new Error\('Endpoint de conexão indisponível: HTTP '\+response\.status\)/, 'respostas HTTP de erro não podem ser confundidas com internet ativa');
 assert.match(update, /probeBody\.trim\(\)!=='ok'/, 'a verificação deve validar o conteúdo exato do endpoint dedicado');
 assert.equal(endpoint.trim(), 'ok', 'o endpoint de conexão deve responder com o marcador esperado');
-assert.match(serviceWorker, /if\(event\.request\.headers\.has\('Authorization'\)\|\|url\.search\)return/, 'a sondagem com parâmetro único deve passar diretamente pela rede, sem cache do Service Worker');
+assert.match(serviceWorker, /if\(event\.request\.headers\.has\('Authorization'\)\|\|url\.search\)\s*return;/, 'a sondagem com parâmetro único deve passar diretamente pela rede, sem cache do Service Worker');
 assert.match(update, /else window\.setTimeout\(addTrainAlert,0\)/, 'a inicialização do alerta deve aguardar o monitor para evitar corrida no Android');
 assert.match(update, /function showOnline\(\)[\s\S]*?displayOnline\(\);/, 'alerta online deve disparar imediatamente ao detectar o retorno');
 assert.match(update, /nativeHaptics\.vibrate\(\{duration:450\}\)[\s\S]*?navigator\.vibrate\(\[160,90,160\]\)[\s\S]*?if\(audioUnlocked\)playTrainHorn\(\)/, 'alerta online deve oferecer vibração e corneta quando o áudio estiver liberado');
