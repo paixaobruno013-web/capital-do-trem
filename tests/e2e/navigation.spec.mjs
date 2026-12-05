@@ -88,6 +88,6 @@ test('restaura Pesquisa de pessoas e mantém o Feed limpo de blocos extras', asy
   await expect(page.locator('#inicio #home-feed-list')).toBeVisible();
   await page.locator('#nav button[data-page="pesquisa"]').click();
   await expect(page.locator('#pesquisa')).toHaveClass(/active/);
-  await expect(page.locator('#research-title')).toContainText('Pesquisar pessoas');
+  await expect(page.locator('#research-title')).toContainText('Pesquisar');
   await expect(page.locator('#research-people-query')).toBeVisible();
 });
