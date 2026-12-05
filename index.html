@@ -59,6 +59,8 @@ header{text-align:center;padding:24px 16px 18px;border-bottom:1px solid var(--li
 button,a{font:inherit}button{cursor:pointer}
 button,.btn,nav button{min-height:44px}.btn{display:inline-block;border:0;border-radius:10px;padding:11px 15px;background:var(--red);color:#fff;text-decoration:none;font-weight:800}.btn.alt{background:var(--panel2);color:var(--fg);border:1px solid var(--line)}.theme{position:absolute;right:12px;top:12px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);border-radius:30px;padding:7px 10px}
 main{max-width:950px;margin:auto;padding:18px 14px 70px}
+/* Mantém o contêiner principal expandido quando o cabeçalho é recolhido nas abas internas. */
+#main-content{display:block!important;box-sizing:border-box!important;width:100%!important;height:auto!important;min-height:calc(100vh - 90px)!important;flex:1 0 auto!important;overflow:visible!important;}
 /* Evita que o conteúdo das áreas recolha a zero ao alternar de aba no WebView/Chromium. */
 main > .page.active{display:block!important;width:100%!important;min-width:0!important;height:auto!important;min-height:calc(100vh - 90px)!important;overflow:visible!important;}
 #main-content > #inicio.page.active,#main-content > #musicas.page.active,#main-content > #pesquisa.page.active{display:block!important;position:relative!important;float:none!important;clear:both!important;width:100%!important;max-width:none!important;height:auto!important;min-height:600px!important;overflow:visible!important;}.hero{padding:22px;border-radius:18px;background:linear-gradient(130deg,var(--panel),var(--panel2));border:1px solid var(--line)}.hero h2{font-size:clamp(24px,5vw,38px);line-height:1.1;margin:0 0 8px}.muted{color:var(--muted)}
