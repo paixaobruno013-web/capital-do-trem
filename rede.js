@@ -1,4 +1,4 @@
-import {createCapitalMusicPlayer} from './capital-music-player.js';
+import {createCapitalMusicPlayer} from './capital-music-player.bundle.js';
 import {loadPostMusic,createPostMusicControl} from './post-music.js';
 import * as api from './supabase/auth.js';
 const $=id=>document.getElementById(id);
