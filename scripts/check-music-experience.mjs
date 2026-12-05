@@ -14,6 +14,7 @@ const checks = [
   ['music catalog initializes Supabase and loads published tracks', html.includes("api.initSupabase()") && html.includes('api.getPublishedSongs()')],
   ['published tracks receive signed audio URLs', auth.includes('export async function getPublishedSongs()') && auth.includes('createSignedUrls(paths, 60 * 60)')],
   ['catalog rows have play controls connected to the persistent player', html.includes('musicPlayer.playSong(') && html.includes('music-play-button')],
+  ['catalog cards appear without waiting for per-track social requests', html.includes("container.append(card);\n   let liked=false;\n   api.getSongSocial(song.id).then")],
   ['player supports catalog, playlists, queue and direct playback', player.includes('function setCatalog(') && player.includes('function setPlaylists(') && player.includes('function playSong(') && player.includes('audio.play()')],
   ['player reports audio loading errors accessibly', player.includes("audio.addEventListener('error'") && player.includes('Não foi possível carregar esta música.')],
   ['player supports Android lock-screen media controls', player.includes('navigator.mediaSession') && player.includes('setActionHandler')],
