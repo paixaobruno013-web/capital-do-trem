@@ -32,7 +32,13 @@ assert.match(update, /duplicate\|\|recoveryShown/, 'erros repetidos em sequênci
 assert.match(update, /const delay=backendRestricted\?900000:\(connectionDebounceTimer\|\|confirmedOffline\)\?5000:\(lowPowerMode\(\)\?45000:10000\)/, 'monitor deve verificar a conexão com frequência sem sacrificar a economia de bateria');
 assert.match(update, /new URL\('\.\/connection-check\.txt',location\.href\)/, 'monitor deve usar endpoint leve e dedicado para verificar a internet');
 assert.match(update, /const nativeProbe=Boolean\(window\.Capacitor\?\.isNativePlatform\?\.\(\)\)/, 'o monitor deve identificar o aplicativo Android nativo');
-assert.match(update, /new URL\('https:\/\/connectivitycheck\.gstatic\.com\/generate_204'\)/, 'o Android deve testar um host externo, não os arquivos locais do APK');
+assert.match(update, /'https:\/\/connectivitycheck\.gstatic\.com\/generate_204'/, 'o Android deve testar um host externo, não os arquivos locais do APK');
+assert.match(update, /'https:\/\/www\.google\.com\/generate_204'/, 'o Android deve ter um segundo host de verificação independente');
+assert.match(update, /let probeStatus=null/, 'o status da sondagem deve existir nos dois caminhos, Android e PWA');
+assert.match(update, /probeStatus=responses\.status;[\s\S]*?controller\.abort\(\)/, 'ao confirmar a internet no Android, a outra sondagem deve ser cancelada');
+assert.match(update, /probeStatus=response\.status/, 'a PWA deve guardar o status da própria resposta');
+assert.match(update, /backendStatus=probeStatus/, 'o monitor não pode ler response fora do escopo da sondagem');
+assert.doesNotMatch(update, /backendStatus=response\.status/, 'o monitor não pode usar response fora do escopo do bloco');
 assert.match(update, /mode:nativeProbe\?'no-cors':'same-origin'/, 'a sondagem deve usar no-cors no Android e same-origin na PWA');
 assert.match(update, /response\.type!=='opaque'/, 'o Android deve validar que a sondagem externa foi alcançada');
 assert.match(update, /if\(!response\.ok\)throw new Error\('Endpoint de conexão indisponível: HTTP '\+response\.status\)/, 'respostas HTTP de erro não podem confirmar internet ativa');
