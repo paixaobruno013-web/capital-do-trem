@@ -1194,6 +1194,11 @@ body:not(.light) header::before,body.light header::before{background-image:linea
  <section class="card research-panel">
   <style>
    #pesquisa .research-panel{max-width:900px;margin:0 auto}
+   #pesquisa .research-search-field{display:flex;align-items:center;gap:10px;padding:0 12px;border:1px solid var(--line,#333);border-radius:12px;background:var(--bg,#080808);box-shadow:0 0 12px rgba(237,28,36,.12)}
+   #pesquisa .research-search-icon{flex:0 0 auto;color:var(--red,#ed1c24);font-size:32px;font-weight:900;line-height:1}
+   #pesquisa .research-search-field input{flex:1;min-width:0;margin:0;padding:13px 0;border:0;background:transparent;box-shadow:none;outline:none}
+   #pesquisa .research-search-field input:focus{border:0;box-shadow:none;outline:none}
+   #pesquisa .research-search-label{display:block;margin:12px 0 5px;font-weight:700}
    #pesquisa .research-people-results{display:grid;gap:10px;margin-top:12px}
    #pesquisa .research-person{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px;border:1px solid var(--line,#333);border-radius:14px;background:var(--card,#111)}
    #pesquisa .research-person-avatar{width:48px;height:48px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#292929;color:#fff;font-weight:800;font-size:20px}
@@ -1212,7 +1217,6 @@ body:not(.light) header::before,body.light header::before{background-image:linea
   <div class="research-search-field"><span class="research-search-icon" aria-hidden="true">⌕</span><input id="research-people-query" type="search" inputmode="search" autocomplete="off" placeholder="Buscar música, artista ou @usuário..." aria-label="Buscar músicas, artistas e usuários" aria-controls="research-people-results"></div>
   <p id="research-people-status" class="muted" role="status" aria-live="polite">Abra Pesquisa para carregar perfis públicos e economizar dados.</p>
   <div id="research-people-results" class="research-people-results" aria-live="polite"></div>
- <button id="research-go-music" class="btn alt" type="button" style="margin-top:12px">♫ Buscar músicas no catálogo</button>
  </section>
 </section>
 
