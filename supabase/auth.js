@@ -78,7 +78,7 @@ async function completeNativeAuthUrl(rawUrl) {
   const params = callback.searchParams;
   const authError = params.get('error_description') || hash.get('error_description') ||
     params.get('error') || hash.get('error');
-  if (authError) throw new Error(decodeURIComponent(authError).slice(0, 240));
+  if (authError) throw new Error(String(authError).slice(0, 240));
 
   const code = params.get('code');
   if (code) {
