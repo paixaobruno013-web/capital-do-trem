@@ -1042,6 +1042,21 @@ body:not(.light) header::before,body.light header::before{background-image:linea
 @media(max-width:759px){header .home-area-cover-menu{top:6px;right:6px}.personal-area-cover-menu>summary{width:34px;height:34px;font-size:22px}}
 </style>
 </style>
+<style id="music-search-classic-surfaces">
+/* Visual limpo anterior somente nas áreas Música e Pesquisa. */
+#musicas,#pesquisa{background:#080808!important;background-image:none!important;color:#fff}
+#musicas>.card,#musicas .music-catalog-panel,#musicas .music-library,#musicas .music-playlist-manager,#musicas .music-local-picker,#musicas #my-uploaded-songs-panel,#pesquisa>.research-panel,#pesquisa .research-panel{background:#101010!important;background-image:none!important;background-color:#101010!important}
+#pesquisa .research-search-field{background:#080808!important;border:1px solid #3a3a3a!important;border-radius:14px!important;min-height:54px;box-shadow:0 0 0 1px rgba(237,28,36,.08),0 8px 22px rgba(0,0,0,.28)!important}
+#pesquisa .research-search-icon{display:grid;place-items:center;width:30px;height:30px;color:#ff3545!important}
+#pesquisa .research-search-icon svg{display:block;width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#pesquisa .research-search-field input{color:#fff!important}
+#pesquisa .research-search-field input::placeholder{color:#999}
+body.light #musicas,body.light #pesquisa{background:#f5f5f5!important;color:#111}
+body.light #musicas>.card,body.light #musicas .music-catalog-panel,body.light #musicas .music-library,body.light #musicas .music-playlist-manager,body.light #musicas .music-local-picker,body.light #musicas #my-uploaded-songs-panel,body.light #pesquisa>.research-panel,body.light #pesquisa .research-panel{background:#fff!important;background-image:none!important;color:#111}
+body.light #pesquisa .research-search-field{background:#f7f7f7!important}
+body.light #pesquisa .research-search-field input{color:#111!important}
+</style>
+
 </head>
 <body>
 <script>
@@ -1225,7 +1240,7 @@ body:not(.light) header::before,body.light header::before{background-image:linea
   <h2 id="research-title">Pesquisar</h2>
   <p class="muted">Uma busca só para encontrar músicas, artistas e usuários do Capital do Trem.</p>
   <label class="research-search-label" for="research-people-query">O que você procura?</label>
-  <div class="research-search-field"><span class="research-search-icon" aria-hidden="true">⌕</span><input id="research-people-query" type="search" inputmode="search" autocomplete="off" placeholder="Buscar música, artista ou @usuário..." aria-label="Buscar músicas, artistas e usuários" aria-controls="research-people-results"></div>
+  <div class="research-search-field"><span class="research-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></span><input id="research-people-query" type="search" inputmode="search" autocomplete="off" placeholder="Buscar música, artista ou @usuário..." aria-label="Buscar músicas, artistas e usuários" aria-controls="research-people-results"></div>
   <p id="research-people-status" class="muted" role="status" aria-live="polite">Abra Pesquisa para carregar perfis públicos e economizar dados.</p>
   <div id="research-people-results" class="research-people-results" aria-live="polite"></div>
  </section>
