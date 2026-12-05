@@ -68,7 +68,7 @@ const checks = [
   ['zoom fica acima do botão central de foto/gravação', home.includes('.home-story-zoom{position:absolute') && home.includes('bottom:calc(env(safe-area-inset-bottom,0px) + 208px)') && home.includes('.home-story-compose-controls{position:absolute') && home.includes('bottom:calc(env(safe-area-inset-bottom,0px) + 116px)')],
   ['álbum, virar câmera e efeitos ficam na faixa inferior', home.includes('#home-story-album-button{left:18px}') && home.includes('#home-story-flip-button{right:18px}') && home.includes('.home-story-effects{position:absolute') && home.includes('bottom:calc(env(safe-area-inset-bottom,0px) + 58px)')],
   ['conteúdo artístico fica dentro da página própria, fora do Feed', home.indexOf('<section class="page" id="artistas">') < home.indexOf('id="public-artists"') && home.indexOf('id="public-artists"') < home.indexOf('</section>\n<section class="page" id="parcerias">')],
-  ['rodapé administrativo e privacidade fica somente na página de informações', home.indexOf('<section class="page" id="duvidas">') < home.indexOf('<footer>') && home.indexOf('<footer>') < home.indexOf('</section>\n</main>')],
+  ['rodapé administrativo e privacidade fica somente na página de informações', home.indexOf('<section class="page" id="duvidas">') < home.indexOf('<footer>') && home.indexOf('<footer>') < home.indexOf('</section>\n\n</main>')],
   ['menu de três pontos do perfil dá acesso a artistas e informações', (await read('rede.html')).includes('./index.html#artistas') && (await read('rede.html')).includes('./index.html#duvidas')]];
 for (const [name, ok] of checks) console.log((ok ? 'OK  ' : 'ERRO') + ' ' + name);
 const failed = checks.filter(([, ok]) => !ok);
