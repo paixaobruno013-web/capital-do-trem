@@ -56,7 +56,7 @@ const profileEditorChecks = [
   [js.includes("['edit-name',profile.display_name||'']") && js.includes("['edit-username',profile.username||'']") && js.includes("['edit-city',profile.city||'']") && js.includes("['edit-bio',profile.bio||'']"), 'Campos do editor são preenchidos com os dados salvos'],
   [js.includes("previewGalleryImage(avatarPicker,profileAvatarPreview,'avatar')") && js.includes("previewGalleryImage(coverPicker,profileCoverPreview,'cover')") && js.includes('URL.createObjectURL(file)'), 'Fotos escolhidas exibem prévia antes de salvar'],
   [js.includes('api.uploadMyAvatar(file)') && js.includes('api.saveMyAvatar({type:\'photo\',path:uploaded.path})') && js.includes('api.uploadMyCover(file)'), 'Foto e capa usam os serviços de envio e salvamento do perfil'],
-  [js.includes("$('save-profile').addEventListener('click'") && js.includes('api.saveMyBasicProfile') && js.includes("notice('profile-edit-status','Perfil atualizado!')"), 'Botão Salvar persiste os dados e informa o resultado'],
+  [js.includes("$('save-profile').addEventListener('click'") && js.includes('api.saveMyBasicProfile') && js.includes("const editor=$('profile-edit');if(editor)editor.hidden=true") && js.includes("notice('global-status','Perfil atualizado e informações salvas!')"), 'Botão Salvar persiste os dados e informa o resultado'],
   [js.includes("file.size>5*1024*1024") && js.includes("Escolha uma imagem JPG, PNG ou WebP da galeria."), 'Editor valida formato e limite de tamanho das imagens']
 ];
 for (const [ok, message] of profileEditorChecks) {
