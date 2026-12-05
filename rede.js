@@ -4,7 +4,7 @@ import * as api from './supabase/auth.js';
 const $=id=>document.getElementById(id);
 const supabase=api.initSupabase();
 function setMusicFocusMode(active){const panel=$('musicas'),back=$('music-catalog-back');if(!panel||!back)return;panel.classList.toggle('music-focus-mode',Boolean(active));back.hidden=!active;}
-const musicPlayer=createCapitalMusicPlayer('rede-music-player',{onPlay:song=>{api.recordSongPlay(song.id).catch(()=>{});setMusicFocusMode(true);}});
+const musicPlayer=createCapitalMusicPlayer('rede-music-player',{onPlay:song=>{api.recordSongPlay(song.id).catch(()=>{});setMusicFocusMode(true);},onRefreshAudio:song=>api.getSongPlaybackUrl(song.id)});
 $('music-catalog-back')?.addEventListener('click',()=>setMusicFocusMode(false));
 let me=null,profile=null,currentProfileUserId=null,allPosts=[],allMedia=[],allPeople=[],allSongs=[];
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -467,7 +467,7 @@ if(view==='music'){
      const artist=document.createElement('span');artist.textContent=song.artist_name||'Artista da comunidade';
      copy.append(songTitle,artist);
      const play=document.createElement('button');play.type='button';play.className='profile-playlist-play';play.textContent='▶';play.setAttribute('aria-label','Tocar '+(song.title||'música'));
-     play.addEventListener('click',()=>{musicPlayer.playSong(song);$('rede-music-player')?.scrollIntoView({behavior:'smooth',block:'center'})});
+     play.addEventListener('click',()=>{switchTab('musicas');musicPlayer.playSong(song);$('rede-music-player')?.scrollIntoView({behavior:'smooth',block:'center'})});
      row.append(copy,play);list.append(row);
     }
     if(!list.children.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Adicione músicas a esta playlist pela área de Músicas.';list.append(empty)}
@@ -486,8 +486,8 @@ if(view==='music'){
   const coverTitle=document.createElement('span');coverTitle.textContent=song.title||'CAPITAL DO TREM';cover.append(coverTitle);
   const title=document.createElement('strong');title.className='song-title';title.textContent=song.title;
   const artist=document.createElement('p');artist.className='muted song-artist';artist.textContent=[song.artist_name,song.producer_name].filter(Boolean).join(' • ');
-  const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=song.audio_url;
-  card.append(cover,title,artist,audio);
+  const play=document.createElement('button');play.type='button';play.className='btn primary profile-song-play';play.textContent='▶ Ouvir no player 3D';play.addEventListener('click',()=>{switchTab('musicas');musicPlayer.playSong(song);$('rede-music-player')?.scrollIntoView({behavior:'smooth',block:'center'});});
+  card.append(cover,title,artist,play);
   if(viewerSession?.user){
    const add=document.createElement('button');add.type='button';add.className='btn alt';add.textContent='＋ Adicionar à minha playlist';add.disabled=!viewerPlaylists.length;
    if(!viewerPlaylists.length)add.title='Crie uma playlist na área AQUI A MÚSICA NÃO PARA! primeiro';
