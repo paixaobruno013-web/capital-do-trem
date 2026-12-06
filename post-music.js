@@ -38,6 +38,7 @@ export async function loadPostMusic(supabase, postIds) {
     const song = songMap.get(link.song_id);
     const audioUrl = urls.get(song.storage_path);
     if (audioUrl) result.set(link.post_id, {
+      songId: song.id,
       title: song.title,
       artist: song.artist_name,
       audioUrl,
