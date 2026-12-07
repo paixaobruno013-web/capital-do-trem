@@ -1763,6 +1763,43 @@ async function getBrandingUploadFormat(file, allowed) {
  return {extension:normalized,contentType};
 }
 
+
+ // Stories aceitam formatos comuns de vídeo identificados pela galeria do aparelho.
+ // O arquivo original é preservado; a reprodução depende dos codecs suportados pelo navegador.
+async function getStoryUploadFormat(file) {
+  const ext = String(file?.name || '').split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '');
+  const mime = String(file?.type || '').toLowerCase();
+  const videoExtensions = new Set(['mp4','m4v','mov','qt','webm','mkv','avi','3gp','3g2','3gpp','3gpp2','mpeg','mpg','mpe','mpv','m2v','mts','m2ts','ts','ogv','ogg','flv','f4v','wmv','asf','vob','dv','mxf']);
+  const imageExtensions = new Set(['jpg','jpeg','png','webp','heic','heif']);
+  let detected = '';
+  try {
+    const bytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+    if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) detected = 'jpg';
+    else if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) detected = 'png';
+    else if (String.fromCharCode(...bytes.slice(0,4)) === 'RIFF' && String.fromCharCode(...bytes.slice(8,12)) === 'WEBP') detected = 'webp';
+    else if (String.fromCharCode(...bytes.slice(4,8)) === 'ftyp') detected = String.fromCharCode(...bytes.slice(8,12)) === 'qt  ' ? 'mov' : (ext === 'm4v' ? 'm4v' : 'mp4');
+    else if (bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3) detected = ext === 'mkv' ? 'mkv' : 'webm';
+  } catch {}
+  const chosen = detected || ext;
+  if (mime.startsWith('video/') || videoExtensions.has(chosen)) {
+    const extension = videoExtensions.has(chosen) ? chosen : (mime.includes('quicktime') ? 'mov' : mime.includes('webm') ? 'webm' : 'mp4');
+    const knownTypes = {
+      mp4:'video/mp4', m4v:'video/x-m4v', mov:'video/quicktime', qt:'video/quicktime',
+      webm:'video/webm', mkv:'video/x-matroska', avi:'video/x-msvideo',
+      '3gp':'video/3gpp', '3g2':'video/3gpp2', '3gpp':'video/3gpp', '3gpp2':'video/3gpp2',
+      mpeg:'video/mpeg', mpg:'video/mpeg', mpe:'video/mpeg', mpv:'video/mpeg', m2v:'video/mpeg',
+      mts:'video/mp2t', m2ts:'video/mp2t', ts:'video/mp2t', ogv:'video/ogg', ogg:'video/ogg',
+      flv:'video/x-flv', f4v:'video/x-f4v', wmv:'video/x-ms-wmv', asf:'video/x-ms-asf',
+      vob:'video/mpeg', dv:'video/dv', mxf:'application/mxf'
+    };
+    return { extension, contentType: mime.startsWith('video/') ? mime : (knownTypes[extension] || 'application/octet-stream'), isVideo: true };
+  }
+  const imageMap = { jpg:'image/jpeg', jpeg:'image/jpeg', png:'image/png', webp:'image/webp', heic:'image/heic', heif:'image/heif' };
+  const imageExtension = imageExtensions.has(chosen) ? chosen : (mime.startsWith('image/') ? (mime.includes('png') ? 'png' : mime.includes('webp') ? 'webp' : 'jpg') : '');
+  if (imageExtension) return { extension: imageExtension === 'jpeg' ? 'jpg' : imageExtension, contentType: imageMap[imageExtension] || mime || 'image/jpeg', isVideo: false };
+  throw new Error('Não consegui identificar esse arquivo. Escolha uma foto ou um vídeo da galeria do celular.');
+}
+
 // Publica um único arquivo e grava o mesmo endereço nas duas posições oficiais.
 export async function saveAdminBrandingPair(file) {
   const supabase = initSupabase();
@@ -2264,8 +2301,8 @@ export async function createMyStory({ file, caption = '', musicSongId = '', musi
   if (userError) throw userError;
   if (!user) throw new Error('Entre na sua conta para publicar um Story.');
   if (!(file instanceof File)) throw new Error('Escolha uma foto ou vídeo.');
-  const format = await getBrandingUploadFormat(file, { jpg: true, jpeg: true, png: true, webp: true, mp4: true, webm: true, mov: true });
-  const isVideo = ['mp4', 'webm', 'mov'].includes(format.extension);
+  const format = await getStoryUploadFormat(file);
+  const isVideo = format.isVideo;
   const maxSize = isVideo ? 20 * 1024 * 1024 : 8 * 1024 * 1024;
   if (file.size < 1 || file.size > maxSize) throw new Error(isVideo ? 'O vídeo deve ter até 20 MB.' : 'A imagem deve ter até 8 MB.');
   const profile = await getMyBasicProfile();
