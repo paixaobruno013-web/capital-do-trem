@@ -215,7 +215,7 @@ fileInput?.addEventListener('change', async () => {
     previewUrl = URL.createObjectURL(file);
     preview?.replaceChildren();
     const extension = String(file.name || '').toLowerCase().split('.').pop();
-    const isVideo = file.type.startsWith('video/') || ['mp4', 'webm', 'mov'].includes(extension);
+    const isVideo = file.type.startsWith('video/') || ['mp4','m4v','mov','qt','webm','mkv','avi','3gp','3g2','3gpp','3gpp2','mpeg','mpg','mpe','mpv','m2v','mts','m2ts','ts','ogv','ogg','flv','f4v','wmv','asf','vob','dv','mxf'].includes(extension);
     const media = document.createElement(isVideo ? 'video' : 'img');
     media.src = previewUrl;
     if (isVideo) { media.controls = true; media.playsInline = true; media.preload = 'metadata'; }
