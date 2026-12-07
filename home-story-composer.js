@@ -107,11 +107,12 @@ function setSelected(file) {
   clearPreview();
   if (!file) return;
   previewUrl = URL.createObjectURL(file);
-  const isVideo = file.type.startsWith('video/');
+  const extension = String(file.name || '').split('.').pop().toLowerCase();
+  const isVideo = file.type.startsWith('video/') || ['mp4','m4v','mov','qt','webm','mkv','avi','3gp','3g2','3gpp','3gpp2','mpeg','mpg','mpe','mpv','m2v','mts','m2ts','ts','ogv','ogg','flv','f4v','wmv','asf','vob','dv','mxf'].includes(extension);
   if (isVideo) {
     live.hidden = true;
     videoPreview.onerror = () => {
-      if (previewUrl) say('O vídeo foi selecionado, mas este formato não abriu na prévia. Tente MP4.');
+      if (previewUrl) say('O vídeo foi selecionado, mas este formato não abriu na prévia. O arquivo foi selecionado, mas este formato pode não ser reproduzido neste navegador. Tente outro vídeo da galeria.');
     };
     videoPreview.src = previewUrl;
     videoPreview.hidden = false;
@@ -763,7 +764,7 @@ album?.addEventListener('change', async () => {
   const original = album.files?.[0];
   if (!original) return;
   const extension = String(original.name || '').split('.').pop().toLowerCase();
-  const videoByExtension = ['mp4','mov','webm','m4v'].includes(extension);
+  const videoByExtension = ['mp4','m4v','mov','qt','webm','mkv','avi','3gp','3g2','3gpp','3gpp2','mpeg','mpg','mpe','mpv','m2v','mts','m2ts','ts','ogv','ogg','flv','f4v','wmv','asf','vob','dv','mxf'].includes(extension);
   const imageByExtension = ['jpg','jpeg','png','webp','gif','heic','heif','avif'].includes(extension);
   const isVideo = original.type.startsWith('video/') || videoByExtension;
   const isImage = original.type.startsWith('image/') || imageByExtension;
@@ -779,7 +780,7 @@ album?.addEventListener('change', async () => {
     return;
   }
   const inferredType = isVideo
-    ? (original.type || (extension === 'mov' ? 'video/quicktime' : extension === 'webm' ? 'video/webm' : 'video/mp4'))
+    ? (original.type || (extension === 'mov' || extension === 'qt' ? 'video/quicktime' : extension === 'webm' ? 'video/webm' : 'video/' + extension))
     : (original.type || (['heic','heif'].includes(extension) ? 'image/heic' : extension === 'png' ? 'image/png' : extension === 'webp' ? 'image/webp' : 'image/jpeg'));
   const file = original.type === inferredType ? original : new File([original], original.name || ('story.' + extension), { type: inferredType, lastModified: original.lastModified || Date.now() });
   publish.disabled = true;
