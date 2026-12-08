@@ -1698,7 +1698,15 @@ export async function saveAdminMusicCoverSettings(options = {}) {
 // Os demais formatos seguem intactos para preservar qualidade e transparência.
 export async function prepareStoryMediaFile(file) {
   if (!(file instanceof File)) throw new Error('Escolha uma foto ou vídeo.');
-  const extension = String(file.name || '').split('.').pop().toLowerCase();
+  const extension = String(file.name || '').split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '');
+  const videoTypes = {"mp4":"video/mp4","m4v":"video/x-m4v","mov":"video/quicktime","qt":"video/quicktime","webm":"video/webm","mkv":"video/x-matroska","avi":"video/x-msvideo","3gp":"video/3gpp","3g2":"video/3gpp2","3gpp":"video/3gpp","3gpp2":"video/3gpp2","mpeg":"video/mpeg","mpg":"video/mpeg","mpe":"video/mpeg","mpv":"video/mpeg","m2v":"video/mpeg","mts":"video/mp2t","m2ts":"video/mp2t","ts":"video/mp2t","ogv":"video/ogg","ogg":"video/ogg","flv":"video/x-flv","f4v":"video/x-f4v","wmv":"video/x-ms-wmv","asf":"video/x-ms-asf","vob":"video/mpeg","dv":"video/dv","mxf":"video/mxf"};
+  const mime = String(file.type || '').toLowerCase();
+  if (mime.startsWith('video/') || Object.prototype.hasOwnProperty.call(videoTypes, extension)) {
+    const contentType = videoTypes[extension] || mime || 'video/mp4';
+    const normalizedExtension = extension || (contentType === 'video/quicktime' ? 'mov' : contentType === 'video/webm' ? 'webm' : 'mp4');
+    if (file.type === contentType && String(file.name || '').toLowerCase().endsWith('.' + normalizedExtension)) return file;
+    return new File([file], String(file.name || 'capital-do-trem-story').replace(/\.[^.]+$/, '') + '.' + normalizedExtension, { type: contentType, lastModified: file.lastModified || Date.now() });
+  }
   const heic = ['heic', 'heif'].includes(extension) || /image\/(heic|heif)/i.test(file.type || '');
   if (!heic) return file;
   let source = null;
@@ -2208,7 +2216,7 @@ export async function createAdminStory({ file, caption = '', musicSongId = '', m
   if (!(file instanceof File)) throw new Error('Escolha uma foto ou vídeo para o Story.');
   const format = await getBrandingUploadFormat(file, { jpg: true, jpeg: true, png: true, webp: true, mp4: true, webm: true, mov: true });
   const isVideo = ['mp4', 'webm'].includes(format.extension);
-  const maxSize = isVideo ? 20 * 1024 * 1024 : 8 * 1024 * 1024;
+  const maxSize = isVideo ? 50 * 1024 * 1024 : 8 * 1024 * 1024;
   if (file.size < 1 || file.size > maxSize) throw new Error(isVideo ? 'O vídeo deve ter até 20 MB.' : 'A imagem deve ter até 8 MB.');
   const cleanCaption = String(caption || '').trim().slice(0, 280);
   let music = { music_song_id: null, music_url: null, music_title: '', music_artist: '', music_start_seconds: 0, music_volume: 0.8, music_duration_seconds: 15 };
