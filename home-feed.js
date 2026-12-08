@@ -16,12 +16,28 @@ musicToggle?.addEventListener('click',async()=>{musicPanel.hidden=!musicPanel.hi
 musicSelect?.addEventListener('change',()=>{selectedFeedSongId=musicSelect.value;const song=feedSongs.find(item=>item.id===selectedFeedSongId);resetFeedMusicPreview();if(song?.audio_url){musicPreview.src=song.audio_url;musicPreview.hidden=false;if(musicStatus)musicStatus.textContent='Selecionada: '+song.artist_name+' — '+song.title+'. Ajuste o trecho e ouça antes de publicar.';}else if(musicStatus)musicStatus.textContent='A publicação será feita sem música.';});
 const previewUrls=[];
 function clearSelectedMedia(){previewUrls.forEach(url=>URL.revokeObjectURL(url));previewUrls.length=0;selectedFiles=[];editedImageFiles=[];if(fileInput)fileInput.value='';if(fileName){fileName.textContent='Nenhuma mídia selecionada';fileName.hidden=true;}if(previewStage)previewStage.replaceChildren();if(preview)preview.hidden=true;cropSelectedImage=false;if(cropToggle){cropToggle.setAttribute('aria-pressed','false');cropToggle.disabled=true;}if(editToggle)editToggle.disabled=true;if(editPanel)editPanel.hidden=true;if(storyPublishButton)storyPublishButton.disabled=true;}
+const FEED_VIDEO_EXTENSIONS = new Set(["mp4","m4v","mov","qt","webm","mkv","avi","3gp","3g2","3gpp","3gpp2","mpeg","mpg","mpe","mpv","m2v","mts","m2ts","ts","ogv","ogg","flv","f4v","wmv","asf","vob","dv","mxf"]);
+const FEED_VIDEO_MIME = {"mp4":"video/mp4","m4v":"video/x-m4v","mov":"video/quicktime","qt":"video/quicktime","webm":"video/webm","mkv":"video/x-matroska","avi":"video/x-msvideo","3gp":"video/3gpp","3g2":"video/3gpp2","3gpp":"video/3gpp","3gpp2":"video/3gpp2","mpeg":"video/mpeg","mpg":"video/mpeg","mpe":"video/mpeg","mpv":"video/mpeg","m2v":"video/mpeg","mts":"video/mp2t","m2ts":"video/mp2t","ts":"video/mp2t","ogv":"video/ogg","ogg":"video/ogg","flv":"video/x-flv","f4v":"video/x-f4v","wmv":"video/x-ms-wmv","asf":"video/x-ms-asf","vob":"video/mpeg","dv":"video/dv","mxf":"video/mxf"};
+const FEED_IMAGE_MIME = { jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp' };
+function normalizeFeedMediaFile(file){
+ const extension=String(file?.name||'').split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'');
+ const originalType=String(file?.type||'').toLowerCase();
+ const isVideo=originalType.startsWith('video/')||FEED_VIDEO_EXTENSIONS.has(extension);
+ const isImage=originalType.startsWith('image/')||Object.prototype.hasOwnProperty.call(FEED_IMAGE_MIME,extension);
+ if(!isVideo&&!isImage)throw new Error('Formato não reconhecido. Escolha uma foto ou um vídeo da galeria.');
+ const contentType=isVideo?(FEED_VIDEO_MIME[extension]||(originalType.startsWith('video/')?originalType:'video/mp4')):(FEED_IMAGE_MIME[extension]||originalType||'image/jpeg');
+ const safeExtension=extension||(contentType==='video/quicktime'?'mov':contentType==='video/webm'?'webm':contentType==='image/png'?'png':contentType==='image/webp'?'webp':isVideo?'mp4':'jpg');
+ const name=String(file.name||('capital-do-trem-media.'+safeExtension));
+ const normalized=file.type===contentType?file:new File([file],name.replace(/\.[^.]+$/,'')+'.'+safeExtension,{type:contentType,lastModified:file.lastModified||Date.now()});
+ return {file:normalized,isVideo,isImage,extension:safeExtension,contentType};
+}
 function renderSelectedMedia(files){
- const chosen=Array.from(files||[]);clearSelectedMedia();if(!chosen.length)return;
+ const originals=Array.from(files||[]);clearSelectedMedia();if(!originals.length)return;
+ let chosen;
+ try{chosen=originals.map(file=>normalizeFeedMediaFile(file).file);}catch(error){status.textContent=error.message||'Formato de mídia não reconhecido.';if(fileInput)fileInput.value='';return;}
  const hasVideo=chosen.some(file=>file.type.startsWith('video/'));
  if(hasVideo&&chosen.length>1){status.textContent='Escolha um vídeo por publicação ou até 10 fotos.';if(fileInput)fileInput.value='';return;}
  if(chosen.length>10){status.textContent='O limite é de 10 fotos por publicação.';if(fileInput)fileInput.value='';return;}
- if(chosen.some(file=>!['image/jpeg','image/png','image/webp','video/mp4','video/webm','video/quicktime'].includes(file.type))){status.textContent='Há um arquivo em formato não permitido.';if(fileInput)fileInput.value='';return;}
  selectedFiles=chosen;
  if(fileName){fileName.textContent=chosen.length===1?chosen[0].name:chosen.length+' fotos selecionadas • deslize para conferir';fileName.hidden=false;}
  if(previewStage){previewStage.classList.toggle('home-feed-preview-gallery',chosen.length>1);chosen.forEach((file,index)=>{const url=URL.createObjectURL(file);previewUrls.push(url);const media=document.createElement(file.type.startsWith('video/')?'video':'img');media.src=url;media.className='home-feed-preview-media';media.dataset.mediaIndex=String(index);if(media.tagName==='VIDEO'){media.controls=true;media.playsInline=true;}else media.alt='Prévia da foto '+(index+1);previewStage.append(media);});}
@@ -181,7 +197,7 @@ if(root&&form){
     const session=await getCurrentSession();if(!session?.user)throw new Error('Entre na sua conta para publicar no Feed.');
     publishStage='criar a publicação no Feed';status.textContent='Criando publicação…';
     createdPost=await submitMyPost(text||'📸 Nova publicação na comunidade');
-    if(files.length){const mediaRows=[];for(let index=0;index<files.length;index++){const file=files[index];publishStage='enviar mídia '+(index+1)+' de '+files.length;status.textContent='Enviando mídia '+(index+1)+' de '+files.length+'…';const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov'})[file.type];const path=session.user.id+'/posts/'+crypto.randomUUID()+'.'+ext;const uploaded=await supabase.storage.from('capital-do-trem-social').upload(path,file,{contentType:file.type,cacheControl:'3600',upsert:false});if(uploaded.error)throw uploaded.error;uploadedPaths.push(path);mediaRows.push({post_id:createdPost.id,owner_id:session.user.id,bucket_id:'capital-do-trem-social',storage_path:path,media_type:file.type.startsWith('video/')?'video':'image',mime_type:file.type,byte_size:file.size,alt_text:text.slice(0,200),sort_order:index});}
+    if(files.length){const mediaRows=[];for(let index=0;index<files.length;index++){const file=files[index];publishStage='enviar mídia '+(index+1)+' de '+files.length;status.textContent='Enviando mídia '+(index+1)+' de '+files.length+'…';const mediaFormat=normalizeFeedMediaFile(file);const ext=mediaFormat.extension;const path=session.user.id+'/posts/'+crypto.randomUUID()+'.'+ext;const uploaded=await supabase.storage.from('capital-do-trem-social').upload(path,file,{contentType:mediaFormat.contentType,cacheControl:'3600',upsert:false});if(uploaded.error)throw uploaded.error;uploadedPaths.push(path);mediaRows.push({post_id:createdPost.id,owner_id:session.user.id,bucket_id:'capital-do-trem-social',storage_path:path,media_type:file.type.startsWith('video/')?'video':'image',mime_type:file.type,byte_size:file.size,alt_text:text.slice(0,200),sort_order:index});}
      publishStage='vincular mídias à publicação';status.textContent='Finalizando a galeria…';const row=await supabase.from('post_media').insert(mediaRows);if(row.error)throw row.error;}
     const songToPublish=selectedFeedSongId||form.dataset.storyMusicSongId||'';
     if(songToPublish){publishStage='vincular a música à publicação';status.textContent='Adicionando a música…';const start=Math.max(0,Math.min(3600,Number(musicStart?.value)||0)),duration=Math.max(5,Math.min(60,Number(musicDuration?.value)||15));const linked=await supabase.from('post_music').insert({post_id:createdPost.id,song_id:songToPublish,start_seconds:start,duration_seconds:duration,volume:0.8});if(linked.error)throw linked.error;}
