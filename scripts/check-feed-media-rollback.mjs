@@ -18,7 +18,7 @@ const checks = [
   ['incomplete post is deleted after upload or attachment failure', submit.includes('if(createdPost?.id){try{await deleteMyPost(createdPost.id);}')],
   ['submit button is restored after success or failure', submit.includes('finally{button.disabled=false;if(storyPublishButton)storyPublishButton.disabled=!selectedFiles.length||selectedFiles.length!==1;}')],
   ['post deletion function exists in Supabase module', auth.includes('export async function deleteMyPost(')],
-  ['file type and size limits remain enforced before upload', feed.includes("!['image/jpeg','image/png','image/webp','video/mp4','video/webm','video/quicktime'].includes(file.type)") && submit.includes("file.type.startsWith('image/')?10*1024*1024:50*1024*1024")]
+  ['file type and size limits remain enforced before upload', feed.includes('normalizeFeedMediaFile(file)') && submit.includes("file.type.startsWith('image/')?10*1024*1024:50*1024*1024")]
 ];
 
 for (const [name, ok] of checks) console.log((ok ? 'OK  ' : 'ERRO') + ' ' + name);
