@@ -42,9 +42,21 @@
   }
   const activePage=localStorage.getItem(ACTIVE_PAGE_KEY)||'';
   if(activePage){
-   const tab=Array.from(document.querySelectorAll('[data-page]')).find(item=>item.dataset.page===activePage);
-   if(tab&&document.querySelector('.page#'+CSS.escape(activePage)))tab.click();
-   localStorage.removeItem(ACTIVE_PAGE_KEY);
+   // Restaura a aba diretamente: após o Android recriar o WebView, o clique
+   // sintético pode ocorrer antes de a navegação registrar seus listeners.
+   const page=document.getElementById(activePage);
+   if(page?.classList.contains('page')){
+    document.querySelectorAll('main .page').forEach(item=>item.classList.toggle('active',item===page));
+    document.querySelectorAll('#nav [data-page]').forEach(item=>{
+     const selected=item.dataset.page===activePage;
+     item.classList.toggle('active',selected);
+     if(selected){item.setAttribute('aria-current','page');}
+     else item.removeAttribute('aria-current');
+    });
+    document.body.classList.toggle('cdt-secondary-section',activePage!=='inicio');
+    localStorage.removeItem(ACTIVE_PAGE_KEY);
+    window.dispatchEvent(new CustomEvent('capital:page-restored',{detail:{page:activePage,reason:'file-picker-return'}}));
+   }
   }
   for(const form of forms()){
    try{
@@ -69,7 +81,8 @@
  document.addEventListener('change',event=>{
   const target=event.target;
   if(target?.matches?.('input[type="file"]')){
-   clearReturnMarkers();
+   // Não limpe o marcador aqui: o Android pode recriar o WebView logo depois
+   // de selecionar o arquivo. O marcador só é removido após restaurar a aba.
    return;
   }
   if(target?.form)saveForm(target.form);
