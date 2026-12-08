@@ -773,14 +773,15 @@ album?.addEventListener('change', async () => {
     album.value = '';
     return;
   }
-  const maxSize = isVideo ? 20 * 1024 * 1024 : 30 * 1024 * 1024;
+  const maxSize = isVideo ? 50 * 1024 * 1024 : 30 * 1024 * 1024;
   if (original.size > maxSize) {
-    say(isVideo ? 'O vídeo deve ter até 20 MB.' : 'A foto original deve ter até 30 MB para ser otimizada antes do envio.');
+    say(isVideo ? 'O vídeo deve ter até 50 MB.' : 'A foto original deve ter até 30 MB para ser otimizada antes do envio.');
     album.value = '';
     return;
   }
+  const videoMime = {"mp4":"video/mp4","m4v":"video/x-m4v","mov":"video/quicktime","qt":"video/quicktime","webm":"video/webm","mkv":"video/x-matroska","avi":"video/x-msvideo","3gp":"video/3gpp","3g2":"video/3gpp2","3gpp":"video/3gpp","3gpp2":"video/3gpp2","mpeg":"video/mpeg","mpg":"video/mpeg","mpe":"video/mpeg","mpv":"video/mpeg","m2v":"video/mpeg","mts":"video/mp2t","m2ts":"video/mp2t","ts":"video/mp2t","ogv":"video/ogg","ogg":"video/ogg","flv":"video/x-flv","f4v":"video/x-f4v","wmv":"video/x-ms-wmv","asf":"video/x-ms-asf","vob":"video/mpeg","dv":"video/dv","mxf":"video/mxf"};
   const inferredType = isVideo
-    ? (original.type || (extension === 'mov' || extension === 'qt' ? 'video/quicktime' : extension === 'webm' ? 'video/webm' : 'video/' + extension))
+    ? (videoMime[extension] || (original.type.startsWith('video/') ? original.type : 'video/mp4'))
     : (original.type || (['heic','heif'].includes(extension) ? 'image/heic' : extension === 'png' ? 'image/png' : extension === 'webp' ? 'image/webp' : 'image/jpeg'));
   const file = original.type === inferredType ? original : new File([original], original.name || ('story.' + extension), { type: inferredType, lastModified: original.lastModified || Date.now() });
   publish.disabled = true;
