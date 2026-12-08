@@ -207,7 +207,7 @@ fileInput?.addEventListener('change', async () => {
   loading = true;
   publishButton.disabled = true;
   fileInput.disabled = true;
-  say('Preparando a imagem da galeria para o Story…');
+  say('Preparando a foto ou vídeo da galeria para o Story…');
   try {
     const file = await auth.prepareStoryMediaFile(original);
     selectedStoryFile = file;
@@ -226,7 +226,7 @@ fileInput?.addEventListener('change', async () => {
     captionInput?.focus();
   } catch (error) {
     selectedStoryFile = null;
-    say(error?.message || 'Não foi possível abrir essa imagem. Escolha JPG, PNG ou WebP.');
+    say(error?.message || 'Não foi possível preparar essa mídia. Para maior compatibilidade, use MP4 (H.264/AAC).');
   } finally {
     loading = false;
     fileInput.disabled = false;
