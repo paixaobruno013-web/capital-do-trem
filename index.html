@@ -1468,6 +1468,12 @@ function go(id){
  const restoreY=pageScrollPositions.get(id)||0;
  window.scrollTo(0,restoreY);
 }
+// Sincroniza o estado interno da navegação quando o Android recria o WebView
+// depois do seletor de arquivos. A classe visual sozinha não atualiza activePageId.
+window.addEventListener('capital:page-restored',event=>{
+ const restoredPage=event.detail?.page;
+ if(restoredPage)go(restoredPage);
+});
 tabs.forEach(tab=>tab.addEventListener('click',()=>go(tab.dataset.page)));
 document.querySelectorAll('[data-go]').forEach(button=>button.addEventListener('click',()=>go(button.dataset.go)));
 function openPageFromHash(){const id=decodeURIComponent(location.hash.slice(1));if(['inicio','musicas','eventos','artistas','amigos','comunidade','social','parcerias','divulgue','duvidas'].includes(id))go(id);}
