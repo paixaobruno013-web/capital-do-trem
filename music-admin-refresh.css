@@ -1,0 +1,76 @@
+/* CAPITAL DO TREM — painel administrativo de Música
+   Camada visual isolada: preserva formulários, permissões, eventos e dados. */
+html body #musicas #music-upload-area{
+  display:block;margin:16px 0!important;padding:clamp(16px,3vw,24px)!important;
+  border:1px solid #ff354b!important;border-radius:20px!important;
+  background:radial-gradient(ellipse at 100% 0%,#173443 0,transparent 42%),linear-gradient(145deg,#351019 0%,#151b29 48%,#080c13 100%)!important;
+  background-image:radial-gradient(ellipse at 100% 0%,#173443 0,transparent 42%),linear-gradient(145deg,#351019 0%,#151b29 48%,#080c13 100%)!important;
+  box-shadow:0 0 0 1px #ff354b22,0 16px 38px #0009,inset 0 1px #ffffff14!important;
+}
+html body #musicas #music-upload-area .home-section-heading{margin:0 0 16px!important}
+html body #musicas #music-upload-area .eyebrow{display:inline-flex;padding:5px 9px;border:1px solid #ff536866;border-radius:999px;background:#ff26381c;color:#ff9ba6!important;letter-spacing:.16em}
+html body #musicas #music-upload-area h3{margin:8px 0!important;font-size:clamp(21px,4vw,27px)!important;color:#fff!important}
+html body #musicas #music-upload-area .home-section-heading p{max-width:620px;color:#c3ccda!important;line-height:1.55}
+html body #musicas #music-upload-area #music-upload-access{
+  padding:12px 14px!important;border:1px solid #54e9ff55!important;border-left:4px solid #54e9ff!important;
+  border-radius:12px!important;background:#071b25!important;color:#d9faff!important;
+}
+html body #musicas #music-upload-area form{gap:9px!important;margin-top:12px!important}
+html body #musicas #music-upload-area form label{margin-top:5px;color:#eaf0fa!important;font-size:13px;font-weight:850;letter-spacing:.025em}
+html body #musicas #music-upload-area input:not([type=hidden]){
+  min-height:49px!important;margin:0!important;padding:12px 14px!important;
+  border:1px solid #54e9ff55!important;border-radius:12px!important;
+  background:linear-gradient(110deg,#080e18,#101827)!important;color:#fff!important;
+  box-shadow:inset 0 1px #ffffff0a!important;
+}
+html body #musicas #music-upload-area input[type=file]{
+  min-height:62px!important;padding:15px!important;border:1px dashed #54e9ff!important;
+  background:linear-gradient(110deg,#071923,#101827)!important;color:#e7fbff!important;
+}
+html body #musicas #music-upload-area input::file-selector-button{
+  min-height:34px;margin-right:10px;padding:7px 12px;border:0;border-radius:9px;
+  background:linear-gradient(110deg,#ff354b,#a90e25);color:#fff;font-weight:850;
+}
+html body #musicas #music-upload-area button[type=submit]{
+  min-height:52px!important;margin-top:8px;border:1px solid #ff9aa5!important;border-radius:13px!important;
+  background:linear-gradient(110deg,#ff354b,#a90e25)!important;color:#fff!important;
+  font-weight:950!important;letter-spacing:.035em;box-shadow:0 9px 24px #ff263844!important;
+}
+html body #musicas #music-upload-area #music-upload-status{margin-top:10px;color:#b9c7d8!important}
+html body #musicas #my-uploaded-songs-panel{
+  margin:16px 0!important;padding:clamp(15px,3vw,22px)!important;
+  border:1px solid #54e9ff55!important;border-radius:19px!important;
+  background:radial-gradient(ellipse at 0% 0%,#1a3440 0,transparent 42%),linear-gradient(145deg,#151c2a,#080c13)!important;
+  background-image:radial-gradient(ellipse at 0% 0%,#1a3440 0,transparent 42%),linear-gradient(145deg,#151c2a,#080c13)!important;
+  box-shadow:0 14px 34px #0008,inset 0 1px #ffffff12!important;
+}
+html body #musicas #my-uploaded-songs-panel h3{font-size:clamp(18px,3.8vw,23px)!important;color:#fff!important}
+html body #musicas #my-uploaded-songs-panel>p{color:#b8c5d6!important}
+html body #musicas #my-uploaded-songs-list{gap:10px!important}
+html body #musicas #my-uploaded-songs-list .my-uploaded-song{
+  display:flex;align-items:center;gap:12px;margin:0!important;padding:14px!important;
+  border:1px solid #54e9ff48!important;border-left:4px solid #ff354b!important;border-radius:15px!important;
+  background:linear-gradient(110deg,#202a3b,#0b111d)!important;color:#f7f9ff!important;
+  box-shadow:0 8px 20px #0006,inset 0 1px #ffffff0a!important;
+}
+html body #musicas #my-uploaded-songs-list .my-uploaded-song-main{min-width:0;flex:1}
+html body #musicas #my-uploaded-songs-list .my-uploaded-song-main strong{color:#fff!important;font-size:15px;line-height:1.4}
+html body #musicas #my-uploaded-songs-list .my-uploaded-song-main p,
+html body #musicas #my-uploaded-songs-list .my-uploaded-song-main span{color:#aebed1!important}
+html body #musicas #my-uploaded-songs-list .my-uploaded-song audio{width:100%;max-width:100%;accent-color:#ff354b}
+html body #musicas #my-uploaded-songs-list .my-uploaded-song-actions{display:flex;gap:7px;flex-wrap:wrap}
+html body #musicas #my-uploaded-songs-list .my-uploaded-song-actions button{
+  min-height:40px!important;padding:8px 12px!important;border:1px solid #54e9ff55!important;
+  border-radius:10px!important;background:#10212c!important;color:#e8fbff!important;font-weight:800;
+}
+html body #musicas #my-uploaded-songs-list .my-uploaded-song-actions button:last-child{
+  border-color:#ff536888!important;background:#35121b!important;color:#ffb8c0!important;
+}
+html body #musicas #my-uploaded-songs-status{color:#a9f5ff!important}
+@media(max-width:560px){
+ html body #musicas #music-upload-area,html body #musicas #my-uploaded-songs-panel{border-radius:16px!important}
+ html body #musicas #my-uploaded-songs-list .my-uploaded-song{align-items:stretch;flex-direction:column}
+ html body #musicas #my-uploaded-songs-list .my-uploaded-song-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ html body #musicas #my-uploaded-songs-list .my-uploaded-song-actions button{width:100%}
+}
+@media(prefers-reduced-motion:reduce){html body #musicas #music-upload-area *,html body #musicas #my-uploaded-songs-panel *{transition:none!important;animation:none!important}}
