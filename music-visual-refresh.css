@@ -121,3 +121,68 @@ body.light #musicas .ct-player-title{color:#fff}
   #musicas .music-library-columns{gap:10px}
 }
 @media(prefers-reduced-motion:reduce){#musicas *{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* Reforço de cascata: prevalece sobre os estilos clássicos anteriores do catálogo. */
+html body #musicas .music-brandbar{
+  background:linear-gradient(105deg,#3a0b16 0%,#101722 52%,#07303a 100%)!important;
+  border:1px solid #ff354b!important;
+  border-radius:18px!important;
+  box-shadow:0 0 0 1px #ff354522,0 12px 32px #0009,0 0 24px #ed1c2430!important;
+}
+html body #musicas .music-tagline{color:#d1d8e4!important}
+html body #musicas>.card,
+html body #musicas .music-catalog-panel,
+html body #musicas .music-library,
+html body #musicas .music-playlist-manager,
+html body #musicas .music-local-picker,
+html body #musicas #my-uploaded-songs-panel{
+  background:linear-gradient(145deg,#171c28 0%,#090d15 100%)!important;
+  background-image:linear-gradient(145deg,#171c28 0%,#090d15 100%)!important;
+  border:1px solid #54e9ff35!important;
+  border-radius:18px!important;
+  box-shadow:0 14px 34px #0008,inset 0 1px #ffffff0d!important;
+}
+html body #musicas .music-catalog-panel{border-color:#ff354b70!important}
+html body #musicas #published-song-catalog .music-track-row{
+  background:linear-gradient(110deg,#20283a,#0b101a)!important;
+  border:1px solid #54e9ff42!important;
+  border-left:3px solid #ff354b!important;
+  border-radius:15px!important;
+  box-shadow:0 8px 22px #0007,0 0 14px #54e9ff12!important;
+}
+html body #musicas #published-song-catalog .music-track-cover{
+  background:radial-gradient(circle at 30% 25%,#54e9ff55,transparent 48%),linear-gradient(145deg,#651323,#0a101c)!important;
+  border:1px solid #ff5368!important;
+  box-shadow:0 0 18px #ff263833,inset 0 0 18px #54e9ff22!important;
+}
+html body #musicas .music-library-columns section,
+html body #musicas .music-library-row,
+html body #musicas .music-playlist-row{
+  background:linear-gradient(110deg,#202536,#0b101a)!important;
+  border:1px solid #54e9ff35!important;
+  border-radius:14px!important;
+}
+html body #musicas #capital-music-player .ct-player-shell{
+  background:radial-gradient(ellipse at 15% 0%,#ff263844,transparent 46%),radial-gradient(ellipse at 100% 100%,#54e9ff2b,transparent 44%),linear-gradient(145deg,#1b2232,#070a11 75%)!important;
+  border:1px solid #54e9ff66!important;
+  border-radius:22px!important;
+  box-shadow:0 18px 42px #000a,0 0 24px #54e9ff14!important;
+}
+html body #musicas .btn.primary,
+html body #musicas button.primary{
+  background:linear-gradient(115deg,#ff2638,#a90e25)!important;
+  border:1px solid #ff8792!important;
+  box-shadow:0 7px 20px #ff26383d!important;
+}
+@media(max-width:560px){
+  html body #musicas .music-catalog-panel,
+  html body #musicas .music-library,
+  html body #musicas .music-playlist-manager,
+  html body #musicas .music-local-picker{padding:14px!important}
+  html body #musicas #published-song-catalog .music-track-row{grid-template-columns:52px minmax(0,1fr)!important;gap:7px 11px!important}
+  html body #musicas #published-song-catalog .music-track-cover{width:52px!important;height:52px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html body #musicas *{transition:none!important;animation:none!important}
+}
