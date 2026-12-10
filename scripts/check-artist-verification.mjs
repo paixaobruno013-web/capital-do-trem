@@ -10,7 +10,7 @@ const [home, profile, auth, schema, chat, admin] = await Promise.all([
 const checks = [
   [auth.includes("export async function getPublishedArtists()") && auth.includes(".eq('status', 'published')"), 'A vitrine precisa consultar somente artistas aprovados.'],
   [home.includes("verified.setAttribute('aria-label','Artista verificado')"), 'O selo público precisa ter rótulo acessível.'],
-  [profile.includes(".eq('user_id',p.user_id).eq('status','published')") && profile.includes('verifiedSeal.hidden=!!error||!data'), 'O perfil só pode exibir selo quando o artista estiver publicado.'],
+  [profile.includes("verifiedSeal.hidden=p.account_type!=='artist'") && profile.includes('profile-verified-seal'), 'Todo perfil com tipo artista deve exibir o selo automaticamente, sem depender de ficha publicada.'],
   [auth.includes('export async function getModerationQueue()') && auth.includes('export async function moderateItem(') && auth.includes("if (!(await isCurrentUserAdmin())) throw new Error('Acesso administrativo não autorizado.')"), 'A moderação de artistas deve exigir administrador.'],
   [schema.includes('create policy "artists_insert_own_pending"') && schema.includes('with check (user_id = (select auth.uid()) and status = \'pending\')'), 'O artista só pode criar a própria ficha como pendente.'],
   [schema.includes('create policy "artists_update_own_or_admin"') && schema.includes("(user_id = (select auth.uid()) and status = 'pending')\n    or (select private.is_admin())"), 'O artista não pode aprovar a própria ficha; somente administrador pode publicar.'],
