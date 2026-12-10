@@ -18,6 +18,8 @@ const files = [
   'music-playlists.js',
   'capital-futurista.css',
   'capital-modern-ui.css',
+  'music-visual-refresh.css',
+  'music-admin-refresh.css',
   'admin.html',
   'file-picker-guard.js',
   'admin-media.js',
