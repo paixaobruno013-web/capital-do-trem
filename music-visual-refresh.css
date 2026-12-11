@@ -186,3 +186,43 @@ html body #musicas button.primary{
 @media(prefers-reduced-motion:reduce){
   html body #musicas *{transition:none!important;animation:none!important}
 }
+
+
+/* Identidade oficial CAPITAL DO TREM: preto + vermelho, sem azul/ciano no catálogo. */
+#musicas{--music-cyan:#ff354b;--music-line:rgba(255,53,75,.22)}
+#musicas .music-brandbar{
+ background:radial-gradient(ellipse at 82% 0%,rgba(237,28,36,.28),transparent 44%),linear-gradient(110deg,#25090d 0%,#10090b 58%,#050505 100%)!important;
+ border-color:rgba(255,53,75,.58)!important;box-shadow:0 12px 32px #0009,0 0 22px rgba(237,28,36,.12)!important
+}
+#musicas .music-brandbar:after{border-color:rgba(255,53,75,.25)!important;box-shadow:0 0 0 12px rgba(255,53,75,.035),0 0 0 24px rgba(255,53,75,.02)!important}
+#musicas .music-brandbar>span{border-color:rgba(255,53,75,.38)!important;background:rgba(237,28,36,.09)!important;color:#ffb7bd!important}
+#musicas .music-tagline{color:#c6b7b9!important}
+#musicas>.card,#musicas .music-catalog-panel,#musicas .music-library,#musicas .music-playlist-manager,#musicas .music-local-picker,#musicas #my-uploaded-songs-panel{
+ background:radial-gradient(ellipse at 100% 0%,rgba(237,28,36,.10),transparent 38%),linear-gradient(145deg,#171012 0%,#0b090a 58%,#050505 100%)!important;
+ border-color:rgba(255,53,75,.22)!important
+}
+#musicas .btn.alt{border-color:rgba(255,53,75,.35)!important;background:rgba(237,28,36,.09)!important;color:#ffdfe2!important}
+#musicas .btn:focus-visible,#musicas input:focus-visible,#musicas select:focus-visible{outline-color:#ff5364!important}
+#musicas input:not([type=range]):not([type=checkbox]),#musicas select{border-color:rgba(255,255,255,.14)!important;background:linear-gradient(110deg,#0b0809,#171012)!important}
+#musicas .music-upload-area{background:radial-gradient(ellipse at 100% 0%,rgba(237,28,36,.2),transparent 43%),linear-gradient(145deg,#2a0c11,#10090b 62%,#070707)!important}
+#musicas .music-upload-area input[type=file],#musicas .music-local-picker input[type=file]{border-color:rgba(255,53,75,.48)!important;background:#0b0809!important;color:#f8e8e9!important}
+#musicas #published-song-catalog .music-track-row{
+ border-color:rgba(255,53,75,.24)!important;
+ background:linear-gradient(110deg,#211013 0%,#100b0d 55%,#080707 100%)!important;
+ box-shadow:inset 3px 0 0 rgba(255,38,56,.8),0 8px 18px #0007!important
+}
+#musicas #published-song-catalog .music-track-cover{
+ background:radial-gradient(circle at 30% 25%,rgba(255,53,75,.26),transparent 48%),linear-gradient(145deg,#4a1019,#10090b)!important;
+ border-color:rgba(255,83,104,.62)!important;color:#fff!important;text-shadow:0 0 14px rgba(255,53,75,.5)!important;
+ box-shadow:0 0 18px rgba(255,38,56,.16),inset 0 0 18px rgba(255,53,75,.08)!important
+}
+#musicas .music-library-row,#musicas .music-playlist-row{border-color:rgba(255,53,75,.2)!important;background:linear-gradient(110deg,#211013,#0b0809)!important}
+#musicas #capital-music-player .ct-player-shell{
+ background:radial-gradient(ellipse at 15% 0%,rgba(237,28,36,.24),transparent 44%),radial-gradient(ellipse at 100% 100%,rgba(237,28,36,.08),transparent 42%),linear-gradient(145deg,#1c1013,#080708 72%)!important;
+ border-color:rgba(255,53,75,.38)!important
+}
+#musicas .ct-player-live,#musicas .ct-player-playlist-label{color:#ff9ba5!important}
+#musicas .ct-player-artwork{border-color:rgba(255,53,75,.4)!important;box-shadow:0 0 30px rgba(255,38,56,.14),inset 0 0 28px rgba(255,53,75,.08)!important}
+#musicas .ct-player-playlist{border-color:rgba(255,53,75,.32)!important;background:#0b0809!important}
+#musicas .ct-player-control,#musicas .ct-player-volume,#musicas .ct-player-fullscreen{border-color:rgba(255,53,75,.32)!important;background:rgba(237,28,36,.08)!important;color:#fff!important}
+@media(prefers-reduced-motion:reduce){#musicas *{transition:none!important;animation:none!important}}
