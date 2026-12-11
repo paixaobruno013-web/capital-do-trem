@@ -74,3 +74,37 @@ html body #musicas #my-uploaded-songs-status{color:#a9f5ff!important}
  html body #musicas #my-uploaded-songs-list .my-uploaded-song-actions button{width:100%}
 }
 @media(prefers-reduced-motion:reduce){html body #musicas #music-upload-area *,html body #musicas #my-uploaded-songs-panel *{transition:none!important;animation:none!important}}
+
+
+/* Painel de envio e faixas do artista — identidade preta e vermelha oficial. */
+html body #musicas #music-upload-area{
+ background:radial-gradient(ellipse at 100% 0%,rgba(237,28,36,.22),transparent 44%),linear-gradient(145deg,#2b0c11 0%,#12090b 52%,#070707 100%)!important;
+ border-color:#ff354b!important;box-shadow:0 0 0 1px #ff354522,0 16px 38px #0009,inset 0 1px #ffffff12!important
+}
+html body #musicas #music-upload-area #music-upload-access{
+ border-color:#ff536866!important;border-left-color:#ff354b!important;background:#1b090d!important;color:#ffe7e9!important
+}
+html body #musicas #music-upload-area input:not([type=hidden]){
+ border-color:rgba(255,83,104,.4)!important;background:linear-gradient(110deg,#0b0809,#1a0d10)!important;color:#fff!important
+}
+html body #musicas #music-upload-area input[type=file]{
+ border-color:#ff5368!important;background:linear-gradient(110deg,#0d0809,#1a0c0f)!important;color:#ffe7e9!important
+}
+html body #musicas #my-uploaded-songs-panel{
+ border-color:#ff354b55!important;
+ background:radial-gradient(ellipse at 0% 0%,rgba(237,28,36,.18),transparent 44%),linear-gradient(145deg,#1b1012,#080708)!important
+}
+html body #musicas #my-uploaded-songs-list .my-uploaded-song{
+ border-color:#ff354b55!important;border-left-color:#ff354b!important;
+ background:linear-gradient(110deg,#241115,#0b0809)!important;color:#fff!important
+}
+html body #musicas #my-uploaded-songs-list .my-uploaded-song-actions button{
+ border-color:#ff536855!important;background:#210d11!important;color:#ffe7e9!important
+}
+html body #musicas #my-uploaded-songs-list .my-uploaded-song-actions button:last-child{
+ border-color:#ff536888!important;background:#351016!important;color:#ffb8c0!important
+}
+html body #musicas #my-uploaded-songs-panel>p,
+html body #musicas #my-uploaded-songs-list .my-uploaded-song-main p,
+html body #musicas #my-uploaded-songs-list .my-uploaded-song-main span{color:#c7b7ba!important}
+html body #musicas #my-uploaded-songs-status{color:#ffadb5!important}
