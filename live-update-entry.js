@@ -35,9 +35,11 @@ async function fetchLatestBundle() {
   };
 }
 
-async function checkForUpdate() {
+async function checkForUpdate({ force = false } = {}) {
   const lastCheck = Number(localStorage.getItem(LAST_CHECK_KEY) || 0);
-  if (Date.now() - lastCheck < CHECK_INTERVAL_MS) return;
+  // Sempre consulta ao abrir o app: uma publicação pode ter ocorrido após a última sessão.
+  // O intervalo continua valendo para retornos repetidos ao primeiro plano.
+  if (!force && Date.now() - lastCheck < CHECK_INTERVAL_MS) return;
 
   const latest = await fetchLatestBundle();
   if (!latest) {
@@ -67,9 +69,9 @@ async function checkForUpdate() {
   console.info('[Capital do Trem] Atualização preparada para a próxima abertura.');
 }
 
-function checkForUpdateSingleFlight() {
+function checkForUpdateSingleFlight(options) {
   if (!updateCheckInFlight) {
-    updateCheckInFlight = checkForUpdate()
+    updateCheckInFlight = checkForUpdate(options)
       .catch(error => {
         console.warn('[Capital do Trem] Atualização remota adiada; o aplicativo continua funcionando.', error);
       })
@@ -97,7 +99,7 @@ async function startLiveUpdates() {
 
   // Verifica na abertura e novamente quando o usuário retorna ao aplicativo.
   // O intervalo de quinze minutos equilibra atualização rápida e economia de bateria/dados.
-  void checkForUpdateSingleFlight();
+  void checkForUpdateSingleFlight({ force: true });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') void checkForUpdateSingleFlight();
   });
