@@ -76,3 +76,10 @@ jobs:
             fi
           done
           exit 1
+      - name: Disponibilizar APK de teste (não é versão de distribuição)
+        uses: actions/upload-artifact@v4
+        with:
+          name: capital-do-trem-android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
