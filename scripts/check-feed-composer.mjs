@@ -15,6 +15,7 @@ const checks = [
   ['Feed normaliza MIME e reconhece extensões de vídeo adicionais', js.includes('FEED_VIDEO_EXTENSIONS') && js.includes('FEED_VIDEO_MIME') && js.includes('normalizeFeedMediaFile(file)')],
 
   ['falhas limpam os arquivos já enviados', js.includes('remove(uploadedPaths)')],
+  ['Feed mantém publicações somente de texto visíveis', js.includes("const visiblePosts=posts.filter(post=>Boolean(String(post.content||'').trim())||(media.get(post.id)||[]).some(item=>item.url&&['image','video'].includes(item.media_type)))")],
   ['Feed mostra mídia em galeria horizontal', js.includes('home-feed-post-gallery') && html.includes('.home-feed-post-gallery{display:flex')],
   ['edição aplica brilho, contraste e cores a todas as fotos selecionadas', js.includes('const sources=selectedFiles.filter(file=>file.type.startsWith(\'image/\'))') && js.includes('editedImageFiles.push') && js.includes('ctx.filter=') && js.includes('canvas.toBlob')],
   ['corte quadrado é aplicado a todas as fotos antes de publicar', js.includes('files=await Promise.all(files.map(async file=>') && js.includes('return cropImageToSquare(file)') && js.includes('cropSelectedImage?await cropImageToSquare(sources[index]):sources[index]')],
