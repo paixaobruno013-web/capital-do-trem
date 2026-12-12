@@ -45,9 +45,16 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
  function ensureAudioSource(){const url=safeAudioUrl(pendingAudioUrl||current()?.audio_url);if(!url)return false;if(audio.dataset.loadedUrl!==url){audio.src=url;audio.dataset.loadedUrl=url;audio.load()}return true}
  function playCurrent(){if(!current()){status.textContent='Escolha uma música no catálogo ou uma playlist.';return Promise.resolve()}if(!ensureAudioSource()){status.textContent='O áudio desta faixa está indisponível.';return Promise.resolve()}return audio.play()}
  function setCurrent(song,{autoplay=false}={}){
-  lastRecordedSongId=null;
-  if(!song){audio.pause();pendingAudioUrl='';audio.removeAttribute('src');delete audio.dataset.loadedUrl;audio.load();title.textContent='Escolha uma música';artist.textContent='Artista da comunidade';producer.hidden=true;range.value='0';elapsed.textContent='0:00';duration.textContent='0:00';play.textContent='▶';status.textContent='Nenhuma faixa disponível nesta seleção.';return}
+  if(!song){lastRecordedSongId=null;delete audio.dataset.currentSongId;delete audio.dataset.currentSongUrl;audio.pause();pendingAudioUrl='';audio.removeAttribute('src');delete audio.dataset.loadedUrl;audio.load();title.textContent='Escolha uma música';artist.textContent='Artista da comunidade';producer.hidden=true;range.value='0';elapsed.textContent='0:00';duration.textContent='0:00';play.textContent='▶';status.textContent='Nenhuma faixa disponível nesta seleção.';return}
   const url=safeAudioUrl(song.audio_url);if(!url){status.textContent='O áudio desta faixa está indisponível.';return}
+  const songId=String(song.id??'');
+  // Reescolher a faixa que já está no player não deve reiniciar o áudio.
+  // Se o link da mesma faixa mudou, recarregamos para usar o endereço atualizado.
+  if(songId&&audio.dataset.currentSongId===songId&&audio.dataset.currentSongUrl===url){
+   if(autoplay&&audio.paused)return playCurrent();
+   return;
+  }
+  lastRecordedSongId=null;audio.dataset.currentSongId=songId;audio.dataset.currentSongUrl=url;
   audio.pause();pendingAudioUrl=url;audio.removeAttribute('src');delete audio.dataset.loadedUrl;audio.load();title.textContent=song.title||'Faixa sem título';artist.textContent=song.artist_name||'Artista da comunidade';producer.textContent=song.producer_name?'Produção: '+song.producer_name:'';producer.hidden=!song.producer_name;
   artTitle.textContent=song.title||'FAIXA MUSICAL';artArtist.textContent=(song.artist_name||'ARTISTA DA COMUNIDADE').toUpperCase();
   if(catalogSelect&&song.id)catalogSelect.value=song.id;
