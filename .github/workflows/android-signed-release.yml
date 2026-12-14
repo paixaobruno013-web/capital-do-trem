@@ -7,12 +7,12 @@ on:
         description: 'Versão Android para atualização no mesmo aplicativo (ex.: 1.0.6)'
         required: true
         type: string
-        default: '1.0.16'
+        default: '1.0.17'
   push:
     branches:
       - main
     paths:
-      - '.github/release-triggers/android-v1.0.16'
+      - '.github/release-triggers/android-v1.0.17'
 
 permissions:
   contents: write
@@ -80,7 +80,7 @@ jobs:
           if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
             RELEASE_VERSION="$RELEASE_VERSION_INPUT"
           else
-            RELEASE_VERSION="$(tr -d '[:space:]' < .github/release-triggers/android-v1.0.16)"
+            RELEASE_VERSION="$(tr -d '[:space:]' < .github/release-triggers/android-v1.0.17)"
           fi
           if [[ ! "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
             echo "::error::Informe uma versão válida, como 1.0.0."
