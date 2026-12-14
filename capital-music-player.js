@@ -32,7 +32,7 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
  const fullscreen=document.createElement('button');fullscreen.type='button';fullscreen.className='ct-player-fullscreen';fullscreen.textContent='⛶';fullscreen.title='Expandir o reprodutor';fullscreen.setAttribute('aria-label','Abrir player em tela cheia');fullscreen.setAttribute('aria-pressed','false');
  controls.append(previous,play,next,mute,fullscreen);
  const status=document.createElement('p');status.className='ct-player-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.textContent='Escolha uma faixa para começar a ouvir.';
- let audio=document.createElement('audio');audio.preload='auto';audio.hidden=true;let standby=document.createElement('audio');standby.preload='auto';standby.hidden=true;standby.volume=0;
+ let audio=document.createElement('audio');audio.preload='none';audio.hidden=true;let standby=document.createElement('audio');standby.preload='metadata';standby.hidden=true;standby.volume=0;
  shell.append(progressWrap,controls,status,audio,standby);root.append(shell);
  let catalog=[],queue=[],index=0,playlists=[],lastRecordedSongId=null,pendingAudioUrl='',transition=null,isMuted=false,transitionFailed=false;
  const CROSSFADE_SECONDS=7;
@@ -58,7 +58,7 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
   // Se o link da mesma faixa mudou, recarregamos para usar o endereço atualizado.
   if(songId&&audio.dataset.currentSongId===songId&&audio.dataset.currentSongUrl===url){
    if(autoplay&&audio.paused)return playCurrent();
-   return;
+   prepareStandby();return;
   }
   lastRecordedSongId=null;audio.dataset.currentSongId=songId;audio.dataset.currentSongUrl=url;
   audio.pause();pendingAudioUrl=url;audio.removeAttribute('src');delete audio.dataset.loadedUrl;audio.load();title.textContent=song.title||'Faixa sem título';artist.textContent=song.artist_name||'Artista da comunidade';producer.textContent=song.producer_name?'Produção: '+song.producer_name:'';producer.hidden=!song.producer_name;
