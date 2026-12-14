@@ -24,6 +24,7 @@ const checks = [
   ['next track is preloaded before the transition', player.includes('function prepareStandby()') && player.includes('standby.load()') && player.includes('prepareStandby();')],
   ['crossfade changes both deck volumes progressively', player.includes('audio.volume=isMuted?0:1-progress') && player.includes('standby.volume=isMuted?0:progress')],
   ['fade begins only after the next audio deck starts successfully', player.includes('armed:false') && player.includes('transition.armed=true') && player.includes('if(transition?.armed)')],
+  ['end-of-track promotion waits until standby playback is armed', player.includes('if(transition?.armed&&!transitionFailed&&!standby.paused)')],
   ['completed transition promotes the already-playing standby deck', player.includes('function promoteStandby()') && player.includes('audio=standby;standby=old;') && player.includes('index=(index+1)%queue.length')],
   ['manual track changes cancel any active transition', player.includes('function cancelTransition()') && player.includes('function step(amount){if(!queue.length)return;cancelTransition();')],
   ['pause and resume preserve the in-progress crossfade', player.includes('if(transition)standby.pause()') && player.includes('if(transition&&standby.paused)return standby.play()')],
