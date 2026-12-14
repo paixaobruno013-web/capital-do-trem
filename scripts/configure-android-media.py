@@ -71,10 +71,10 @@ service_source = service_java.read_text(encoding="utf-8")
 if "public void updatePossibleActions()" not in service_source:
     raise SystemExit("A versão instalada do MediaSession não oferece updatePossibleActions; revisão manual necessária.")
 connection_pattern = re.compile(
-    r"(service\\.connectAndInitialize\\(MediaSessionPlugin\\.this,\\s*launchIntent\\);"
-    r"\\s*updateServiceMetadata\\(\\);"
-    r"\\s*updateServicePlaybackState\\(\\);"
-    r"\\s*updateServicePositionState\\(\\);)"
+    r"(service\.connectAndInitialize\(MediaSessionPlugin\.this,\s*launchIntent\);"
+    r"\s*updateServiceMetadata\(\);"
+    r"\s*updateServicePlaybackState\(\);"
+    r"\s*updateServicePositionState\(\);)"
 )
 connection_match = connection_pattern.search(plugin_source)
 if not connection_match:
@@ -83,12 +83,11 @@ if not connection_match:
 else:
     after_connection = plugin_source[connection_match.end():connection_match.end()+120]
     if "service.updatePossibleActions();" not in after_connection:
-        plugin_source = plugin_source[:connection_match.end()] + "\\n            service.updatePossibleActions();" + plugin_source[connection_match.end():]
+        plugin_source = plugin_source[:connection_match.end()] + "\n            service.updatePossibleActions();" + plugin_source[connection_match.end():]
         plugin_java.write_text(plugin_source, encoding="utf-8")
         print("Controles da notificação sincronizados após a conexão do serviço MediaSession.")
     else:
         print("Sincronização dos controles MediaSession já aplicada.")
-
 
 matches = list(root.glob("app/src/main/java/**/MainActivity.java"))
 if not matches:
