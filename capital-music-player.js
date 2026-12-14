@@ -39,7 +39,55 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
  function cancelTransition(){transition=null;transitionFailed=false;standby.pause();standby.volume=0;standby.removeAttribute('src');delete standby.dataset.loadedUrl;standby.load();}
  function prepareStandby(){if(queue.length<2||!current())return false;const nextSong=queue[(index+1)%queue.length];const url=safeAudioUrl(nextSong?.audio_url);if(!url)return false;if(standby.dataset.loadedUrl!==url){standby.pause();standby.src=url;standby.dataset.loadedUrl=url;standby.dataset.songId=String(nextSong.id??'');standby.load();}return true;}
  function beginTransition(){if(transition||!audio.duration||!Number.isFinite(audio.duration))return;if(queue.length<2&&queueIsCatalog&&catalog.length>1){const activeId=current()?.id??audio.dataset.currentSongId;queue=catalog.filter(song=>safeAudioUrl(song.audio_url));const activeIndex=queue.findIndex(song=>String(song.id)===String(activeId));if(activeIndex>=0)index=activeIndex;}if(queue.length<2)return;transitionFailed=false;if(!prepareStandby()||standby.error)return;const remaining=audio.duration-audio.currentTime;const length=Math.min(CROSSFADE_SECONDS,Math.max(0.5,remaining));if(remaining>length+0.15)return;standby.currentTime=0;standby.volume=0;standby.muted=isMuted;transition={start:audio.currentTime,length,armed:false};standby.play().then(()=>{if(!transition)return;transition.start=audio.currentTime;transition.armed=true;status.textContent='Mixagem • próxima faixa entrando…';}).catch(()=>{transition=null;transitionFailed=true;standby.pause();standby.volume=0;});}
- function promoteStandby(){if(!transition||standby.paused)return;const promotedPosition=Number(standby.currentTime)||0;const promotedWasPlaying=!standby.paused;const old=audio;audio=standby;standby=old;index=(index+1)%queue.length;transition=null;transitionFailed=false;audio.volume=1;audio.muted=isMuted;/* Keep the preview's playback head: the next track must continue from the seven-second overlap, never restart at zero. *//* O deck promovido já está tocando desde o início da sobreposição. Nunca volte o playhead: só recupere a posição se o navegador o tiver deslocado para trás. */if(promotedPosition>0&&Number.isFinite(promotedPosition)){try{if(audio.currentTime<promotedPosition-0.25)audio.currentTime=promotedPosition;}catch{}}if(promotedWasPlaying&&audio.paused)audio.play().catch(()=>{});standby.pause();standby.volume=0;standby.removeAttribute('src');delete standby.dataset.loadedUrl;standby.load();const song=current();if(song){audio.dataset.currentSongId=String(song.id??'');audio.dataset.currentSongUrl=safeAudioUrl(song.audio_url);pendingAudioUrl=audio.dataset.currentSongUrl;lastRecordedSongId=null;title.textContent=song.title||'Faixa sem título';artist.textContent=song.artist_name||'Artista da comunidade';producer.textContent=song.producer_name?'Produção: '+song.producer_name:'';producer.hidden=!song.producer_name;artTitle.textContent=song.title||'FAIXA MUSICAL';artArtist.textContent=(song.artist_name||'ARTISTA DA COMUNIDADE').toUpperCase();art.dataset.songId=song.id||'';if(catalogSelect&&song.id)catalogSelect.value=song.id;range.value='0';elapsed.textContent='0:00';duration.textContent=formatTime(audio.duration);status.textContent='Mixagem • faixa '+(index+1)+' de '+queue.length;if(typeof onPlay==='function'&&lastRecordedSongId!==song.id){lastRecordedSongId=song.id;onPlay(song);}if('mediaSession'in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:song.title||'Capital do Trem',artist:song.artist_name||'Artista da comunidade',album:'Capital do Trem',artwork:[{src:'./assets/pwa-icon-512.png',sizes:'512x512',type:'image/png'}]});}catch{}}setNativeMetadata(song);setNativeState('playing');if('mediaSession'in navigator){try{navigator.mediaSession.playbackState='playing';}catch{}}}prepareStandby();}
+ function promoteStandby(){
+  if(!transition||standby.paused)return;
+  const incoming=standby;
+  const outgoing=audio;
+  const promotedPosition=Math.max(0,Number(incoming.currentTime)||0);
+  const promotedWasPlaying=!incoming.paused;
+  // Troca primeiro as referências: o evento pause do deck antigo não pode pausar a faixa nova.
+  transition=null;
+  transitionFailed=false;
+  audio=incoming;
+  standby=outgoing;
+  index=(index+1)%queue.length;
+  // Corta completamente a faixa anterior antes de atualizar nome, artista e sessão de mídia.
+  standby.volume=0;
+  standby.pause();
+  audio.volume=1;
+  audio.muted=isMuted;
+  // Não alterar currentTime: a faixa nova já avançou durante os sete segundos de mixagem.
+  if(promotedWasPlaying&&audio.paused)audio.play().catch(()=>{});
+  standby.removeAttribute('src');
+  delete standby.dataset.loadedUrl;
+  standby.load();
+  const song=current();
+  if(song){
+    audio.dataset.currentSongId=String(song.id??'');
+    audio.dataset.currentSongUrl=safeAudioUrl(song.audio_url);
+    pendingAudioUrl=audio.dataset.currentSongUrl;
+    lastRecordedSongId=null;
+    title.textContent=song.title||'Faixa sem título';
+    artist.textContent=song.artist_name||'Artista da comunidade';
+    producer.textContent=song.producer_name?'Produção: '+song.producer_name:'';
+    producer.hidden=!song.producer_name;
+    artTitle.textContent=song.title||'FAIXA MUSICAL';
+    artArtist.textContent=(song.artist_name||'ARTISTA DA COMUNIDADE').toUpperCase();
+    art.dataset.songId=song.id||'';
+    if(catalogSelect&&song.id)catalogSelect.value=song.id;
+    // O indicador também acompanha o ponto real em que a faixa nova continua.
+    range.value=audio.duration>0?String(Math.round(audio.currentTime/audio.duration*1000)):'0';
+    elapsed.textContent=formatTime(promotedPosition);
+    duration.textContent=formatTime(audio.duration);
+    status.textContent='Mixagem concluída • faixa '+(index+1)+' de '+queue.length;
+    if(typeof onPlay==='function'&&lastRecordedSongId!==song.id){lastRecordedSongId=song.id;onPlay(song);}
+    if('mediaSession'in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:song.title||'Capital do Trem',artist:song.artist_name||'Artista da comunidade',album:'Capital do Trem',artwork:[{src:'./assets/pwa-icon-512.png',sizes:'512x512',type:'image/png'}]});}catch{}}
+    setNativeMetadata(song);
+    setNativeState('playing');
+    if('mediaSession'in navigator){try{navigator.mediaSession.playbackState='playing';}catch{}}
+  }
+  prepareStandby();
+}
  const nativeMediaSession=!!(window.Capacitor?.isNativePlatform?.());
  let nativeHandlersReady=false,lastNativePositionAt=0;
  const nativeCall=promise=>{if(promise?.catch)promise.catch(error=>console.warn('Controles de mídia nativos indisponíveis:',error));};
