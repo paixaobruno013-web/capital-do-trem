@@ -74,6 +74,7 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
    if(outgoingEnded)step(1);
   });
  }
+ // Publicação web separada: mantém o pacote remoto alinhado ao código embarcado no Android.
  function promoteStandby(){
   if(!transition||standby.paused)return;
   const incoming=standby;
