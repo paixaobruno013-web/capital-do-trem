@@ -31,6 +31,9 @@ required_permissions = [
     "android.permission.CAMERA",
     "android.permission.RECORD_AUDIO",
     "android.permission.MODIFY_AUDIO_SETTINGS",
+    "android.permission.FOREGROUND_SERVICE",
+    "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+    "android.permission.WAKE_LOCK",
     "android.permission.ACCESS_COARSE_LOCATION",
     "android.permission.ACCESS_FINE_LOCATION",
 ]
@@ -39,7 +42,21 @@ for permission in required_permissions:
     if permission not in manifest_text:
         manifest_text = manifest_text.replace("<application", f"    {declaration}\n    <application", 1)
 manifest.write_text(manifest_text, encoding="utf-8")
-print("Permissões nativas de câmera, áudio e localização declaradas no AndroidManifest.xml.")
+print("Permissões nativas de câmera, áudio, reprodução em segundo plano e localização declaradas no AndroidManifest.xml.")
+
+# O plugin MediaSession fornece o serviço foreground mediaPlayback e a notificação
+# de controles. Falhar fechado se a dependência instalada não trouxer esse serviço.
+plugin_manifest = root.parent / "node_modules/@capgo/capacitor-media-session/android/src/main/AndroidManifest.xml"
+if not plugin_manifest.is_file():
+    raise SystemExit("Manifesto nativo do plugin MediaSession não encontrado; reprodução em segundo plano não pode ser garantida.")
+plugin_text = plugin_manifest.read_text(encoding="utf-8")
+for required in [
+    'MediaSessionService',
+    'android:foregroundServiceType="mediaPlayback"',
+]:
+    if required not in plugin_text:
+        raise SystemExit(f"Serviço nativo MediaSession mediaPlayback ausente no plugin: {required}")
+print("Serviço nativo MediaSession mediaPlayback verificado; permissões obrigatórias declaradas no manifesto do app.")
 
 matches = list(root.glob("app/src/main/java/**/MainActivity.java"))
 if not matches:
