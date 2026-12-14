@@ -97,7 +97,29 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
   audio.volume=1;
   audio.muted=isMuted;
   // Não alterar currentTime: a faixa nova já avançou durante os sete segundos de mixagem.
-  if(promotedWasPlaying&&audio.paused)audio.play().catch(()=>{});
+  // Android WebView pode reportar o deck como tocando durante a troca e,
+  // em seguida, interrompê-lo quando o deck antigo é descarregado.
+  // Reemitimos play() depois de parar/descarregar a faixa anterior; isso não
+  // altera currentTime e mantém a posição já percorrida durante a mixagem.
+  if(promotedWasPlaying){
+    const promotedDeck=audio;
+    promotedDeck.play().then(()=>{
+      if(audio!==promotedDeck)return;
+      shell.classList.add('is-playing');
+      play.textContent='Ⅱ';
+      play.setAttribute('aria-label','Pausar');
+      setNativeState('playing');
+      if('mediaSession'in navigator){try{navigator.mediaSession.playbackState='playing'}catch{}}
+    }).catch(()=>{
+      if(audio!==promotedDeck)return;
+      shell.classList.remove('is-playing');
+      play.textContent='▶';
+      play.setAttribute('aria-label','Reproduzir');
+      setNativeState('paused');
+      if('mediaSession'in navigator){try{navigator.mediaSession.playbackState='paused'}catch{}}
+      status.textContent='A faixa mudou, mas o Android interrompeu a reprodução. Toque em reproduzir para continuar.';
+    });
+  }
   standby.removeAttribute('src');
   delete standby.dataset.loadedUrl;
   standby.load();
