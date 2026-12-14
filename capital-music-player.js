@@ -71,7 +71,7 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
   if(autoplay)playCurrent().catch(()=>{status.textContent='Toque em reproduzir para ouvir esta faixa.'});
  }
  function setQueue(items,start=0,{autoplay=false}={}){queue=(items||[]).filter(song=>safeAudioUrl(song.audio_url));index=Math.max(0,Math.min(start,queue.length-1));setCurrent(current(),{autoplay});}
- function playSong(song){const found=catalog.findIndex(item=>item.id===song?.id);if(found>=0&&safeAudioUrl(song.audio_url)===safeAudioUrl(catalog[found].audio_url)){setQueue(catalog,found,{autoplay:true});return}setQueue([song],0,{autoplay:true});}
+ function playSong(song){const found=catalog.findIndex(item=>String(item.id)===String(song?.id));if(found>=0){const freshUrl=safeAudioUrl(song?.audio_url);if(freshUrl)catalog[found].audio_url=freshUrl;setQueue(catalog,found,{autoplay:true});return}setQueue([song],0,{autoplay:true});}
  function step(amount){if(!queue.length)return;cancelTransition();index=(index+amount+queue.length)%queue.length;setCurrent(current(),{autoplay:true});}
  play.addEventListener('click',()=>{if(audio.paused){playCurrent().then(()=>{if(transition&&standby.paused)standby.play().catch(()=>{});}).catch(()=>{status.textContent='Não foi possível iniciar a reprodução. Tente novamente.'})}else{audio.pause();if(transition)standby.pause()}});
  previous.addEventListener('click',()=>{if(audio.currentTime>3){audio.currentTime=0;return}step(-1)});
