@@ -50,6 +50,7 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
   transitionFailed=false;
   audio=incoming;
   standby=outgoing;
+  index=(index+1)%queue.length;
   // Corta completamente a faixa anterior antes de atualizar nome, artista e sessão de mídia.
   standby.volume=0;
   standby.pause();
