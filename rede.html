@@ -278,10 +278,15 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--red);box
   module.initSupabase();
   const items=await module.getPublishedPosts();
   const supabase=module.initSupabase();
-  const mediaQuery=items.length?await supabase.from('post_media').select('post_id,storage_path,media_type').in('post_id',items.map(item=>item.id)).order('sort_order'):{data:[],error:null};
+  const mediaQuery=items.length?await supabase.from('post_media').select('post_id,storage_path,media_type,bucket_id').in('post_id',items.map(item=>item.id)).order('sort_order'):{data:[],error:null};
   if(mediaQuery.error)throw mediaQuery.error;
   const mediaByPost=new Map();
-  for(const media of mediaQuery.data||[]){const rows=mediaByPost.get(media.post_id)||[];const url=supabase.storage.from('capital-do-trem-media').getPublicUrl(media.storage_path).data.publicUrl;rows.push({...media,url});mediaByPost.set(media.post_id,rows);}
+  const mediaGroups=new Map();
+  for(const media of mediaQuery.data||[]){const bucket=media.bucket_id||'capital-do-trem-social';const group=mediaGroups.get(bucket)||[];group.push(media);mediaGroups.set(bucket,group);}
+  await Promise.all([...mediaGroups].map(async([bucket,group])=>{
+   const signed=await module.getCachedPublishedMediaUrls(bucket,group.map(media=>media.storage_path),3600);
+   for(const media of group){const rows=mediaByPost.get(media.post_id)||[];rows.push({...media,url:signed.get(media.storage_path)||''});mediaByPost.set(media.post_id,rows);}
+  }));
   container.replaceChildren();
   if(!items.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Ainda não há publicações recentes. Seja o primeiro a compartilhar!';container.append(empty);return;}
   const session=await module.getCurrentSession();
