@@ -96,30 +96,9 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
   standby.pause();
   audio.volume=1;
   audio.muted=isMuted;
-  // Não alterar currentTime: a faixa nova já avançou durante os sete segundos de mixagem.
-  // Android WebView pode reportar o deck como tocando durante a troca e,
-  // em seguida, interrompê-lo quando o deck antigo é descarregado.
-  // Reemitimos play() depois de parar/descarregar a faixa anterior; isso não
-  // altera currentTime e mantém a posição já percorrida durante a mixagem.
-  if(promotedWasPlaying){
-    const promotedDeck=audio;
-    promotedDeck.play().then(()=>{
-      if(audio!==promotedDeck)return;
-      shell.classList.add('is-playing');
-      play.textContent='Ⅱ';
-      play.setAttribute('aria-label','Pausar');
-      setNativeState('playing');
-      if('mediaSession'in navigator){try{navigator.mediaSession.playbackState='playing'}catch{}}
-    }).catch(()=>{
-      if(audio!==promotedDeck)return;
-      shell.classList.remove('is-playing');
-      play.textContent='▶';
-      play.setAttribute('aria-label','Reproduzir');
-      setNativeState('paused');
-      if('mediaSession'in navigator){try{navigator.mediaSession.playbackState='paused'}catch{}}
-      status.textContent='A faixa mudou, mas o Android interrompeu a reprodução. Toque em reproduzir para continuar.';
-    });
-  }
+  // Primeiro encerramos e descarregamos o deck antigo. Só depois retomamos
+  // o deck recebido: no Android WebView, chamar play() antes do load() do deck
+  // antigo pode fazer a troca de mídia cancelar a reprodução recém-iniciada.
   standby.removeAttribute('src');
   delete standby.dataset.loadedUrl;
   standby.load();
@@ -145,10 +124,34 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
     if(typeof onPlay==='function'&&lastRecordedSongId!==song.id){lastRecordedSongId=song.id;onPlay(song);}
     if('mediaSession'in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:song.title||'Capital do Trem',artist:song.artist_name||'Artista da comunidade',album:'Capital do Trem',artwork:[{src:'./assets/pwa-icon-512.png',sizes:'512x512',type:'image/png'}]});}catch{}}
     setNativeMetadata(song);
-    setNativeState('playing');
-    if('mediaSession'in navigator){try{navigator.mediaSession.playbackState='playing';}catch{}}
   }
-  prepareStandby();
+  // A retomada ocorre após descarregar o deck antigo e atualizar os metadados.
+  // O playhead da faixa recebida é preservado; não voltamos ao segundo zero.
+  if(promotedWasPlaying){
+    const promotedDeck=audio;
+    promotedDeck.play().then(()=>{
+      if(audio!==promotedDeck)return;
+      shell.classList.add('is-playing');
+      play.textContent='Ⅱ';
+      play.setAttribute('aria-label','Pausar');
+      setNativeState('playing');
+      if('mediaSession'in navigator){try{navigator.mediaSession.playbackState='playing'}catch{}}
+      // Só prepara a faixa seguinte depois de confirmar que a atual retomou.
+      prepareStandby();
+    }).catch(()=>{
+      if(audio!==promotedDeck)return;
+      shell.classList.remove('is-playing');
+      play.textContent='▶';
+      play.setAttribute('aria-label','Reproduzir');
+      setNativeState('paused');
+      if('mediaSession'in navigator){try{navigator.mediaSession.playbackState='paused'}catch{}}
+      status.textContent='A faixa mudou, mas o Android interrompeu a reprodução. Toque em reproduzir para continuar.';
+    });
+  }else{
+    setNativeState('paused');
+    if('mediaSession'in navigator){try{navigator.mediaSession.playbackState='paused'}catch{}}
+    prepareStandby();
+  }
 }
  const nativeMediaSession=Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='android';
  let nativeHandlersReady=false,lastNativePositionAt=0;
