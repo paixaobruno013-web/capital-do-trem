@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { MediaSession } from '@capgo/capacitor-media-session';
 const byId=id=>document.getElementById(id);
 const formatTime=value=>{if(!Number.isFinite(value)||value<0)return '0:00';const m=Math.floor(value/60),s=Math.floor(value%60);return m+':'+String(s).padStart(2,'0')};
@@ -38,7 +39,41 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
  const CROSSFADE_SECONDS=7;
  function cancelTransition(){transition=null;transitionFailed=false;standby.pause();standby.volume=0;standby.removeAttribute('src');delete standby.dataset.loadedUrl;standby.load();}
  function prepareStandby(){if(queue.length<2||!current())return false;const nextSong=queue[(index+1)%queue.length];const url=safeAudioUrl(nextSong?.audio_url);if(!url)return false;if(standby.dataset.loadedUrl!==url){standby.pause();standby.src=url;standby.dataset.loadedUrl=url;standby.dataset.songId=String(nextSong.id??'');standby.load();}return true;}
- function beginTransition(){if(transition||!audio.duration||!Number.isFinite(audio.duration))return;if(queue.length<2&&queueIsCatalog&&catalog.length>1){const activeId=current()?.id??audio.dataset.currentSongId;queue=catalog.filter(song=>safeAudioUrl(song.audio_url));const activeIndex=queue.findIndex(song=>String(song.id)===String(activeId));if(activeIndex>=0)index=activeIndex;}if(queue.length<2)return;transitionFailed=false;if(!prepareStandby()||standby.error)return;const remaining=audio.duration-audio.currentTime;const length=Math.min(CROSSFADE_SECONDS,Math.max(0.5,remaining));if(remaining>length+0.15)return;standby.currentTime=0;standby.volume=0;standby.muted=isMuted;transition={start:audio.currentTime,length,armed:false};standby.play().then(()=>{if(!transition)return;transition.start=audio.currentTime;transition.armed=true;status.textContent='Mixagem • próxima faixa entrando…';}).catch(()=>{transition=null;transitionFailed=true;standby.pause();standby.volume=0;});}
+ function beginTransition(){
+  if(transition||!audio.duration||!Number.isFinite(audio.duration))return;
+  if(queue.length<2&&queueIsCatalog&&catalog.length>1){
+   const activeId=current()?.id??audio.dataset.currentSongId;
+   queue=catalog.filter(song=>safeAudioUrl(song.audio_url));
+   const activeIndex=queue.findIndex(song=>String(song.id)===String(activeId));
+   if(activeIndex>=0)index=activeIndex;
+  }
+  if(queue.length<2)return;
+  transitionFailed=false;
+  if(!prepareStandby()||standby.error)return;
+  const remaining=audio.duration-audio.currentTime;
+  const length=Math.min(CROSSFADE_SECONDS,Math.max(0.5,remaining));
+  if(remaining>length+0.15)return;
+  standby.currentTime=0;
+  standby.volume=0;
+  standby.muted=isMuted;
+  transition={start:audio.currentTime,length,armed:false,outgoingEnded:false};
+  standby.play().then(()=>{
+   if(!transition)return;
+   transition.start=audio.currentTime;
+   transition.armed=true;
+   status.textContent='Mixagem • próxima faixa entrando…';
+   // Se a faixa anterior terminar enquanto o Android ainda inicializa o segundo deck,
+   // promove o deck que acabou de começar, sem chamar step() e reiniciar a faixa.
+   if(transition.outgoingEnded||audio.ended)promoteStandby();
+  }).catch(()=>{
+   const outgoingEnded=Boolean(transition?.outgoingEnded||audio.ended);
+   transition=null;
+   transitionFailed=true;
+   standby.pause();
+   standby.volume=0;
+   if(outgoingEnded)step(1);
+  });
+ }
  function promoteStandby(){
   if(!transition||standby.paused)return;
   const incoming=standby;
@@ -88,7 +123,7 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
   }
   prepareStandby();
 }
- const nativeMediaSession=!!(window.Capacitor?.isNativePlatform?.());
+ const nativeMediaSession=Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='android';
  let nativeHandlersReady=false,lastNativePositionAt=0;
  const nativeCall=promise=>{if(promise?.catch)promise.catch(error=>console.warn('Controles de mídia nativos indisponíveis:',error));};
  function setNativeState(state){if(nativeMediaSession)nativeCall(MediaSession.setPlaybackState({playbackState:state}));}
@@ -147,7 +182,7 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
  function configureMediaSession(){if(!('mediaSession' in navigator))return;const actions=[['play',()=>playCurrent()],['pause',()=>audio.pause()],['previoustrack',()=>step(-1)],['nexttrack',()=>step(1)],['seekbackward',details=>{audio.currentTime=Math.max(0,audio.currentTime-(details.seekOffset||10))}],['seekforward',details=>{audio.currentTime=Math.min(audio.duration||Infinity,audio.currentTime+(details.seekOffset||10))}],['seekto',details=>{if(Number.isFinite(details.seekTime))audio.currentTime=Math.max(0,Math.min(audio.duration||Infinity,details.seekTime))}]];for(const [action,handler] of actions){try{navigator.mediaSession.setActionHandler(action,handler)}catch{}}}
  for(const deck of [audio,standby])deck.addEventListener('play',event=>{if(event.currentTarget!==audio)return;if(current()&&typeof onPlay==='function'&&lastRecordedSongId!==current().id){lastRecordedSongId=current().id;onPlay(current())}setNativeMetadata(current());configureNativeMediaSession();setNativeState('playing');shell.classList.add('is-playing');play.textContent='Ⅱ';play.setAttribute('aria-label','Pausar');status.textContent='Tocando agora';if('mediaSession' in navigator){try{navigator.mediaSession.playbackState='playing';configureMediaSession();updateMediaPosition()}catch{}}});
  for(const deck of [audio,standby])deck.addEventListener('pause',event=>{if(event.currentTarget!==audio)return;if(transition)standby.pause();setNativeState('paused');shell.classList.remove('is-playing');play.textContent='▶';play.setAttribute('aria-label','Reproduzir');if('mediaSession' in navigator){try{navigator.mediaSession.playbackState='paused'}catch{}}});
- for(const deck of [audio,standby])deck.addEventListener('ended',event=>{if(event.currentTarget!==audio)return;if(transition?.armed&&!transitionFailed&&!standby.paused){promoteStandby();return;}if(transition){cancelTransition();audio.volume=1;}setNativeState('none');if('mediaSession' in navigator){try{navigator.mediaSession.playbackState='none'}catch{}}if(queue.length>1||(queueIsCatalog&&catalog.length>1)){step(1);return;}play.textContent='↻';status.textContent='Faixa finalizada.'});
+ for(const deck of [audio,standby])deck.addEventListener('ended',event=>{if(event.currentTarget!==audio)return;if(transition&&!transitionFailed){transition.outgoingEnded=true;if(transition.armed&&!standby.paused){promoteStandby();return;}if(!transition.armed){status.textContent='Concluindo a entrada da próxima faixa…';return;}}if(transition){cancelTransition();audio.volume=1;}setNativeState('none');if('mediaSession' in navigator){try{navigator.mediaSession.playbackState='none'}catch{}}if(queue.length>1||(queueIsCatalog&&catalog.length>1)){step(1);return;}play.textContent='↻';status.textContent='Faixa finalizada.'});
  const refreshedSongIds=new Set();
  for(const deck of [audio,standby])deck.addEventListener('error',async event=>{
   if(event.currentTarget!==audio){transitionFailed=true;return;}
