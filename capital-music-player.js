@@ -37,8 +37,13 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
  shell.append(progressWrap,controls,status,audio,standby);root.append(shell);
  let catalog=[],queue=[],index=0,playlists=[],lastRecordedSongId=null,pendingAudioUrl='',transition=null,isMuted=false,transitionFailed=false,queueIsCatalog=true;
  const CROSSFADE_SECONDS=7;
+ const MIN_INCOMING_PLAYHEAD_SECONDS=0.15;
  function cancelTransition(){transition=null;transitionFailed=false;standby.pause();standby.volume=0;standby.removeAttribute('src');delete standby.dataset.loadedUrl;standby.load();}
  function prepareStandby(){if(queue.length<2||!current())return false;const nextSong=queue[(index+1)%queue.length];const url=safeAudioUrl(nextSong?.audio_url);if(!url)return false;if(standby.dataset.loadedUrl!==url){standby.pause();standby.src=url;standby.dataset.loadedUrl=url;standby.dataset.songId=String(nextSong.id??'');standby.load();}return true;}
+ // Android WebView pode resolver play() antes de o relógio do áudio começar a avançar.
+ // Só promovemos o deck recebido depois de confirmar progresso real de reprodução.
+ function incomingHasAdvanced(){return !standby.paused&&Number.isFinite(standby.currentTime)&&standby.currentTime>=MIN_INCOMING_PLAYHEAD_SECONDS&&standby.readyState>=2;}
+ function tryPromoteAfterOutgoingEnded(){if(!transition||!transition.outgoingEnded||!transition.armed)return false;if(!incomingHasAdvanced()){status.textContent='Aguardando a próxima faixa avançar…';return false;}promoteStandby();return true;}
  function beginTransition(){
   if(transition||!audio.duration||!Number.isFinite(audio.duration))return;
   if(queue.length<2&&queueIsCatalog&&catalog.length>1){
@@ -64,7 +69,7 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
    status.textContent='Mixagem • próxima faixa entrando…';
    // Se a faixa anterior terminar enquanto o Android ainda inicializa o segundo deck,
    // promove o deck que acabou de começar, sem chamar step() e reiniciar a faixa.
-   if(transition.outgoingEnded||audio.ended)promoteStandby();
+   if(transition.outgoingEnded||audio.ended)tryPromoteAfterOutgoingEnded();
   }).catch(()=>{
    const outgoingEnded=Boolean(transition?.outgoingEnded||audio.ended);
    transition=null;
@@ -75,7 +80,7 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
   });
  }
  function promoteStandby(){
-  if(!transition||standby.paused)return;
+  if(!transition||!incomingHasAdvanced())return;
   const incoming=standby;
   const outgoing=audio;
   const promotedPosition=Math.max(0,Number(incoming.currentTime)||0);
@@ -182,7 +187,10 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
  function configureMediaSession(){if(!('mediaSession' in navigator))return;const actions=[['play',()=>playCurrent()],['pause',()=>audio.pause()],['previoustrack',()=>step(-1)],['nexttrack',()=>step(1)],['seekbackward',details=>{audio.currentTime=Math.max(0,audio.currentTime-(details.seekOffset||10))}],['seekforward',details=>{audio.currentTime=Math.min(audio.duration||Infinity,audio.currentTime+(details.seekOffset||10))}],['seekto',details=>{if(Number.isFinite(details.seekTime))audio.currentTime=Math.max(0,Math.min(audio.duration||Infinity,details.seekTime))}]];for(const [action,handler] of actions){try{navigator.mediaSession.setActionHandler(action,handler)}catch{}}}
  for(const deck of [audio,standby])deck.addEventListener('play',event=>{if(event.currentTarget!==audio)return;if(current()&&typeof onPlay==='function'&&lastRecordedSongId!==current().id){lastRecordedSongId=current().id;onPlay(current())}setNativeMetadata(current());configureNativeMediaSession();setNativeState('playing');shell.classList.add('is-playing');play.textContent='Ⅱ';play.setAttribute('aria-label','Pausar');status.textContent='Tocando agora';if('mediaSession' in navigator){try{navigator.mediaSession.playbackState='playing';configureMediaSession();updateMediaPosition()}catch{}}});
  for(const deck of [audio,standby])deck.addEventListener('pause',event=>{if(event.currentTarget!==audio)return;if(transition)standby.pause();setNativeState('paused');shell.classList.remove('is-playing');play.textContent='▶';play.setAttribute('aria-label','Reproduzir');if('mediaSession' in navigator){try{navigator.mediaSession.playbackState='paused'}catch{}}});
- for(const deck of [audio,standby])deck.addEventListener('ended',event=>{if(event.currentTarget!==audio)return;if(transition&&!transitionFailed){transition.outgoingEnded=true;if(transition.armed&&!standby.paused){promoteStandby();return;}if(!transition.armed){status.textContent='Concluindo a entrada da próxima faixa…';return;}}if(transition){cancelTransition();audio.volume=1;}setNativeState('none');if('mediaSession' in navigator){try{navigator.mediaSession.playbackState='none'}catch{}}if(queue.length>1||(queueIsCatalog&&catalog.length>1)){step(1);return;}play.textContent='↻';status.textContent='Faixa finalizada.'});
+ for(const deck of [audio,standby])deck.addEventListener('ended',event=>{if(event.currentTarget!==audio)return;if(transition&&!transitionFailed){transition.outgoingEnded=true;if(transition.armed){if(tryPromoteAfterOutgoingEnded())return;status.textContent='Aguardando a próxima faixa avançar…';return;}status.textContent='Concluindo a entrada da próxima faixa…';return;}if(transition){cancelTransition();audio.volume=1;}setNativeState('none');if('mediaSession' in navigator){try{navigator.mediaSession.playbackState='none'}catch{}}if(queue.length>1||(queueIsCatalog&&catalog.length>1)){step(1);return;}play.textContent='↻';status.textContent='Faixa finalizada.'});
+ // O deck de entrada pode começar a avançar depois que a faixa anterior já terminou.
+ // Escutamos os dois elementos porque eles trocam de função a cada mixagem.
+ for(const deck of [audio,standby])deck.addEventListener('timeupdate',event=>{if(event.currentTarget===standby&&transition?.outgoingEnded)tryPromoteAfterOutgoingEnded();});
  const refreshedSongIds=new Set();
  for(const deck of [audio,standby])deck.addEventListener('error',async event=>{
   if(event.currentTarget!==audio){transitionFailed=true;return;}
@@ -207,7 +215,7 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
     ?'A conexão foi interrompida ao carregar a música. Verifique a internet e toque em reproduzir novamente.'
     :'Não foi possível carregar esta música. Tente novamente; se persistir, confira o arquivo original.';
  });
- for(const deck of [audio,standby])deck.addEventListener('timeupdate',event=>{if(event.currentTarget!==audio)return;if(Number.isFinite(audio.duration)&&audio.duration>0){if((queue.length>1||(queueIsCatalog&&catalog.length>1))&&!transition&&audio.duration-audio.currentTime<=CROSSFADE_SECONDS)beginTransition();if(transition&&transitionFailed){cancelTransition();audio.volume=1;}if(transition?.armed){const progress=Math.min(1,Math.max(0,(audio.currentTime-transition.start)/transition.length));audio.volume=isMuted?0:1-progress;standby.volume=isMuted?0:progress;if(progress>=1){promoteStandby();return;}}range.value=String(Math.round(audio.currentTime/audio.duration*1000));elapsed.textContent=formatTime(audio.currentTime);duration.textContent=formatTime(audio.duration);updateMediaPosition()}});
+ for(const deck of [audio,standby])deck.addEventListener('timeupdate',event=>{if(event.currentTarget!==audio)return;if(Number.isFinite(audio.duration)&&audio.duration>0){if((queue.length>1||(queueIsCatalog&&catalog.length>1))&&!transition&&audio.duration-audio.currentTime<=CROSSFADE_SECONDS)beginTransition();if(transition&&transitionFailed){cancelTransition();audio.volume=1;}if(transition?.armed){const progress=Math.min(1,Math.max(0,(audio.currentTime-transition.start)/transition.length));audio.volume=isMuted?0:1-progress;standby.volume=isMuted?0:progress;if(progress>=1&&incomingHasAdvanced()){promoteStandby();return;}}range.value=String(Math.round(audio.currentTime/audio.duration*1000));elapsed.textContent=formatTime(audio.currentTime);duration.textContent=formatTime(audio.duration);updateMediaPosition()}});
  for(const deck of [audio,standby])deck.addEventListener('loadedmetadata',event=>{if(event.currentTarget===audio){duration.textContent=formatTime(audio.duration);prepareStandby();}});
  range.addEventListener('input',()=>{if(Number.isFinite(audio.duration)&&audio.duration>0){cancelTransition();audio.volume=1;audio.currentTime=(Number(range.value)/1000)*audio.duration;prepareStandby()}});
  window.addEventListener('capital:play-song',event=>{if(event.detail?.song)playSong(event.detail.song)});
