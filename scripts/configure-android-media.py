@@ -58,6 +58,38 @@ for required in [
         raise SystemExit(f"Serviço nativo MediaSession mediaPlayback ausente no plugin: {required}")
 print("Serviço nativo MediaSession mediaPlayback verificado; permissões obrigatórias declaradas no manifesto do app.")
 
+# No plugin 8.0.32, os handlers podem ser registrados antes de o serviço Android
+# terminar de conectar. Nesse caso setActionHandler guarda os callbacks, mas não
+# atualiza as ações da notificação quando o serviço finalmente fica pronto.
+# Reaplica as ações ao concluir a conexão, sem alterar a API nem os dados do app.
+plugin_java = root.parent / "node_modules/@capgo/capacitor-media-session/android/src/main/java/com/capgo/mediasession/MediaSessionPlugin.java"
+service_java = root.parent / "node_modules/@capgo/capacitor-media-session/android/src/main/java/com/capgo/mediasession/MediaSessionService.java"
+if not plugin_java.is_file() or not service_java.is_file():
+    raise SystemExit("Fontes Android do plugin MediaSession não encontradas; não é seguro gerar controles nativos.")
+plugin_source = plugin_java.read_text(encoding="utf-8")
+service_source = service_java.read_text(encoding="utf-8")
+if "public void updatePossibleActions()" not in service_source:
+    raise SystemExit("A versão instalada do MediaSession não oferece updatePossibleActions; revisão manual necessária.")
+connection_pattern = re.compile(
+    r"(service\\.connectAndInitialize\\(MediaSessionPlugin\\.this,\\s*launchIntent\\);"
+    r"\\s*updateServiceMetadata\\(\\);"
+    r"\\s*updateServicePlaybackState\\(\\);"
+    r"\\s*updateServicePositionState\\(\\);)"
+)
+connection_match = connection_pattern.search(plugin_source)
+if not connection_match:
+    if "service.updatePossibleActions();" not in plugin_source:
+        raise SystemExit("Não foi possível localizar a conexão do serviço MediaSession para corrigir a corrida dos controles.")
+else:
+    after_connection = plugin_source[connection_match.end():connection_match.end()+120]
+    if "service.updatePossibleActions();" not in after_connection:
+        plugin_source = plugin_source[:connection_match.end()] + "\\n            service.updatePossibleActions();" + plugin_source[connection_match.end():]
+        plugin_java.write_text(plugin_source, encoding="utf-8")
+        print("Controles da notificação sincronizados após a conexão do serviço MediaSession.")
+    else:
+        print("Sincronização dos controles MediaSession já aplicada.")
+
+
 matches = list(root.glob("app/src/main/java/**/MainActivity.java"))
 if not matches:
     raise SystemExit("MainActivity.java não encontrado após npx cap add android")
