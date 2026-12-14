@@ -27,13 +27,15 @@ if "android:scheme=" + '"capitaldotrem"' not in manifest_text:
         manifest_text = manifest_text.replace(activity_tag, updated_tag, 1)
     manifest_text = re.sub(r"(</activity>)", oauth_filter + r"\1", manifest_text, count=1)
     print("Deep link OAuth Android registrado: capitaldotrem://auth/callback.")
-# Solicitar apenas permissões necessárias à reprodução de música.
-# Fotos de perfil/Stories usam o seletor de arquivos do Android, sem acesso direto à câmera.
 required_permissions = [
+    "android.permission.CAMERA",
+    "android.permission.RECORD_AUDIO",
     "android.permission.MODIFY_AUDIO_SETTINGS",
     "android.permission.FOREGROUND_SERVICE",
     "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
     "android.permission.WAKE_LOCK",
+    "android.permission.ACCESS_COARSE_LOCATION",
+    "android.permission.ACCESS_FINE_LOCATION",
 ]
 for permission in required_permissions:
     declaration = f'<uses-permission android:name="{permission}" />'
@@ -54,7 +56,7 @@ for required in [
 ]:
     if required not in plugin_text:
         raise SystemExit(f"Serviço nativo MediaSession mediaPlayback ausente no plugin: {required}")
-print("Serviço nativo MediaSession mediaPlayback verificado; somente permissões de áudio e reprodução em segundo plano declaradas.")
+print("Serviço nativo MediaSession mediaPlayback verificado; permissões obrigatórias declaradas no manifesto do app.")
 
 matches = list(root.glob("app/src/main/java/**/MainActivity.java"))
 if not matches:
