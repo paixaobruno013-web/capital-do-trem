@@ -96,6 +96,7 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
   standby.pause();
   audio.volume=1;
   audio.muted=isMuted;
+  // Não alterar currentTime: a faixa nova já avançou durante os sete segundos de mixagem.
   // Primeiro encerramos e descarregamos o deck antigo. Só depois retomamos
   // o deck recebido: no Android WebView, chamar play() antes do load() do deck
   // antigo pode fazer a troca de mídia cancelar a reprodução recém-iniciada.
