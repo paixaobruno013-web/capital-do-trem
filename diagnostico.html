@@ -37,16 +37,33 @@ body.light .card,body.light .panel,body.light .conversation,body.light .message-
 </div>
 <style>.admin-gate-pending #main-content{visibility:hidden}</style>
 <script type="module">
-import { isCurrentUserAdmin } from './supabase/auth.js';
 const gate=document.getElementById('admin-access-gate');
 const message=document.getElementById('admin-access-message');
+const withTimeout=(promise,ms,label)=>Promise.race([
+ promise,
+ new Promise((_,reject)=>window.setTimeout(()=>reject(new Error(label)),ms))
+]);
 try{
- const allowed=await isCurrentUserAdmin();
- if(!allowed){message.textContent='Acesso indisponível.';window.location.replace('./');}
- else{document.body.classList.remove('admin-gate-pending');gate.remove();}
+ message.textContent='Validando acesso...';
+ const authModule=await withTimeout(import('./supabase/auth.js'),10000,'A validação demorou mais que o esperado.');
+ const allowed=await withTimeout(authModule.isCurrentUserAdmin(),12000,'O servidor não respondeu à validação em tempo hábil.');
+ if(!allowed){
+  message.textContent='Acesso administrativo não confirmado. Entre novamente no aplicativo e tente outra vez.';
+  window.setTimeout(()=>window.location.replace('./'),2500);
+ }else{
+  document.body.classList.remove('admin-gate-pending');
+  gate.remove();
+ }
 }catch(error){
- message.textContent='Acesso indisponível.';
- window.setTimeout(()=>window.location.replace('./'),900);
+ message.textContent='Não foi possível concluir a validação agora. Confira sua conexão e tente novamente.';
+ const retry=document.createElement('button');
+ retry.type='button';retry.textContent='Tentar novamente';
+ retry.style.cssText='display:block;margin:18px auto 0;padding:12px 18px;border:0;border-radius:10px;background:#ed1c24;color:#fff;font:700 15px system-ui;cursor:pointer';
+ retry.addEventListener('click',()=>window.location.reload());
+ const back=document.createElement('a');
+ back.href='./';back.textContent='Voltar ao aplicativo';
+ back.style.cssText='display:block;margin:14px auto 0;color:#fff;text-decoration:underline';
+ gate.firstElementChild.append(retry,back);
 }
 </script>
 <a class="skip-link" href="#main-content">Pular para o conteúdo principal</a><main id="main-content">
