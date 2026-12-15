@@ -1742,7 +1742,7 @@ window.addEventListener('pagehide',()=>{if(audioObjectUrl){URL.revokeObjectURL(a
     }catch{}
    }
    if(links.childElementCount)card.append(links);
-   finalCatalog.append(card);
+   container.append(card);
   }
  }catch(error){const message=document.createElement('p');message.className='muted';message.textContent='Não foi possível carregar a vitrine de artistas agora. Tente novamente em instantes.';container.replaceChildren(message);}
 })();
@@ -1886,7 +1886,7 @@ function readOfflineJson(key,fallback=[]){
      const playerRoot=document.getElementById('capital-music-player');
      playerRoot?.scrollIntoView({behavior:'smooth',block:'center'});
     });
-    card.append(title,play);finalCatalog.append(card);
+    card.append(title,play);container.append(card);
    });
   };
   let songs=[];
