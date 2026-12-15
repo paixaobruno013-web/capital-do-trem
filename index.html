@@ -1845,6 +1845,13 @@ function readOfflineJson(key,fallback=[]){
  try{
   const api=await import('./supabase/auth.js');api.initSupabase();
   const session=await api.getCurrentSession().catch(()=>null);
+  // Consultas privadas nunca podem segurar a vitrine pública. Se uma conta
+  // comum tiver uma resposta lenta em playlists/biblioteca, a lista de faixas
+  // continua sendo montada e exibida normalmente.
+  const withAccountMusicLimit=(promise,label)=>Promise.race([
+   Promise.resolve(promise),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' demorou; catálogo público liberado.')),2500))
+  ]);
   // Carrega primeiro os metadados públicos: a lista nunca deve sumir porque o player visual falhou.
   let playerModule=null;
   try{
@@ -1941,7 +1948,7 @@ function readOfflineJson(key,fallback=[]){
    }
   };
   if(createPlaylistButton)createPlaylistButton.addEventListener('click',async()=>{if(!session){if(playlistStatus)playlistStatus.textContent='Entre na sua conta para criar uma playlist.';return;}const name=prompt('Nome da nova playlist:');if(name===null)return;createPlaylistButton.disabled=true;try{await api.createMyPlaylist(name);if(playlistStatus)playlistStatus.textContent='Playlist criada! Agora adicione músicas pelo catálogo.';await refreshPlaylists();}catch(error){if(playlistStatus)playlistStatus.textContent=error.message||'Não foi possível criar a playlist.';}finally{createPlaylistButton.disabled=false;}});
-  try{await refreshPlaylists();}catch(error){if(playlistStatus)playlistStatus.textContent=error.message||'Não foi possível carregar suas playlists.';}
+  try{await withAccountMusicLimit(refreshPlaylists(),'Playlists');}catch(error){if(playlistStatus)playlistStatus.textContent=error.message||'Não foi possível carregar suas playlists.';}
   window.addEventListener('offline',async()=>{
    const offlineSongs=[];
    for(const song of songs){
@@ -1957,7 +1964,7 @@ function readOfflineJson(key,fallback=[]){
    }else if(playlistStatus){playlistStatus.textContent='Sem internet: o app ainda não conseguiu preparar nenhuma faixa neste aparelho.';}
   });
   const mySongsById=new Map();
-  if(session){try{for(const owned of await api.getMySongs())mySongsById.set(owned.id,owned);}catch(error){console.warn('Não foi possível consultar as músicas próprias para edição.',error);}}
+  if(session){try{const ownedSongs=await withAccountMusicLimit(api.getMySongs(),'Faixas da conta');for(const owned of ownedSongs)mySongsById.set(owned.id,owned);}catch(error){console.warn('Consulta privada de faixas ignorada para não bloquear o catálogo público.',error);}}
   const libraryPanel=document.getElementById('music-library');
   const libraryLogin=document.getElementById('music-library-login');
   const libraryContent=document.getElementById('music-library-content');
@@ -1969,7 +1976,7 @@ function readOfflineJson(key,fallback=[]){
   const songCards=new Map();
   if(session){
    libraryContent.hidden=false;
-   try{const library=await api.getMyMusicLibrary();savedSongIds=new Set(library.savedSongIds);recentSongIds=library.recentSongIds;}
+   try{const library=await withAccountMusicLimit(api.getMyMusicLibrary(),'Biblioteca');savedSongIds=new Set(library.savedSongIds);recentSongIds=library.recentSongIds;}
    catch(error){libraryStatus.textContent='Não foi possível sincronizar sua biblioteca agora. As músicas continuam disponíveis para ouvir.';}
   }else{libraryLogin.hidden=false;}
   const renderLibraryList=(target,ids,emptyText)=>{
