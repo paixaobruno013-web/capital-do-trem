@@ -31,4 +31,4 @@ assert.ok(upload.includes('picked.webPath') && upload.includes('await fetch(pick
 assert.ok(home.includes('music-upload.bundle.js'), 'A página deve carregar o módulo de envio empacotado com o plugin nativo.');
 assert.ok(prepare.includes('music-upload.js'), 'O código-fonte do envio deve entrar no pacote web.');
 assert.ok(sw.includes('music-upload.bundle.js'), 'O bundle do envio deve estar disponível no cache offline.');
-console.log('Upload resiliente, permanência na tela Músicas e recuperação do player: 12 verificações aprovadas.');
+console.log('Upload resiliente, seletor nativo sem Base64, permanência na tela Músicas e recuperação do player: 18 verificações aprovadas.');
