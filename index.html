@@ -1081,6 +1081,10 @@ body.light #musicas,body.light #pesquisa,body.light #musicas::before,body.light 
 #musicas>.card:has(>.music-catalog-panel)>.music-discovery-head{display:none!important}
 #musicas .music-catalog-panel{margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
 #musicas .music-catalog-panel>.home-section-heading{display:none!important}
+#musicas #published-song-catalog{counter-reset:musicTrack!important}
+#musicas .music-track-row{counter-increment:musicTrack!important}
+#musicas .music-track-row>.music-track-cover{font-size:0!important}
+#musicas .music-track-row>.music-track-cover:after{content:counter(musicTrack)!important;font-size:15px!important;font-weight:950!important;color:#fff!important;text-shadow:0 0 10px #ed1c24}
 #musicas .music-track-row{display:grid!important;grid-template-columns:42px minmax(0,1fr) auto!important;align-items:center!important;gap:9px!important;min-height:58px!important;margin:7px 0!important;padding:9px 11px!important}
 #musicas .music-track-row>.music-track-cover{grid-column:1;grid-row:1}
 #musicas .music-track-row>h3{grid-column:2;grid-row:1;margin:0!important;font-size:13px!important;line-height:1.35!important}
