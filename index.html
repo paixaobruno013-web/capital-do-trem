@@ -1821,7 +1821,7 @@ function readOfflineJson(key,fallback=[]){
   try{
    playerModule=await import('./capital-music-player.bundle.js');
   }catch(localBundleError){
-   // GitHub Pages publica a raiz do repositório, enquanto o bundle nativo é gerado em www/.
+   // GitHub Pages publica a raiz do repositório, enquanto o bundle nativo é gerado em www/. O fallback CDN atende ao PWA.
    // O fallback CDN mantém o player disponível também no PWA do Safari.
    console.warn('Player local não encontrado; carregando a cópia pública do player.',localBundleError);
    playerModule=await import('https://cdn.jsdelivr.net/gh/paixaobruno013-web/capital-do-trem@main/capital-music-player.bundle.js');
