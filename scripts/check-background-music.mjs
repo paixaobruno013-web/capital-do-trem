@@ -19,7 +19,8 @@ const checks=[
 checks.push(
  [player.includes("pauseRequested=true;audio.pause();standby.pause();shell.classList.remove('is-playing');play.textContent='▶'")&&player.includes("setNativeState('paused')"),'Notificação pausa os dois decks e atualiza o estado visual'],
  [player.includes("['play',()=>playCurrent()]")&&player.includes("['pause',()=>pauseCurrent()]")&&player.includes("['previoustrack',()=>step(-1)]")&&player.includes("['nexttrack',()=>step(1)]"),'Notificação oferece Play, pausar, voltar e pular'],
- [player.includes("new URL('./assets/pwa-icon-512.png',location.href).href")&&player.includes("src:'./assets/pwa-icon-512.png'"),'Notificação usa a arte oficial do ícone CAPITAL DO TREM']
+ [player.includes('NATIVE_ARTWORK_URL')&&player.includes('https://raw.githubusercontent.com/paixaobruno013-web/capital-do-trem/main/assets/pwa-icon-512.png'),'Notificação usa a arte oficial do ícone CAPITAL DO TREM em URL HTTPS acessível ao serviço Android'],
+ [player.includes('nativeHandlersPromise=Promise.all(actions.map')&&player.includes('if(nativeMediaSession)await configureNativeMediaSession()'),'Registra e confirma os comandos nativos antes de iniciar o áudio']
 );
 for(const [ok,label] of checks){console.log((ok?'OK  ':'ERRO ')+label);if(!ok)process.exitCode=1;}
 if(process.exitCode)process.exit(process.exitCode);
