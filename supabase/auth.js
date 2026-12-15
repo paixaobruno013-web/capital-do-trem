@@ -895,8 +895,9 @@ export async function getPublishedSongs() {
   if (!items.length) return [];
   const available = [];
   // A listagem pública não pode desaparecer se a assinatura em lote falhar.
-  // Primeiro reutiliza o cache; se a assinatura coletiva falhar ou vier parcial,
-  // tenta gerar link individual somente para as faixas que ficaram sem URL.
+  // Uma única consulta em lote para links de áudio. Nunca faça 70 requisições
+  // individuais em sequência: isso pode deixar o catálogo invisível em contas
+  // comuns quando uma faixa não puder receber URL assinada.
   let signedByPath = new Map();
   try {
     signedByPath = await getCachedPublishedMediaUrls(
@@ -904,24 +905,12 @@ export async function getPublishedSongs() {
       items.map(song => song.storage_path)
     );
   } catch (batchError) {
-    console.warn('Assinatura em lote indisponível; tentando links individuais.', batchError);
+    console.warn('Links de áudio indisponíveis no momento; mantendo o catálogo público.', batchError);
   }
   for (const song of items) {
-    let audioUrl = signedByPath.get(song.storage_path) || '';
-    if (!audioUrl && song.storage_path) {
-      try {
-        const { data, error } = await supabase.storage
-          .from('capital-do-trem-audio')
-          .createSignedUrl(song.storage_path, 60 * 60);
-        if (error) throw error;
-        audioUrl = data?.signedUrl || '';
-      } catch (signError) {
-        console.warn('Áudio temporariamente sem link; mantendo a faixa no catálogo.', song.id, signError);
-      }
-    }
-    // Mantém os metadados mesmo quando um link de áudio falha temporariamente,
-    // para que a faixa continue aparecendo na lista pública e possa ser tentada
-    // novamente ao atualizar o catálogo.
+    const audioUrl = signedByPath.get(song.storage_path) || '';
+    // Metadados sempre são devolvidos, mesmo sem URL temporária de áudio.
+    // Assim a faixa aparece para todos; uma falha de mídia não apaga a lista.
     available.push({
       id:song.id,
       title:song.title,
