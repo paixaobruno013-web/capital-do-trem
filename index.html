@@ -1065,6 +1065,34 @@ body.light #musicas,body.light #pesquisa,body.light #musicas::before,body.light 
 
 <link rel="stylesheet" href="./music-visual-refresh.css?v=4">
 <link rel="stylesheet" href="./music-admin-refresh.css?v=3">
+
+<style id="capital-public-music-minimal">
+/* Área pública: slogan + catálogo. Mantém a reprodução e os controles administrativos já existentes. */
+#musicas>.music-brandbar,#musicas>.music-tagline,#musicas>.music-quick-actions,
+#musicas>#my-uploaded-songs-panel,#musicas>.music-discovery-head,
+#musicas .music-catalog-panel>.home-section-heading p,
+#musicas .music-catalog-panel>.home-section-heading .eyebrow,
+#musicas #create-music-playlist,#musicas #song-catalog-search,
+#musicas #song-catalog-count,#musicas #music-library,
+#musicas>.music-playlist-manager,#musicas>.music-local-picker{display:none!important}
+#musicas>.card:has(>.music-catalog-panel){padding:14px!important}
+#musicas>.card:has(>.music-catalog-panel)>h2{display:block!important;margin:0 0 12px!important;text-align:center;font-size:clamp(20px,5vw,28px)!important;font-weight:950!important;letter-spacing:.6px!important}
+#musicas>.card:has(>.music-catalog-panel)>p,
+#musicas>.card:has(>.music-catalog-panel)>.music-discovery-head{display:none!important}
+#musicas .music-catalog-panel{margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#musicas .music-catalog-panel>.home-section-heading{display:none!important}
+#musicas .music-track-row{display:grid!important;grid-template-columns:42px minmax(0,1fr) auto!important;align-items:center!important;gap:9px!important;min-height:58px!important;margin:7px 0!important;padding:9px 11px!important}
+#musicas .music-track-row>.music-track-cover{grid-column:1;grid-row:1}
+#musicas .music-track-row>h3{grid-column:2;grid-row:1;margin:0!important;font-size:13px!important;line-height:1.35!important}
+#musicas .music-track-row>.music-play-button{grid-column:3;grid-row:1;min-width:42px!important;margin:0!important}
+#musicas .music-track-row>p,
+#musicas .music-track-row>.btn.alt,
+#musicas .music-track-row>.social:not(.ownerTools),
+#musicas .music-track-row>div:has(>form),
+#musicas .music-track-row>.notice{display:none!important}
+#musicas .music-track-row>.ownerTools{grid-column:1/-1}
+#musicas #capital-music-player{margin-top:12px}
+</style>
 </head>
 <body>
 <script>
