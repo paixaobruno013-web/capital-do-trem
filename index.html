@@ -1081,11 +1081,10 @@ body.light #musicas,body.light #pesquisa,body.light #musicas::before,body.light 
 #musicas>#public-music-catalog-shell>.music-discovery-head{display:none!important}
 #musicas .music-catalog-panel{margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
 #musicas .music-catalog-panel>.home-section-heading{display:none!important}
-#musicas .music-track-row{display:grid!important;grid-template-columns:42px minmax(0,1fr) auto!important;align-items:center!important;gap:9px!important;min-height:58px!important;margin:7px 0!important;padding:9px 11px!important}
-#musicas .music-track-row>.music-track-cover{grid-column:1;grid-row:1;width:42px!important;height:42px!important;display:grid!important;place-items:center!important;font-size:15px!important;font-weight:950!important;color:#fff!important;text-shadow:0 0 10px #ed1c24!important}
-#musicas .music-track-row>.music-track-cover:after{content:none!important;display:none!important}
-#musicas .music-track-row>h3{grid-column:2;grid-row:1;margin:0!important;font-size:13px!important;line-height:1.35!important}
-#musicas .music-track-row>.music-play-button{grid-column:3;grid-row:1;min-width:42px!important;margin:0!important}
+#musicas .music-track-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:12px!important;min-height:62px!important;margin:8px 0!important;padding:13px 14px!important}
+ #musicas .music-track-row>.music-track-cover{display:none!important}
+ #musicas .music-track-row>h3{grid-column:1;grid-row:1;min-width:0;margin:0!important;font-size:15px!important;line-height:1.5!important;font-weight:750!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;text-align:left!important}
+ #musicas .music-track-row>.music-play-button{grid-column:2;grid-row:1;min-width:42px!important;margin:0!important}
 #musicas .music-track-row>p,
 #musicas .music-track-row>.btn.alt,
 #musicas .music-track-row>.social:not(.ownerTools),
@@ -1872,7 +1871,6 @@ function readOfflineJson(key,fallback=[]){
    }
    items.forEach((song,index)=>{
     const card=document.createElement('article');card.className='item music-track-row';card.dataset.songId=song.id;
-    const number=document.createElement('div');number.className='music-track-cover';number.setAttribute('aria-hidden','true');number.textContent=String(index+1);
     const title=document.createElement('h3');title.textContent=(song.artist_name||'Capital do Trem')+' — '+song.title;
     const play=document.createElement('button');play.type='button';play.className='btn primary music-play-button';play.textContent='▶';play.title='Tocar música';play.setAttribute('aria-label','Tocar '+song.title);
     play.disabled=!safeHttpsUrl(song.audio_url);
@@ -1881,7 +1879,7 @@ function readOfflineJson(key,fallback=[]){
      const playerRoot=document.getElementById('capital-music-player');
      playerRoot?.scrollIntoView({behavior:'smooth',block:'center'});
     });
-    card.append(number,title,play);container.append(card);
+    card.append(title,play);container.append(card);
    });
   };
   let songs=[];
