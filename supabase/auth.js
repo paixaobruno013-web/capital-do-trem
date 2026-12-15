@@ -894,12 +894,34 @@ export async function getPublishedSongs() {
   }
   if (!items.length) return [];
   const available = [];
-  // Reutiliza links assinados válidos do catálogo público para evitar novas
-  // assinaturas e permitir que o navegador reutilize o áudio em cache.
-  const signedByPath = await getCachedPublishedMediaUrls('capital-do-trem-audio', items.map(song => song.storage_path));
+  // A listagem pública não pode desaparecer se a assinatura em lote falhar.
+  // Primeiro reutiliza o cache; se a assinatura coletiva falhar ou vier parcial,
+  // tenta gerar link individual somente para as faixas que ficaram sem URL.
+  let signedByPath = new Map();
+  try {
+    signedByPath = await getCachedPublishedMediaUrls(
+      'capital-do-trem-audio',
+      items.map(song => song.storage_path)
+    );
+  } catch (batchError) {
+    console.warn('Assinatura em lote indisponível; tentando links individuais.', batchError);
+  }
   for (const song of items) {
-    const audioUrl = signedByPath.get(song.storage_path);
-    if (!audioUrl) continue;
+    let audioUrl = signedByPath.get(song.storage_path) || '';
+    if (!audioUrl && song.storage_path) {
+      try {
+        const { data, error } = await supabase.storage
+          .from('capital-do-trem-audio')
+          .createSignedUrl(song.storage_path, 60 * 60);
+        if (error) throw error;
+        audioUrl = data?.signedUrl || '';
+      } catch (signError) {
+        console.warn('Áudio temporariamente sem link; mantendo a faixa no catálogo.', song.id, signError);
+      }
+    }
+    // Mantém os metadados mesmo quando um link de áudio falha temporariamente,
+    // para que a faixa continue aparecendo na lista pública e possa ser tentada
+    // novamente ao atualizar o catálogo.
     available.push({
       id:song.id,
       title:song.title,
