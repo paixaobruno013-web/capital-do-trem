@@ -38,7 +38,7 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
  let catalog=[],queue=[],index=0,playlists=[],lastRecordedSongId=null,pendingAudioUrl='',transition=null,isMuted=false,transitionFailed=false,queueIsCatalog=true,pauseRequested=false;
  const CROSSFADE_SECONDS=7;
  const MIN_INCOMING_PLAYHEAD_SECONDS=0.15;
- function cancelTransition(){transition=null;transitionFailed=false;standby.pause();standby.volume=0;standby.removeAttribute('src');delete standby.dataset.loadedUrl;standby.load();}
+ function cancelTransition(){transition=null;transitionFailed=false;audio.volume=1;standby.pause();standby.volume=0;standby.removeAttribute('src');delete standby.dataset.loadedUrl;standby.load();}
  function prepareStandby(){if(queue.length<2||!current())return false;const nextSong=queue[(index+1)%queue.length];const url=safeAudioUrl(nextSong?.audio_url);if(!url)return false;if(standby.dataset.loadedUrl!==url){standby.pause();standby.src=url;standby.dataset.loadedUrl=url;standby.dataset.songId=String(nextSong.id??'');standby.load();}return true;}
  // Android WebView pode resolver play() antes de o relógio do áudio começar a avançar.
  // Só promovemos o deck recebido depois de confirmar progresso real de reprodução.
@@ -221,11 +221,33 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
  range.addEventListener('input',()=>{if(Number.isFinite(audio.duration)&&audio.duration>0){cancelTransition();audio.volume=1;audio.currentTime=(Number(range.value)/1000)*audio.duration;prepareStandby()}});
  window.addEventListener('capital:play-song',event=>{if(event.detail?.song)playSong(event.detail.song)});
  function setCatalog(items){
+  const previousNext=queue.length>1?queue[(index+1)%queue.length]:null;
+  const previousNextId=String(previousNext?.id??'');
+  const previousNextUrl=safeAudioUrl(previousNext?.audio_url);
   catalog=(items||[]).filter(song=>safeAudioUrl(song.audio_url));
   catalogSelect.replaceChildren();
   const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent=catalog.length?'Escolha uma música publicada…':'Nenhuma música publicada no momento';catalogSelect.append(placeholder);
   for(const song of catalog){const option=document.createElement('option');option.value=song.id;option.textContent=(song.title||'Faixa sem título')+' — '+(song.artist_name||'Capital do Trem');catalogSelect.append(option);}
-  if(queueIsCatalog&&catalog.length){const activeId=current()?.id??audio.dataset.currentSongId;queue=catalog.filter(song=>safeAudioUrl(song.audio_url));const activeIndex=queue.findIndex(song=>String(song.id)===String(activeId));if(activeIndex>=0)index=activeIndex;else if(!current())index=0;}else if(!queue.length&&catalog.length)setQueue(catalog,0,{source:'catalog'});
+  if(queueIsCatalog&&catalog.length){
+   const activeSong=current();
+   const activeId=String(activeSong?.id??audio.dataset.currentSongId??'');
+   const activeIndex=catalog.findIndex(song=>String(song.id)===activeId);
+   if(activeIndex>=0){queue=catalog.slice();index=activeIndex;}
+   else if(activeSong){queue=[activeSong,...catalog.filter(song=>String(song.id)!==String(activeSong.id))];index=0;}
+   else{queue=catalog.slice();index=0;}
+   const nextSong=queue.length>1?queue[(index+1)%queue.length]:null;
+   const nextId=String(nextSong?.id??'');
+   const nextUrl=safeAudioUrl(nextSong?.audio_url);
+   const standbyMatches=Boolean(nextSong)&&String(standby.dataset.songId??'')===nextId&&safeAudioUrl(standby.dataset.loadedUrl)===nextUrl;
+   const catalogNextChanged=previousNextId!==nextId||previousNextUrl!==nextUrl;
+   if(transition&&(catalogNextChanged||!standbyMatches)){
+    cancelTransition();
+    prepareStandby();
+   }else if(!transition&&!standbyMatches){
+    cancelTransition();
+    prepareStandby();
+   }
+  }else if(!queue.length&&catalog.length)setQueue(catalog,0,{source:'catalog'});
  }
  function setPlaylists(items){playlists=items||[];if(!playlistSelect)return;playlistSelect.replaceChildren();if(!playlists.length){const o=document.createElement('option');o.value='';o.textContent='Crie uma playlist na área Músicas';playlistSelect.append(o);status.textContent='Crie sua playlist na área Músicas para ouvir aqui.';return}const first=document.createElement('option');first.value='';first.textContent='Escolha sua playlist…';playlistSelect.append(first);for(const item of playlists){const o=document.createElement('option');o.value=item.id;o.textContent=item.name+' ('+(item.songs?.length||0)+' faixas)';playlistSelect.append(o)}}
  catalogSelect.addEventListener('change',()=>{const chosen=catalog.find(song=>song.id===catalogSelect.value);if(chosen){const playable=catalog;const start=playable.findIndex(song=>song.id===chosen.id);setQueue(playable,start,{autoplay:true});}});

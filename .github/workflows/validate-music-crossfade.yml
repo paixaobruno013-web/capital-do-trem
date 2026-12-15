@@ -1,0 +1,21 @@
+name: Validar Mixagem e catálogo
+on:
+  pull_request:
+    paths:
+      - 'capital-music-player.js'
+      - 'scripts/check-music-experience.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/validate-music-crossfade.yml'
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: npm run test:music
+      - run: npm run build:web
