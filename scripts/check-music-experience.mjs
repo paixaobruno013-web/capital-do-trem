@@ -14,6 +14,7 @@ const checks = [
   ['public catalog falls back to the published browser player bundle when the local build artifact is absent', html.includes("await import('./capital-music-player.bundle.js')") && html.includes('https://cdn.jsdelivr.net/gh/paixaobruno013-web/capital-do-trem@main/capital-music-player.bundle.js') && html.includes('api.getPublishedSongs()')],
   ['playlist renderer targets the existing HTML list', html.includes('id="music-playlists-list"') && (await read('index.html')).includes("getElementById('music-playlists-list')")],
   ['music catalog initializes Supabase and loads published tracks', html.includes("api.initSupabase()") && html.includes('api.getPublishedSongs()')],
+  ['public catalog renders before private playlist and library requests', html.includes('renderPublicMusicImmediately(songs)') && html.indexOf('renderPublicMusicImmediately(songs)') < html.indexOf('try{await refreshPlaylists();')],
   ['published tracks receive signed audio URLs', auth.includes('export async function getPublishedSongs()') && auth.includes('createSignedUrls(paths, 60 * 60)')],
   ['catalog rows have play controls connected to the persistent player', html.includes('musicPlayer.playSong(') && html.includes('music-play-button')],
   ['catalog cards appear without waiting for per-track social requests', html.includes("container.append(card);\n   let liked=false;\n   api.getSongSocial(song.id).then")],
