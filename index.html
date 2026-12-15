@@ -1817,7 +1817,15 @@ function readOfflineJson(key,fallback=[]){
  const container=document.getElementById('published-song-catalog');
  try{
   const api=await import('./supabase/auth.js');api.initSupabase();
-  const playerModule=await import('./capital-music-player.bundle.js');
+  let playerModule;
+  try{
+   playerModule=await import('./capital-music-player.bundle.js');
+  }catch(localBundleError){
+   // GitHub Pages publica a raiz do repositório, enquanto o bundle nativo é gerado em www/.
+   // O fallback CDN mantém o player disponível também no PWA do Safari.
+   console.warn('Player local não encontrado; carregando a cópia pública do player.',localBundleError);
+   playerModule=await import('https://cdn.jsdelivr.net/gh/paixaobruno013-web/capital-do-trem@main/capital-music-player.bundle.js');
+  }
   const session=await api.getCurrentSession().catch(()=>null);
   const musicPlayer=playerModule.createCapitalMusicPlayer('capital-music-player',{showPlaylists:true,onPlay:song=>{if(session)api.recordSongPlay(song.id).catch(()=>{});},onRefreshAudio:song=>api.getSongPlaybackUrl(song.id)});window.capitalMusicPlayer=musicPlayer;
   let songs=[];
