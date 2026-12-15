@@ -84,31 +84,24 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
   const incoming=standby;
   const outgoing=audio;
   const promotedPosition=Math.max(0,Number(incoming.currentTime)||0);
-  const promotedWasPlaying=!incoming.paused;
-  // Troca primeiro as referências: o evento pause do deck antigo não pode pausar a faixa nova.
+  // O deck de entrada já está tocando há sete segundos. Nunca chamar play()
+  // novamente nem recarregar esse elemento durante a promoção no Android WebView.
   transition=null;
   transitionFailed=false;
   audio=incoming;
   standby=outgoing;
   index=(index+1)%queue.length;
-  // Corta completamente a faixa anterior antes de atualizar nome, artista e sessão de mídia.
+  // Pausa somente o deck antigo; mantém intacto o relógio e a reprodução do novo.
   standby.volume=0;
   standby.pause();
   audio.volume=1;
   audio.muted=isMuted;
-  // Não alterar currentTime: a faixa nova já avançou durante os sete segundos de mixagem.
-  // Primeiro encerramos e descarregamos o deck antigo. Só depois retomamos
-  // o deck recebido: no Android WebView, chamar play() antes do load() do deck
-  // antigo pode fazer a troca de mídia cancelar a reprodução recém-iniciada.
-  standby.removeAttribute('src');
-  delete standby.dataset.loadedUrl;
-  standby.load();
   const song=current();
   if(song){
     audio.dataset.currentSongId=String(song.id??'');
     audio.dataset.currentSongUrl=safeAudioUrl(song.audio_url);
     pendingAudioUrl=audio.dataset.currentSongUrl;
-    lastRecordedSongId=null;
+    lastRecordedSongId=song.id;
     title.textContent=song.title||'Faixa sem título';
     artist.textContent=song.artist_name||'Artista da comunidade';
     producer.textContent=song.producer_name?'Produção: '+song.producer_name:'';
@@ -117,42 +110,23 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
     artArtist.textContent=(song.artist_name||'ARTISTA DA COMUNIDADE').toUpperCase();
     art.dataset.songId=song.id||'';
     if(catalogSelect&&song.id)catalogSelect.value=song.id;
-    // O indicador também acompanha o ponto real em que a faixa nova continua.
     range.value=audio.duration>0?String(Math.round(audio.currentTime/audio.duration*1000)):'0';
     elapsed.textContent=formatTime(promotedPosition);
     duration.textContent=formatTime(audio.duration);
     status.textContent='Mixagem concluída • faixa '+(index+1)+' de '+queue.length;
-    if(typeof onPlay==='function'&&lastRecordedSongId!==song.id){lastRecordedSongId=song.id;onPlay(song);}
+    if(typeof onPlay==='function')onPlay(song);
     if('mediaSession'in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:song.title||'Capital do Trem',artist:song.artist_name||'Artista da comunidade',album:'Capital do Trem',artwork:[{src:'./assets/pwa-icon-512.png',sizes:'512x512',type:'image/png'}]});}catch{}}
     setNativeMetadata(song);
   }
-  // A retomada ocorre após descarregar o deck antigo e atualizar os metadados.
-  // O playhead da faixa recebida é preservado; não voltamos ao segundo zero.
-  if(promotedWasPlaying){
-    const promotedDeck=audio;
-    promotedDeck.play().then(()=>{
-      if(audio!==promotedDeck)return;
-      shell.classList.add('is-playing');
-      play.textContent='Ⅱ';
-      play.setAttribute('aria-label','Pausar');
-      setNativeState('playing');
-      if('mediaSession'in navigator){try{navigator.mediaSession.playbackState='playing'}catch{}}
-      // Só prepara a faixa seguinte depois de confirmar que a atual retomou.
-      prepareStandby();
-    }).catch(()=>{
-      if(audio!==promotedDeck)return;
-      shell.classList.remove('is-playing');
-      play.textContent='▶';
-      play.setAttribute('aria-label','Reproduzir');
-      setNativeState('paused');
-      if('mediaSession'in navigator){try{navigator.mediaSession.playbackState='paused'}catch{}}
-      status.textContent='A faixa mudou, mas o Android interrompeu a reprodução. Toque em reproduzir para continuar.';
-    });
-  }else{
-    setNativeState('paused');
-    if('mediaSession'in navigator){try{navigator.mediaSession.playbackState='paused'}catch{}}
-    prepareStandby();
-  }
+  // A faixa recebida não é pausada, reiniciada nem submetida a outro play().
+  // Apenas sincronizamos a interface e os controles de mídia com o deck já ativo.
+  shell.classList.add('is-playing');
+  play.textContent='Ⅱ';
+  play.setAttribute('aria-label','Pausar');
+  setNativeState('playing');
+  if('mediaSession'in navigator){try{navigator.mediaSession.playbackState='playing'}catch{}}
+  // O deck antigo só é reutilizado como standby após a troca já estar concluída.
+  prepareStandby();
 }
  const nativeMediaSession=Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='android';
  let nativeHandlersReady=false,lastNativePositionAt=0;
