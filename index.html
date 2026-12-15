@@ -1900,8 +1900,7 @@ function readOfflineJson(key,fallback=[]){
   renderPublicMusicImmediately(songs);
   // A vitrine pública é o catálogo compartilhado para qualquer conta. Não a apague
   // nem condicione sua exibição a playlists, biblioteca, perfil ou cache offline.
-  // O player já recebeu a lista completa e mantém a reprodução sequencial/crossfade.
-  return;
+  // A lista pública já está visível; segue em segundo plano com playlists, biblioteca e ações por faixa.
   let userPlaylists=[];
   const playlistList=document.getElementById('music-playlists-list');
   const playlistStatus=document.getElementById('music-playlist-status');
