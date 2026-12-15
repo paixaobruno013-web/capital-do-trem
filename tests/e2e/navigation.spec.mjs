@@ -50,7 +50,7 @@ test('abre a página inicial e navega para Música e volta ao Feed', async ({ pa
   await page.locator('#nav button[data-page="musicas"]').click();
   await expect(page.locator('#musicas')).toHaveClass(/active/);
   // A interface pública mantém somente o slogan e a lista de faixas; o cabeçalho explicativo interno fica oculto.
-  await expect(page.locator('#musicas > .card:has(> .music-catalog-panel) > h2')).toContainText('AQUI A MÚSICA NÃO PARA!');
+  await expect(page.locator('#public-music-catalog-shell > h2')).toContainText('AQUI A MÚSICA NÃO PARA!');
   await expect(page.locator('#published-song-catalog')).toBeVisible();
 
   await page.locator('#nav button[data-page="inicio"]').click();
