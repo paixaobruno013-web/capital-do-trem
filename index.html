@@ -1742,7 +1742,7 @@ window.addEventListener('pagehide',()=>{if(audioObjectUrl){URL.revokeObjectURL(a
     }catch{}
    }
    if(links.childElementCount)card.append(links);
-   container.append(card);
+   finalCatalog.append(card);
   }
  }catch(error){const message=document.createElement('p');message.className='muted';message.textContent='Não foi possível carregar a vitrine de artistas agora. Tente novamente em instantes.';container.replaceChildren(message);}
 })();
@@ -1886,7 +1886,7 @@ function readOfflineJson(key,fallback=[]){
      const playerRoot=document.getElementById('capital-music-player');
      playerRoot?.scrollIntoView({behavior:'smooth',block:'center'});
     });
-    card.append(title,play);container.append(card);
+    card.append(title,play);finalCatalog.append(card);
    });
   };
   let songs=[];
@@ -1999,12 +1999,14 @@ function readOfflineJson(key,fallback=[]){
    renderLibraryList(savedList,[...savedSongIds],'Você ainda não salvou músicas. Use “♡ Salvar” no catálogo.');
    renderLibraryList(recentList,recentSongIds,'As músicas que você tocar aparecerão aqui.');
   };
+  // Mantém a vitrine provisória visível enquanto a lista completa é preparada.
+  // A montagem final ocorre em fragmento separado e só troca o conteúdo quando estiver pronta.
+  const finalCatalog=document.createDocumentFragment();
   const searchInput=document.getElementById('song-catalog-search');
   const countLabel=document.getElementById('song-catalog-count');
   if(session)renderMusicLibrary();
   // Depois que os dados privados terminarem, troca a lista provisória pela lista completa
   // com ações pessoais/admin; a vitrine pública já ficou visível desde o primeiro carregamento.
-  container.replaceChildren();
   if(!songs.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='As músicas publicadas pela comunidade aparecerão aqui.';container.append(empty);return;}
   let trackNumber=0;
   for(const song of songs){
@@ -2115,7 +2117,7 @@ function readOfflineJson(key,fallback=[]){
     const access=document.createElement('div');access.className='notice';access.style.marginTop='12px';
     const message=document.createElement('p');message.textContent='Entre na sua conta para curtir, comentar e acompanhar a conversa desta música.';
     const login=document.createElement('a');login.className='btn alt';login.href='./conta.html';login.textContent='Entrar ou criar conta';login.style.display='inline-block';login.style.marginTop='6px';
-    access.append(message,login);card.append(access);container.append(card);continue;
+    access.append(message,login);card.append(access);finalCatalog.append(card);continue;
    }
    const social=document.createElement('div');social.className='social';social.style.alignItems='center';
    const like=document.createElement('button');like.className='btn alt';like.type='button';like.textContent='❤️ Curtir';
@@ -2130,7 +2132,7 @@ function readOfflineJson(key,fallback=[]){
    const status=document.createElement('p');status.className='muted';status.setAttribute('role','status');comments.append(status);card.append(comments);
    // Mostra a faixa imediatamente. A consulta de curtidas/comentários acontece em segundo plano,
    // para que dezenas de músicas não fiquem esperando uma requisição social por faixa.
-   container.append(card);
+   finalCatalog.append(card);
    let liked=false;
    api.getSongSocial(song.id).then(state=>{
     liked=state.liked;count.textContent='Curtidas: '+state.likeCount;like.textContent=liked?'❤️ Curtido':'❤️ Curtir';
@@ -2139,6 +2141,7 @@ function readOfflineJson(key,fallback=[]){
    like.addEventListener('click',async()=>{like.disabled=true;try{liked=await api.toggleSongLike(song.id);const state=await api.getSongSocial(song.id);count.textContent='Curtidas: '+state.likeCount;like.textContent=liked?'❤️ Curtido':'❤️ Curtir';}catch(error){status.textContent='Entre na sua conta para curtir.';}finally{like.disabled=false;}});
    form.addEventListener('submit',async event=>{event.preventDefault();const value=input.value.trim();if(!value)return;submit.disabled=true;try{const item=await api.addSongComment(song.id,value);const row=document.createElement('div');row.className='item';const who=document.createElement('strong');who.textContent=item.author_name||'Usuário Uai';const body=document.createElement('p');body.textContent=item.content;row.append(who,body);commentList.append(row);input.value='';status.textContent='Comentário publicado.';}catch(error){status.textContent=error.message||'Entre na sua conta para comentar.';}finally{submit.disabled=false;}});
   }
+  container.replaceChildren(finalCatalog);
   const filterSongs=()=>{const query=(searchInput?.value||'').trim().toLocaleLowerCase('pt-BR');let visible=0;container.querySelectorAll(':scope > article').forEach(card=>{const match=!query||card.dataset.searchText.includes(query);card.hidden=!match;if(match)visible++;});if(countLabel)countLabel.textContent=query?`${visible} de ${songs.length} música(s) encontrada(s)`:`${songs.length} música(s) no catálogo`;};
   searchInput?.addEventListener('input',filterSongs);filterSongs();
  }catch(error){console.error('[Capital do Trem] Falha ao montar o catálogo musical:',error);const message=document.createElement('p');message.className='muted';message.textContent='Algumas informações não carregaram. As músicas já exibidas continuam disponíveis; confira sua conexão e tente novamente.';if(!container.children.length){message.textContent='Não foi possível carregar o catálogo agora. Confira sua conexão e tente novamente.';}container.append(message);}
