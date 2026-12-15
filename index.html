@@ -1855,7 +1855,7 @@ function readOfflineJson(key,fallback=[]){
    playerModule=await import('https://cdn.jsdelivr.net/gh/paixaobruno013-web/capital-do-trem@main/capital-music-player.bundle.js');
   }
   const session=await api.getCurrentSession().catch(()=>null);
-  const musicPlayer=playerModule.createCapitalMusicPlayer('capital-music-player',{showPlaylists:true,onPlay:song=>{if(session)api.recordSongPlay(song.id).catch(()=>{});},onRefreshAudio:song=>api.getSongPlaybackUrl(song.id)});window.capitalMusicPlayer=musicPlayer;
+  const musicPlayer=playerModule.createCapitalMusicPlayer('capital-music-player',{showPlaylists:false,onPlay:song=>{if(session)api.recordSongPlay(song.id).catch(()=>{});},onRefreshAudio:song=>api.getSongPlaybackUrl(song.id)});window.capitalMusicPlayer=musicPlayer;
   let songs=[];
   try{
    songs=await api.getPublishedSongs();
