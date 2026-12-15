@@ -68,6 +68,12 @@ checks.push(
   ['failed song upload attempts to remove a partial Storage object before returning the error', (()=>{const start=auth.indexOf('export async function uploadMySong('),end=auth.indexOf('export async function getMySongs(',start),block=auth.slice(start,end);return start>=0&&end>start&&block.includes('catch (uploadError)')&&block.includes("remove([path])")&&block.includes('throw uploadError;')})()]
 );
 
+checks.push(
+  ['notification pause always stops both audio decks and synchronizes the visible and native paused state', (()=>{const start=player.indexOf('function pauseCurrent(){'),end=player.indexOf('function setCurrent(',start),block=player.slice(start,end);return start>=0&&end>start&&block.includes('pauseRequested=true')&&block.includes('audio.pause()')&&block.includes('standby.pause()')&&block.includes("shell.classList.remove('is-playing')")&&block.includes("play.textContent='▶'")&&block.includes("setNativeState('paused')")&&block.includes("navigator.mediaSession.playbackState='paused'")&&!block.includes('pauseRequested=!audio.paused')})()],
+  ['Android notification exposes Play, pause, previous and next actions', player.includes("['play',()=>playCurrent()]")&&player.includes("['pause',()=>pauseCurrent()]")&&player.includes("['previoustrack',()=>step(-1)]")&&player.includes("['nexttrack',()=>step(1)]")&&player.includes('MediaSession.setActionHandler')],
+  ['Android notification artwork uses the official Capital do Trem app icon', player.includes("new URL('./assets/pwa-icon-512.png',location.href).href")&&player.includes("src:'./assets/pwa-icon-512.png'")&&player.includes("album:'Capital do Trem'")]
+);
+
 for (const [name, ok] of checks) console.log((ok ? 'OK  ' : 'FAIL') + ' ' + name);
 const failed = checks.filter(([, ok]) => !ok);
 if (failed.length) {

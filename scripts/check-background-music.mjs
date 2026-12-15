@@ -16,6 +16,11 @@ const checks=[
  [prepare.includes("'persistent-music-player.js'"),'Inclui o módulo no pacote Android/PWA'],
  [sw.includes("'./persistent-music-player.js'"),'Inclui o módulo no cache offline']
 ];
+checks.push(
+ [player.includes("pauseRequested=true;audio.pause();standby.pause();shell.classList.remove('is-playing');play.textContent='▶'")&&player.includes("setNativeState('paused')"),'Notificação pausa os dois decks e atualiza o estado visual'],
+ [player.includes("['play',()=>playCurrent()]")&&player.includes("['pause',()=>pauseCurrent()]")&&player.includes("['previoustrack',()=>step(-1)]")&&player.includes("['nexttrack',()=>step(1)]"),'Notificação oferece Play, pausar, voltar e pular'],
+ [player.includes("new URL('./assets/pwa-icon-512.png',location.href).href")&&player.includes("src:'./assets/pwa-icon-512.png'"),'Notificação usa a arte oficial do ícone CAPITAL DO TREM']
+);
 for(const [ok,label] of checks){console.log((ok?'OK  ':'ERRO ')+label);if(!ok)process.exitCode=1;}
 if(process.exitCode)process.exit(process.exitCode);
 console.log(checks.length+' verificações de música em segundo plano concluídas.');
