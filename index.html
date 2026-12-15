@@ -1075,24 +1075,20 @@ body.light #musicas,body.light #pesquisa,body.light #musicas::before,body.light 
 #musicas #create-music-playlist,#musicas #song-catalog-search,
 #musicas #song-catalog-count,#musicas #music-library,
 #musicas>.music-playlist-manager,#musicas>.music-local-picker{display:none!important}
-#musicas>.card:has(>.music-catalog-panel){padding:14px!important}
-#musicas>.card:has(>.music-catalog-panel)>h2{display:block!important;margin:0 0 12px!important;text-align:center;font-size:clamp(20px,5vw,28px)!important;font-weight:950!important;letter-spacing:.6px!important}
-#musicas>.card:has(>.music-catalog-panel)>p,
-#musicas>.card:has(>.music-catalog-panel)>.music-discovery-head{display:none!important}
+#musicas>#public-music-catalog-shell{padding:14px!important}
+#musicas>#public-music-catalog-shell>h2{display:block!important;margin:0 0 12px!important;text-align:center;font-size:clamp(20px,5vw,28px)!important;font-weight:950!important;letter-spacing:.6px!important}
+#musicas>#public-music-catalog-shell>p,
+#musicas>#public-music-catalog-shell>.music-discovery-head{display:none!important}
 #musicas .music-catalog-panel{margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
 #musicas .music-catalog-panel>.home-section-heading{display:none!important}
-#musicas #published-song-catalog{counter-reset:musicTrack!important}
-#musicas .music-track-row{counter-increment:musicTrack!important}
-#musicas .music-track-row>.music-track-cover{font-size:0!important}
-#musicas .music-track-row>.music-track-cover:after{content:counter(musicTrack)!important;font-size:15px!important;font-weight:950!important;color:#fff!important;text-shadow:0 0 10px #ed1c24}
 #musicas .music-track-row{display:grid!important;grid-template-columns:42px minmax(0,1fr) auto!important;align-items:center!important;gap:9px!important;min-height:58px!important;margin:7px 0!important;padding:9px 11px!important}
-#musicas .music-track-row>.music-track-cover{grid-column:1;grid-row:1}
+#musicas .music-track-row>.music-track-cover{grid-column:1;grid-row:1;width:42px!important;height:42px!important;display:grid!important;place-items:center!important;font-size:15px!important;font-weight:950!important;color:#fff!important;text-shadow:0 0 10px #ed1c24!important}
+#musicas .music-track-row>.music-track-cover:after{content:none!important;display:none!important}
 #musicas .music-track-row>h3{grid-column:2;grid-row:1;margin:0!important;font-size:13px!important;line-height:1.35!important}
 #musicas .music-track-row>.music-play-button{grid-column:3;grid-row:1;min-width:42px!important;margin:0!important}
 #musicas .music-track-row>p,
 #musicas .music-track-row>.btn.alt,
 #musicas .music-track-row>.social:not(.ownerTools),
-#musicas .music-track-row>div:has(>form),
 #musicas .music-track-row>.notice{display:none!important}
 #musicas .music-track-row>.ownerTools{grid-column:1/-1}
 #musicas #capital-music-player{margin-top:12px}
@@ -1218,7 +1214,7 @@ body.light #musicas,body.light #pesquisa,body.light #musicas::before,body.light 
  <p id="music-upload-status" class="muted" role="status" aria-live="polite"></p>
 </section>
 <section class="card" id="my-uploaded-songs-panel" hidden aria-labelledby="my-uploaded-songs-title"><h3 id="my-uploaded-songs-title">🎧 Minhas músicas enviadas</h3><p class="muted">Suas faixas publicadas ou aguardando aprovação. Você pode tocar, corrigir artista/título ou excluir o arquivo enviado.</p><div id="my-uploaded-songs-list" class="list" aria-live="polite"><p class="muted">Carregando suas músicas…</p></div><p id="my-uploaded-songs-status" class="muted" role="status" aria-live="polite"></p></section>
-<div class="card"><h2>♫ AQUI A MÚSICA NÃO PARA!</h2><p class="muted">O espaço oficial para reunir, publicar, ouvir e organizar as músicas do Capital do Trem.</p><p class="muted">Quem publicou uma faixa pode corrigir o nome da música e do artista ou excluir o áudio enviado. A exclusão sempre pede confirmação.</p><div class="music-discovery-head"><a class="btn alt" href="https://www.youtube.com/@capitaldotrem" target="_blank" rel="noopener">▶ Videoclipes e canal</a><span class="muted">Novos sons da cena independente</span></div><section class="music-catalog-panel card" aria-labelledby="music-catalog-heading"><div class="home-section-heading"><div><span class="eyebrow">CATÁLOGO CAPITAL DO TREM</span><h3 id="music-catalog-heading">🎼 Todas as músicas</h3><p class="muted">Artistas e músicas em uma lista simples: ▶ para tocar e ＋ para adicionar à playlist.</p></div><button class="btn primary" id="create-music-playlist" type="button">＋ Criar playlist</button></div><label for="song-catalog-search" class="muted" style="display:block;margin:8px 0 5px;font-weight:700">🔎 Buscar por música ou artista</label><input id="song-catalog-search" type="search" inputmode="search" autocomplete="off" placeholder="Digite o nome da música ou do artista…" aria-controls="published-song-catalog" style="margin:0 0 8px"><p id="song-catalog-count" class="muted" role="status" aria-live="polite" style="margin:0 0 10px">Carregando músicas…</p><div id="published-song-catalog" class="list" aria-live="polite"><p class="muted">Carregando catálogo compartilhado…</p></div></section><section class="card music-library" id="music-library" aria-labelledby="music-library-title">
+<div class="card" id="public-music-catalog-shell"><h2>♫ AQUI A MÚSICA NÃO PARA!</h2><p class="muted">O espaço oficial para reunir, publicar, ouvir e organizar as músicas do Capital do Trem.</p><p class="muted">Quem publicou uma faixa pode corrigir o nome da música e do artista ou excluir o áudio enviado. A exclusão sempre pede confirmação.</p><div class="music-discovery-head"><a class="btn alt" href="https://www.youtube.com/@capitaldotrem" target="_blank" rel="noopener">▶ Videoclipes e canal</a><span class="muted">Novos sons da cena independente</span></div><section class="music-catalog-panel card" aria-labelledby="music-catalog-heading"><div class="home-section-heading"><div><span class="eyebrow">CATÁLOGO CAPITAL DO TREM</span><h3 id="music-catalog-heading">🎼 Todas as músicas</h3><p class="muted">Artistas e músicas em uma lista simples: ▶ para tocar e ＋ para adicionar à playlist.</p></div><button class="btn primary" id="create-music-playlist" type="button">＋ Criar playlist</button></div><label for="song-catalog-search" class="muted" style="display:block;margin:8px 0 5px;font-weight:700">🔎 Buscar por música ou artista</label><input id="song-catalog-search" type="search" inputmode="search" autocomplete="off" placeholder="Digite o nome da música ou do artista…" aria-controls="published-song-catalog" style="margin:0 0 8px"><p id="song-catalog-count" class="muted" role="status" aria-live="polite" style="margin:0 0 10px">Carregando músicas…</p><div id="published-song-catalog" class="list" aria-live="polite"><p class="muted">Carregando catálogo compartilhado…</p></div></section><section class="card music-library" id="music-library" aria-labelledby="music-library-title">
 <h3 id="music-library-title">🎼 Minha biblioteca</h3>
 <p class="muted">Suas músicas salvas e as últimas que você ouviu. A biblioteca acompanha sua conta nos seus aparelhos.</p>
 <div id="music-library-login" class="notice" hidden><p>Entre na sua conta para salvar músicas e sincronizar seu histórico entre Android, iPhone e web.</p><a class="btn alt" href="./conta.html">Entrar ou criar conta</a></div>
@@ -1978,9 +1974,10 @@ function readOfflineJson(key,fallback=[]){
   if(session)renderMusicLibrary();
   musicPlayer.setCatalog(songs);
   if(!songs.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='As músicas publicadas pela comunidade aparecerão aqui.';container.append(empty);return;}
+  let trackNumber=0;
   for(const song of songs){
    const card=document.createElement('article');card.className='item music-track-row';card.style.margin='10px 0';card.dataset.songId=song.id;songCards.set(song.id,card);card.dataset.searchText=[song.title,song.artist_name,song.description].filter(Boolean).join(' ').toLocaleLowerCase('pt-BR');
-   const cover=document.createElement('div');cover.className='music-track-cover';cover.setAttribute('aria-hidden','true');cover.textContent='♫';
+   const cover=document.createElement('div');cover.className='music-track-cover';cover.setAttribute('aria-hidden','true');cover.textContent=String(++trackNumber);
    const title=document.createElement('h3');title.textContent=(song.artist_name||'Capital do Trem')+' — '+song.title;title.tabIndex=0;title.setAttribute('role','button');title.title='Toque para abrir o reprodutor em tela cheia';
    title.setAttribute('aria-label',(song.artist_name||'Capital do Trem')+' — '+song.title);
    card.append(cover,title);
