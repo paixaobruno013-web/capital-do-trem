@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+const page = await readFile('instalar.html', 'utf8');
+const prep = await readFile('scripts/prepare-web.mjs', 'utf8');
+assert.ok(page.includes('href="./index.html"'), 'a página deve abrir o app');
+assert.ok(page.includes('beforeinstallprompt'), 'Android deve oferecer instalação quando o navegador suportar');
+assert.ok(page.includes('Adicionar à Tela de Início'), 'iPhone/iPad devem ter instruções do Safari');
+assert.ok(page.includes('Instalar app') && page.includes('Adicionar à tela inicial'), 'Android deve ter instruções de instalação manual');
+assert.ok(page.includes('não precisa de câmera, microfone ou localização'), 'o acesso básico deve explicar permissões contextuais');
+assert.ok(prep.includes("'instalar.html'"), 'a página deve entrar no pacote web');
+console.log('Guia universal de instalação Android/iPhone validado.');

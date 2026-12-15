@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<meta name="description" content="Acesse e instale o Capital do Trem no Android, iPhone, tablet ou computador.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./assets/pwa-icon-192.png">
+<title>Instalar • Capital do Trem</title>
+<style>
+:root{color-scheme:dark;--red:#ed1c24;--panel:#171717;--line:#383838;--muted:#bbb}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#321014 0,#080808 55%);color:#fff;font:16px system-ui,-apple-system,sans-serif}.wrap{width:min(760px,100%);margin:auto;padding:28px 16px 48px}.brand{text-align:center;margin:10px 0 26px}.brand img{width:88px;height:88px;object-fit:contain}.brand h1{font-size:clamp(25px,6vw,38px);margin:8px 0 4px}.brand p,.muted{color:var(--muted);line-height:1.5}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}.card h2{font-size:20px;margin:0 0 8px}.button{display:flex;align-items:center;justify-content:center;min-height:48px;padding:12px 16px;margin-top:12px;border-radius:12px;background:var(--red);color:white;text-decoration:none;font-weight:800;border:0;width:100%;font:inherit;font-weight:800;cursor:pointer}.button.secondary{background:#242424;border:1px solid #555}.steps{padding-left:22px;line-height:1.7}.note{font-size:13px;color:#aaa}.hidden{display:none!important}a{color:#ff858a}footer{text-align:center;color:#999;font-size:13px;padding-top:12px}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="brand">
+<img src="./assets/pwa-icon-192.png" alt="Logo Capital do Trem">
+<h1>CAPITAL DO TREM</h1>
+<p>AQUI A MÚSICA NÃO PARA!</p>
+</header>
+<section class="card">
+<h2>Acesse pelo seu aparelho</h2>
+<p class="muted">Um único endereço para Android, iPhone, tablet e computador. A versão web abre direto no navegador e não exige instalar APK nem liberar instalação de fontes desconhecidas.</p>
+<a class="button" href="./index.html">ABRIR CAPITAL DO TREM</a>
+<button class="button secondary hidden" id="install-app" type="button">INSTALAR NO APARELHO</button>
+<p id="install-status" class="note" role="status" aria-live="polite">Se a opção de instalação não aparecer, siga as instruções do seu aparelho abaixo.</p>
+</section>
+<section class="card" id="android">
+<h2>Android • Samsung, Motorola, Xiaomi, Redmi e outros</h2>
+<ol class="steps">
+<li>Abra esta página no Google Chrome ou navegador atualizado.</li>
+<li>Toque em <strong>ABRIR CAPITAL DO TREM</strong>.</li>
+<li>No menu do navegador (⋮), escolha <strong>Instalar app</strong> ou <strong>Adicionar à tela inicial</strong>.</li>
+<li>Confirme a inclusão. O ícone ficará na tela do aparelho.</li>
+</ol>
+<p class="note">A instalação pelo navegador evita a permissão de instalar APK de fontes desconhecidas. O Android ainda pode exibir suas próprias confirmações de segurança.</p>
+</section>
+<section class="card" id="iphone">
+<h2>iPhone e iPad • Safari</h2>
+<ol class="steps">
+<li>Abra esta página no <strong>Safari</strong>.</li>
+<li>Toque no botão <strong>Compartilhar</strong> (quadrado com seta para cima).</li>
+<li>Escolha <strong>Adicionar à Tela de Início</strong> e depois <strong>Adicionar</strong>.</li>
+</ol>
+</section>
+<section class="card">
+<h2>Permissões e privacidade</h2>
+<p class="muted">O acesso básico ao aplicativo não precisa de câmera, microfone ou localização. Se você abrir um recurso que dependa de um desses itens, o aparelho poderá pedir autorização naquele momento. Não conceda permissões que não correspondam ao recurso que está usando.</p>
+</section>
+<footer>Capital do Trem • Sua história. Seu caminho. Seu destino.</footer>
+</main>
+<script>
+let deferredPrompt=null;
+const installButton=document.getElementById('install-app');
+const status=document.getElementById('install-status');
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredPrompt=event;installButton.classList.remove('hidden');});
+installButton.addEventListener('click',async()=>{if(!deferredPrompt){status.textContent='Use o menu do navegador e escolha Instalar app ou Adicionar à tela inicial.';return;}deferredPrompt.prompt();const choice=await deferredPrompt.userChoice;status.textContent=choice?.outcome==='accepted'?'Instalação solicitada. Procure o ícone do Capital do Trem na tela inicial.':'Você pode instalar depois pelo menu do navegador.';deferredPrompt=null;installButton.classList.add('hidden');});
+window.addEventListener('appinstalled',()=>{status.textContent='Capital do Trem instalado com sucesso.';installButton.classList.add('hidden');});
+</script>
+</body>
+</html>
