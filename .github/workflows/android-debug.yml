@@ -40,6 +40,8 @@ jobs:
         run: node scripts/check-google-native-oauth.mjs
       - name: Verificar catálogo, player, playlists e envio de músicas
         run: node scripts/check-music-experience.mjs
+      - name: Verificar controles de mídia e notificação em segundo plano
+        run: node scripts/check-background-music.mjs
       - name: Verificar alertas de conexão e reprodução de playlists offline
         run: node scripts/check-offline-experience.mjs
       - name: Verificar monitoramento de falhas
