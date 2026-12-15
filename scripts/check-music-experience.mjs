@@ -1,10 +1,10 @@
 import { readFile } from 'node:fs/promises';
 
 const read = path => readFile(new URL('../' + path, import.meta.url), 'utf8');
-const [html, auth, player, persistent, upload, playlists, css, build] = await Promise.all([
+const [html, auth, player, persistent, upload, playlists, css, build, account] = await Promise.all([
   read('index.html'), read('supabase/auth.js'), read('capital-music-player.js'),
   read('persistent-music-player.js'), read('music-upload.js'), read('music-playlists.js'),
-  read('capital-futurista.css'), read('scripts/prepare-web.mjs')
+  read('capital-futurista.css'), read('scripts/prepare-web.mjs'), read('conta.html')
 ]);
 
 const checks = [
@@ -65,6 +65,10 @@ const checks = [
   ['playlist manager supports create, add, reorder and delete', playlists.includes('createMyPlaylist') && playlists.includes('addSongToMyPlaylist') && playlists.includes('moveSongInMyPlaylist') && playlists.includes('deleteMyPlaylist')],
   ['music screen uses black/red compact catalog styling', css.includes('#musicas .music-catalog-panel') && css.includes('#musicas #published-song-catalog>.music-track-row') && css.includes('background:#242424')],
   ['owner edit/delete controls carry the class preserved by public catalog CSS', html.includes("ownerTools.className='social ownerTools'") && html.includes('#musicas .music-track-row>.ownerTools{grid-column:1/-1}')],
+  ['admin upload shortcuts and own-songs panel are not forcibly hidden by public catalog styling', !css.includes('#musicas>.music-quick-actions') && !css.includes('#musicas>#my-uploaded-songs-panel')],
+  ['public catalog is rendered from the same published song list regardless of account role', html.includes('songs=await api.getPublishedSongs()') && html.includes('renderPublicMusicImmediately(songs)') && html.includes('for(const song of songs)') && html.includes('const ownedSong=mySongsById.get(song.id)')],
+
+  ['Google sign-in button uses the official multicolor Google mark and keeps the existing OAuth action', account.includes('id="google-sign-in"') && account.includes('viewBox="0 0 48 48"') && account.includes('fill="#4285F4"') && account.includes('fill="#34A853"') && account.includes('fill="#FBBC05"') && account.includes('fill="#EA4335"') && account.includes('signInWithGoogleAccount')],
   ['all music runtime modules are copied into Android web bundle', build.includes("'capital-music-player.js'") && build.includes("'persistent-music-player.js'") && build.includes("'music-upload.js'") && build.includes("'music-playlists.js'")]
 ];
 
