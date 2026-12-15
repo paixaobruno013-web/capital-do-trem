@@ -63,6 +63,11 @@ const checks = [
   ['all music runtime modules are copied into Android web bundle', build.includes("'capital-music-player.js'") && build.includes("'persistent-music-player.js'") && build.includes("'music-upload.js'") && build.includes("'music-playlists.js'")]
 ];
 
+checks.push(
+  ['notification pause always stops both audio decks and immediately synchronizes the paused UI', (()=>{const start=player.indexOf('function pauseCurrent(){'),end=player.indexOf('function setCurrent(',start),block=player.slice(start,end);return start>=0&&end>start&&block.includes('pauseRequested=true')&&block.includes('audio.pause()')&&block.includes('standby.pause()')&&block.includes("shell.classList.remove('is-playing')")&&block.includes("setNativeState('paused')")&&!block.includes('pauseRequested=!audio.paused')})()],
+  ['failed song upload attempts to remove a partial Storage object before returning the error', (()=>{const start=auth.indexOf('export async function uploadMySong('),end=auth.indexOf('export async function getMySongs(',start),block=auth.slice(start,end);return start>=0&&end>start&&block.includes('catch (uploadError)')&&block.includes("remove([path])")&&block.includes('throw uploadError;')})()]
+);
+
 for (const [name, ok] of checks) console.log((ok ? 'OK  ' : 'FAIL') + ' ' + name);
 const failed = checks.filter(([, ok]) => !ok);
 if (failed.length) {

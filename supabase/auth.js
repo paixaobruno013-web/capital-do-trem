@@ -777,7 +777,19 @@ export async function uploadMySong({ file, title, artistName, producerName = '',
   if (cleanDescription.length > 1000) throw new Error('A descrição deve ter até 1.000 caracteres.');
   const canonicalMime = ({mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',wav:'audio/wav',ogg:'audio/ogg'})[extension];
   const path = user.id + '/songs/' + crypto.randomUUID() + '.' + extension;
-  await uploadSongAudioObject(supabase, path, file, canonicalMime, onProgress);
+  try {
+    await uploadSongAudioObject(supabase, path, file, canonicalMime, onProgress);
+  } catch (uploadError) {
+    // Uma transferência interrompida pode deixar um objeto parcial no Storage.
+    // Limpa esse caminho único antes de permitir uma nova tentativa do usuário.
+    try {
+      const { error: cleanupError } = await supabase.storage.from('capital-do-trem-audio').remove([path]);
+      if (cleanupError) console.warn('Não foi possível limpar o áudio parcial após falha no envio.', cleanupError);
+    } catch (cleanupError) {
+      console.warn('Falha ao limpar o áudio parcial após falha no envio.', cleanupError);
+    }
+    throw uploadError;
+  }
   const { data, error } = await supabase.from('songs').insert({
     user_id:user.id,title:cleanTitle,artist_name:cleanArtist,producer_name:cleanProducer,description:cleanDescription,
     storage_path:path,mime_type:canonicalMime,file_size:file.size,status:isAdmin?'published':'pending'
