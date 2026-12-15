@@ -1,3 +1,5 @@
+import { Capacitor } from '@capacitor/core';
+import { FilePicker } from '@capawesome/capacitor-file-picker';
 import { getCurrentSession, isCurrentUserAdmin, bootstrapFirstAdmin, uploadMySong, watchAuthChanges } from './supabase/auth.js';
 
 const $ = id => document.getElementById(id);
@@ -175,6 +177,54 @@ if (form && access && status && fileInput && submit) {
       console.warn('Não foi possível recuperar o áudio selecionado.', error);
     }
   };
+  // No Android/iOS nativo, use o seletor Capacitor. Não leia Base64:
+  // webPath + fetch evita a cópia Base64 que pode estourar a memória do WebView.
+  let nativePickerInProgress = false;
+  fileInput.addEventListener('click', async event => {
+    if (!Capacitor.isNativePlatform()) return;
+    event.preventDefault();
+    if (nativePickerInProgress) return;
+    nativePickerInProgress = true;
+    status.textContent = 'Abrindo o seletor seguro de áudio…';
+    try {
+      const selection = await FilePicker.pickFiles({
+        types: ['audio/*', 'application/octet-stream'],
+        limit: 1,
+        readData: false
+      });
+      const picked = selection.files?.[0];
+      if (!picked) {
+        status.textContent = 'Nenhum áudio foi selecionado.';
+        return;
+      }
+      if (Number(picked.size || 0) > 50 * 1024 * 1024) {
+        await clearAudioDraft();
+        status.textContent = (picked.name || 'Arquivo') + ' • arquivo acima do limite de 50 MB.';
+        return;
+      }
+      if (!picked.webPath) throw new Error('O Android não devolveu o acesso ao arquivo selecionado. Tente escolher o áudio novamente.');
+      const response = await fetch(picked.webPath);
+      if (!response.ok) throw new Error('Não foi possível abrir o áudio selecionado no Android.');
+      const blob = await response.blob();
+      if (!blob.size || blob.size > 50 * 1024 * 1024) {
+        throw new Error('O arquivo está vazio ou ultrapassa o limite de 50 MB.');
+      }
+      const restoredFile = new File([blob], picked.name || 'audio', {
+        type: picked.mimeType || blob.type || 'application/octet-stream',
+        lastModified: picked.modifiedAt || Date.now()
+      });
+      const transfer = new DataTransfer();
+      transfer.items.add(restoredFile);
+      fileInput.files = transfer.files;
+      fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+    } catch (error) {
+      status.textContent = error?.message || 'Não foi possível selecionar o áudio. Tente novamente.';
+      console.warn('Falha no seletor nativo de áudio.', error);
+    } finally {
+      nativePickerInProgress = false;
+    }
+  }, true);
+
   fileInput.addEventListener('change', async () => {
     audioSelectionVersion += 1;
     const file = fileInput.files?.[0];
