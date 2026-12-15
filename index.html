@@ -2015,7 +2015,10 @@ function readOfflineJson(key,fallback=[]){
       if(session){recentSongIds=[song.id,...recentSongIds.filter(id=>id!==song.id)].slice(0,30);renderMusicLibrary();}
      });audio.style.cssText='width:100%;margin:8px 0';audio.setAttribute('aria-label','Ouvir '+song.title);
     let offlineTrack=null;
-    try{offlineTrack=await getOfflineMusic(song.id);if(offlineTrack?.blob){offlineTrack.url=URL.createObjectURL(offlineTrack.blob);audio.src=offlineTrack.url;audio.dataset.offlineReady='true';}}catch(error){/* A reprodução online continua disponível se o armazenamento local falhar. */}
+    // A leitura do cache local nunca bloqueia a montagem do catálogo compartilhado.
+    // Usuários sem faixas baixadas recebem a lista completa imediatamente; se houver
+    // cópia offline, ela é conectada ao player em segundo plano.
+    getOfflineMusic(song.id).then(saved=>{if(!saved?.blob)return;offlineTrack=saved;offlineTrack.url=URL.createObjectURL(saved.blob);audio.src=offlineTrack.url;audio.dataset.offlineReady='true';}).catch(()=>{});
     if('mediaSession' in navigator){
      const updateMediaPlayback=()=>{try{navigator.mediaSession.playbackState=audio.paused?'paused':'playing';}catch{}};
      audio.addEventListener('play',()=>{
