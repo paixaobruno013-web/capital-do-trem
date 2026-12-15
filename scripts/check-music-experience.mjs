@@ -64,6 +64,7 @@ const checks = [
   ['oversized replacement selection clears any older local audio draft', upload.includes("if (file.size > 50 * 1024 * 1024)") && upload.includes("await clearAudioDraft();\n      status.textContent = file.name + ' • arquivo acima do limite de 50 MB.'")],
   ['playlist manager supports create, add, reorder and delete', playlists.includes('createMyPlaylist') && playlists.includes('addSongToMyPlaylist') && playlists.includes('moveSongInMyPlaylist') && playlists.includes('deleteMyPlaylist')],
   ['music screen uses black/red compact catalog styling', css.includes('#musicas .music-catalog-panel') && css.includes('#musicas #published-song-catalog>.music-track-row') && css.includes('background:#242424')],
+  ['owner edit/delete controls carry the class preserved by public catalog CSS', html.includes("ownerTools.className='social ownerTools'") && html.includes('#musicas .music-track-row>.ownerTools{grid-column:1/-1}')],
   ['all music runtime modules are copied into Android web bundle', build.includes("'capital-music-player.js'") && build.includes("'persistent-music-player.js'") && build.includes("'music-upload.js'") && build.includes("'music-playlists.js'")]
 ];
 
