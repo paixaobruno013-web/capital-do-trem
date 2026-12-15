@@ -25,4 +25,10 @@ for (const file of ['music-upload.js','capital-music-player.js','supabase/auth.j
   assert.ok(prepare.includes(file), file + ' precisa entrar no pacote Android/iOS');
   assert.ok(sw.includes(file), file + ' precisa entrar no cache PWA');
 }
+assert.ok(upload.includes("from '@capawesome/capacitor-file-picker'"), 'O Android deve usar o seletor nativo para selecionar áudio.');
+assert.ok(upload.includes("FilePicker.pickFiles({") && upload.includes("readData: false"), 'O seletor nativo não pode carregar áudio em Base64.');
+assert.ok(upload.includes('picked.webPath') && upload.includes('await fetch(picked.webPath)'), 'O áudio nativo deve ser lido pelo caminho WebView, sem Base64.');
+assert.ok(home.includes('music-upload.bundle.js'), 'A página deve carregar o módulo de envio empacotado com o plugin nativo.');
+assert.ok(prepare.includes('music-upload.js'), 'O código-fonte do envio deve entrar no pacote web.');
+assert.ok(sw.includes('music-upload.bundle.js'), 'O bundle do envio deve estar disponível no cache offline.');
 console.log('Upload resiliente, permanência na tela Músicas e recuperação do player: 12 verificações aprovadas.');
