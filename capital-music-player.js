@@ -38,7 +38,7 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
  let catalog=[],queue=[],index=0,playlists=[],lastRecordedSongId=null,pendingAudioUrl='',transition=null,isMuted=false,transitionFailed=false,queueIsCatalog=true,pauseRequested=false;
  const CROSSFADE_SECONDS=7;
  const MIN_INCOMING_PLAYHEAD_SECONDS=0.15;
- function cancelTransition(){transition=null;transitionFailed=false;standby.pause();standby.volume=0;standby.removeAttribute('src');delete standby.dataset.loadedUrl;standby.load();}
+ function cancelTransition(){transition=null;transitionFailed=false;audio.volume=1;standby.pause();standby.volume=0;standby.removeAttribute('src');delete standby.dataset.loadedUrl;standby.load();}
  function prepareStandby(){if(queue.length<2||!current())return false;const nextSong=queue[(index+1)%queue.length];const url=safeAudioUrl(nextSong?.audio_url);if(!url)return false;if(standby.dataset.loadedUrl!==url){standby.pause();standby.src=url;standby.dataset.loadedUrl=url;standby.dataset.songId=String(nextSong.id??'');standby.load();}return true;}
  // Android WebView pode resolver play() antes de o relógio do áudio começar a avançar.
  // Só promovemos o deck recebido depois de confirmar progresso real de reprodução.
