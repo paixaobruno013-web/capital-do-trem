@@ -1863,6 +1863,27 @@ function readOfflineJson(key,fallback=[]){
    musicPlayer={setCatalog(){},setPlaylists(){},setQueue(){},playSong(song){const url=safeHttpsUrl(song?.audio_url);if(!url)return;fallbackAudio.src=url;fallbackAudio.play().catch(()=>{});}};
   }
   window.capitalMusicPlayer=musicPlayer;
+  // Public catalog must paint before any account-specific playlist/library request.
+  // This prevents a slow or stalled private request from leaving other users with a blank music screen.
+  const renderPublicMusicImmediately=items=>{
+   container.replaceChildren();
+   if(!items.length){
+    const empty=document.createElement('p');empty.className='muted';empty.textContent='As músicas publicadas pela comunidade aparecerão aqui.';container.append(empty);return;
+   }
+   items.forEach((song,index)=>{
+    const card=document.createElement('article');card.className='item music-track-row';card.dataset.songId=song.id;
+    const number=document.createElement('div');number.className='music-track-cover';number.setAttribute('aria-hidden','true');number.textContent=String(index+1);
+    const title=document.createElement('h3');title.textContent=(song.artist_name||'Capital do Trem')+' — '+song.title;
+    const play=document.createElement('button');play.type='button';play.className='btn primary music-play-button';play.textContent='▶';play.title='Tocar música';play.setAttribute('aria-label','Tocar '+song.title);
+    play.disabled=!safeHttpsUrl(song.audio_url);
+    play.addEventListener('click',()=>{
+     musicPlayer.playSong(song);
+     const playerRoot=document.getElementById('capital-music-player');
+     playerRoot?.scrollIntoView({behavior:'smooth',block:'center'});
+    });
+    card.append(number,title,play);container.append(card);
+   });
+  };
   let songs=[];
   try{
    songs=await api.getPublishedSongs();
@@ -1877,7 +1898,8 @@ function readOfflineJson(key,fallback=[]){
     }catch(error){/* Uma faixa corrompida não impede as demais de tocar. */}
    }
   }
-  container.replaceChildren();
+  musicPlayer.setCatalog(songs);
+  renderPublicMusicImmediately(songs);
   let userPlaylists=[];
   const playlistList=document.getElementById('music-playlists-list');
   const playlistStatus=document.getElementById('music-playlist-status');
@@ -1972,7 +1994,9 @@ function readOfflineJson(key,fallback=[]){
   const searchInput=document.getElementById('song-catalog-search');
   const countLabel=document.getElementById('song-catalog-count');
   if(session)renderMusicLibrary();
-  musicPlayer.setCatalog(songs);
+  // Depois que os dados privados terminarem, troca a lista provisória pela lista completa
+  // com ações pessoais/admin; a vitrine pública já ficou visível desde o primeiro carregamento.
+  container.replaceChildren();
   if(!songs.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='As músicas publicadas pela comunidade aparecerão aqui.';container.append(empty);return;}
   let trackNumber=0;
   for(const song of songs){
