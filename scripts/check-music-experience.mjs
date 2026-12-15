@@ -71,7 +71,8 @@ checks.push(
 checks.push(
   ['notification pause always stops both audio decks and synchronizes the visible and native paused state', (()=>{const start=player.indexOf('function pauseCurrent(){'),end=player.indexOf('function setCurrent(',start),block=player.slice(start,end);return start>=0&&end>start&&block.includes('pauseRequested=true')&&block.includes('audio.pause()')&&block.includes('standby.pause()')&&block.includes("shell.classList.remove('is-playing')")&&block.includes("play.textContent='▶'")&&block.includes("setNativeState('paused')")&&block.includes("navigator.mediaSession.playbackState='paused'")&&!block.includes('pauseRequested=!audio.paused')})()],
   ['Android notification exposes Play, pause, previous and next actions', player.includes("['play',()=>playCurrent()]")&&player.includes("['pause',()=>pauseCurrent()]")&&player.includes("['previoustrack',()=>step(-1)]")&&player.includes("['nexttrack',()=>step(1)]")&&player.includes('MediaSession.setActionHandler')],
-  ['Android notification artwork uses the official Capital do Trem app icon', player.includes("new URL('./assets/pwa-icon-512.png',location.href).href")&&player.includes("src:'./assets/pwa-icon-512.png'")&&player.includes("album:'Capital do Trem'")]
+  ['Android notification artwork uses the official HTTPS Capital do Trem app icon', player.includes('NATIVE_ARTWORK_URL')&&player.includes('https://raw.githubusercontent.com/paixaobruno013-web/capital-do-trem/main/assets/pwa-icon-512.png')&&player.includes("album:'Capital do Trem'")],
+  ['Android notification actions are registered reliably before playback', player.includes('nativeHandlersPromise=Promise.all(actions.map')&&player.includes('if(nativeMediaSession)await configureNativeMediaSession()')]
 );
 
 for (const [name, ok] of checks) console.log((ok ? 'OK  ' : 'FAIL') + ' ' + name);
