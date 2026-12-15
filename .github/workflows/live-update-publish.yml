@@ -113,6 +113,8 @@ jobs:
           git add capital-music-player.bundle.js
           if ! git diff --cached --quiet; then
             git commit -m "build: disponibilizar player musical para PWA [skip ci]"
+            git fetch origin main
+            git rebase origin/main
             git push origin HEAD:main
           else
             echo "Player público já está atualizado."
