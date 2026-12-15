@@ -63,6 +63,10 @@ const checks = [
   ['all music runtime modules are copied into Android web bundle', build.includes("'capital-music-player.js'") && build.includes("'persistent-music-player.js'") && build.includes("'music-upload.js'") && build.includes("'music-playlists.js'")]
 ];
 
+checks.push(
+  ['failed song upload attempts to remove a partial Storage object before returning the error', (()=>{const start=auth.indexOf('export async function uploadMySong('),end=auth.indexOf('export async function getMySongs(',start),block=auth.slice(start,end);return start>=0&&end>start&&block.includes('catch (uploadError)')&&block.includes("remove([path])")&&block.includes('throw uploadError;')})()]
+);
+
 for (const [name, ok] of checks) console.log((ok ? 'OK  ' : 'FAIL') + ' ' + name);
 const failed = checks.filter(([, ok]) => !ok);
 if (failed.length) {
