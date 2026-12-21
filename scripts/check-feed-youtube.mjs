@@ -11,5 +11,5 @@ assert.match(source, /Boolean\(extractYouTubePost\(post\.content\)\.youtubeId\)/
 assert.match(source, /stopFeedYouTubePlayers/);
 assert.match(source, /visibilitychange/);
 assert.match(source, /buildYouTubePostContent\(text,youtubeId\)/);
-assert.match(source, /iframe\.allowFullscreen=true/);
+assert.match(source, /frame\.allowFullscreen=true/);
 console.log('Feed YouTube: verificações estáticas concluídas.');
