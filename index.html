@@ -1164,6 +1164,9 @@ body.light #musicas,body.light #pesquisa,body.light #musicas::before,body.light 
 <div class="home-feed-expanded-head"><strong>Criar publicação</strong><button id="home-feed-collapse" type="button" class="home-feed-collapse">Fechar ×</button></div>
 <label class="sr-only" for="home-feed-text">No que você está pensando?</label>
 <textarea id="home-feed-text" maxlength="1500" rows="3" placeholder="No que você está pensando?"></textarea>
+<label for="home-feed-youtube-link">🎬 Link de música ou videoclipe do YouTube</label>
+<input id="home-feed-youtube-link" type="url" inputmode="url" autocomplete="url" maxlength="500" placeholder="Cole aqui o link do YouTube">
+<small class="muted">O vídeo abre dentro do Feed quando a pessoa tocar em reproduzir. O YouTube não permite reprodução em segundo plano pelo player incorporado.</small>
 <div class="home-feed-editor-tools" aria-label="Ferramentas da publicação">
 <button id="home-feed-music-toggle" type="button" class="home-feed-tool-button">♫ Música</button>
 <button id="home-feed-edit-toggle" type="button" class="home-feed-tool-button" disabled>✦ Editar</button>
