@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+const source = await readFile(new URL('../home-feed.js', import.meta.url), 'utf8');
+const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+assert.match(html, /id="home-feed-youtube-link"/);
+assert.match(source, /function parseYouTubeVideoId/);
+assert.match(source, /\['youtube\.com','m\.youtube\.com','youtube-nocookie\.com'\]/);
+assert.match(source, /youtube-nocookie\.com\/embed\//);
+assert.match(source, /function extractYouTubePost/);
+assert.match(source, /Boolean\(extractYouTubePost\(post\.content\)\.youtubeId\)/);
+assert.match(source, /stopFeedYouTubePlayers/);
+assert.match(source, /visibilitychange/);
+assert.match(source, /buildYouTubePostContent\(text,youtubeId\)/);
+assert.match(source, /iframe\.allowFullscreen=true/);
+console.log('Feed YouTube: verificações estáticas concluídas.');
