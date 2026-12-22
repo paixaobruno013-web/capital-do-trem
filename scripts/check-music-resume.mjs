@@ -8,7 +8,8 @@ const checks=[
  ['Restaura a posição somente após confirmar os metadados do áudio',player.includes('async function applyPendingRestorePosition()')&&player.includes("audio.addEventListener('loadedmetadata',ready")&&player.includes('audio.currentTime=Math.min(target')],
  ['Não inicia áudio automaticamente durante a restauração',player.includes('setCurrent(song,{autoplay:false})')&&player.includes('restoringPlayerState=true')],
  ['Mostra o painel recuperado e mantém o botão de reprodução',player.includes("root.classList.add('ct-player-ready')")&&player.includes("status.textContent='Última música recuperada • toque em reproduzir para continuar.'")],
- ['Trocar de faixa ou buscar outra posição atualiza o estado salvo',player.includes('pendingRestorePosition=0;pendingRestoreDuration=0;lastRecordedSongId=null;audio.dataset.currentSongId=songId')&&player.includes('persistPlayerState(true);prepareStandby()')]
+ ['Trocar de faixa ou buscar outra posição atualiza o estado salvo',player.includes('pendingRestorePosition=0;pendingRestoreDuration=0;lastRecordedSongId=null;audio.dataset.currentSongId=songId')&&player.includes('persistPlayerState(true);prepareStandby()')],
+ ['Uma escolha manual impede que uma restauração atrasada troque a faixa atual',player.includes('if(!restoringPlayerState)restoredPlayerState=true;')]
 ];
 for(const [ok,label] of checks){console.log((ok?'OK  ':'ERRO ')+label);if(!ok)process.exitCode=1;}
 if(process.exitCode)process.exit(process.exitCode);
