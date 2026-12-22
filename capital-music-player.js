@@ -227,6 +227,7 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
    if(autoplay&&audio.paused)return playCurrent();
    prepareStandby();return;
   }
+  if(!restoringPlayerState)restoredPlayerState=true;
   pendingRestorePosition=0;pendingRestoreDuration=0;lastRecordedSongId=null;audio.dataset.currentSongId=songId;audio.dataset.currentSongUrl=url;
   audio.pause();try{audio.currentTime=0}catch{}pendingAudioUrl=url;audio.removeAttribute('src');delete audio.dataset.loadedUrl;audio.load();title.textContent=song.title||'Faixa sem título';artist.textContent=song.artist_name||'Artista da comunidade';producer.textContent=song.producer_name?'Produção: '+song.producer_name:'';producer.hidden=!song.producer_name;
   artTitle.textContent=song.title||'FAIXA MUSICAL';artArtist.textContent=(song.artist_name||'ARTISTA DA COMUNIDADE').toUpperCase();
