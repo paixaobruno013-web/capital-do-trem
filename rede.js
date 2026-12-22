@@ -9,7 +9,7 @@ $('music-catalog-back')?.addEventListener('click',()=>setMusicFocusMode(false));
 let me=null,profile=null,currentProfileUserId=null,allPosts=[],allMedia=[],allPeople=[],allSongs=[];
 // Evita refazer consultas pesadas ao tocar repetidamente nas mesmas abas.
 const SOCIAL_VIEW_CACHE_MS=20000;
-let feedLoadedAt=0,feedLoadPromise=null,mediaLoadedAt=0,mediaLoadPromise=null,currentTab=null;
+let feedLoadedAt=0,feedLoadPromise=null,mediaLoadedAt=0,mediaLoadPromise=null;
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const initials=value=>String(value||'Capital do Trem').trim().slice(0,2).toUpperCase();
 function avatarUrl(p){if(p?.avatar_type==='photo'&&p.avatar_url)return p.avatar_url;if(p?.avatar_type==='character'&&p.avatar_data){const d=p.avatar_data;return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="50" fill="#171717"/><circle cx="50" cy="40" r="23" fill="'+(d.skin||'#8d5524')+'"/><path d="M20 100 Q25 65 50 65 Q75 65 80 100" fill="'+(d.shirt||'#ed1c24')+'"/></svg>')}return '';}
@@ -114,7 +114,7 @@ updatePostCaptionCount();
 
 async function resolveMediaUrls(items){const groups=new Map();for(const item of items||[]){const bucketId=item.bucket_id||'capital-do-trem-social';const list=groups.get(bucketId)||[];list.push(item);groups.set(bucketId,list)}const urls=new Map();await Promise.all([...groups].map(async([bucketId,rows])=>{const {data,error}=await supabase.storage.from(bucketId).createSignedUrls(rows.map(row=>row.storage_path),60*60);if(error)throw error;for(const entry of data||[])if(entry.path&&entry.signedUrl)urls.set(bucketId+':'+entry.path,entry.signedUrl)}));return urls}
 function closeProfileEditor(){const editor=$('profile-edit');if(editor){editor.hidden=true;editor.setAttribute('hidden','');}const menu=$('profile-settings-menu');if(menu){menu.open=false;menu.removeAttribute('open')}}
-function switchTab(tab){if(currentTab===tab)return;currentTab=tab;if(tab!=='perfil')closeProfileEditor();document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===tab));if(tab==='feed')loadFeed();if(tab==='midias')renderMedia();if(tab==='buscar')renderPeople(allPeople)}
+function switchTab(tab){if(tab!=='perfil')closeProfileEditor();document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===tab));if(tab==='feed')loadFeed();if(tab==='midias')renderMedia();if(tab==='buscar')renderPeople(allPeople)}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 let profileImageViewer=null;
 function openProfileImage(src,alt){
