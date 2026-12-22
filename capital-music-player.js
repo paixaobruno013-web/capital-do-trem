@@ -169,20 +169,20 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
   try{localStorage.setItem(PLAYER_STATE_KEY,JSON.stringify(state));lastPlayerStateWriteAt=now;}catch{}
  }
  function restoreSavedPlayerState(){
-  if(restoredPlayerState)return;
-  restoredPlayerState=true;
-  const saved=readSavedPlayerState();if(!saved)return;
+  if(restoredPlayerState||!catalog.length)return;
+  const saved=readSavedPlayerState();if(!saved){restoredPlayerState=true;return;}
   const song=catalog.find(item=>String(item.id)===String(saved.songId));if(!song)return;
+  restoredPlayerState=true;
   const restoredQueue=Array.isArray(saved.queueIds)?saved.queueIds.map(id=>catalog.find(item=>String(item.id)===String(id))).filter(Boolean):[];
   if(restoredQueue.some(item=>String(item.id)===String(song.id))){
    queue=restoredQueue;index=restoredQueue.findIndex(item=>String(item.id)===String(song.id));queueIsCatalog=saved.queueIsCatalog!==false;
   }else if(saved.queueIsCatalog!==false){
    queue=catalog.slice();index=queue.findIndex(item=>String(item.id)===String(song.id));queueIsCatalog=true;
   }else{queue=[song];index=0;queueIsCatalog=false;}
-  pendingRestorePosition=Math.max(0,Number(saved.position)||0);
-  pendingRestoreDuration=Math.max(0,Number(saved.duration)||0);
   restoringPlayerState=true;
   try{setCurrent(song,{autoplay:false});}finally{restoringPlayerState=false;}
+  pendingRestorePosition=Math.max(0,Number(saved.position)||0);
+  pendingRestoreDuration=Math.max(0,Number(saved.duration)||0);
   if(pendingRestoreDuration>0){
    duration.textContent=formatTime(pendingRestoreDuration);
    elapsed.textContent=formatTime(pendingRestorePosition);
@@ -250,7 +250,7 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
   if(queue.length<2)return;
   cancelTransition();index=(index+amount+queue.length)%queue.length;setCurrent(current(),{autoplay:true});
  }
- play.addEventListener('click',()=>{if(audio.paused){playCurrent().then(()=>{if(transition&&standby.paused)standby.play().catch(()=>{});}).catch(()=>{status.textContent='Não foi possível iniciar a reprodução. Tente novamente.'})}else{pauseCurrent()}});
+ play.addEventListener('click',()=>{if(audio.paused){playCurrent().then(()=>{if(transition&&standby.paused)standby.play().catch(()=>{});}).catch(error=>{status.textContent=error?.message||'Não foi possível iniciar a reprodução. Tente novamente.'})}else{pauseCurrent()}});
  previous.addEventListener('click',()=>step(-1));
  next.addEventListener('click',()=>step(1));
  mute.addEventListener('click',()=>{isMuted=!isMuted;audio.muted=isMuted;standby.muted=isMuted;mute.textContent=isMuted?'🔇':'🔊';mute.setAttribute('aria-label',isMuted?'Ativar som':'Silenciar')});
