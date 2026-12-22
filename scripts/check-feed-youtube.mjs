@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 const source = await readFile(new URL('../home-feed.js', import.meta.url), 'utf8');
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+const socialFeed = await readFile(new URL('../rede.js', import.meta.url), 'utf8');
 assert.match(html, /id="home-feed-youtube-link"/);
 assert.match(source, /function parseYouTubeVideoId/);
 assert.match(source, /\['youtube\.com','m\.youtube\.com','youtube-nocookie\.com'\]/);
