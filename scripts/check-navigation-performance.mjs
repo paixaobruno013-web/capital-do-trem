@@ -13,7 +13,7 @@ const checks=[
  [!index.includes('}'+String.fromCharCode(92)+'nnav#nav')&&!index.includes('}'+String.fromCharCode(92)+'n.intro-smoke'),'Não deixa escapes de quebra de linha inválidos nas regras CSS da navegação e abertura'],
  [index.includes('nav#nav{position:fixed;z-index:500;left:0;right:0;bottom:0'),'Mantém a barra principal fixa na parte inferior no celular'],
  [rede.includes('const SOCIAL_VIEW_CACHE_MS=20000')&&rede.includes('if(feedLoadPromise)return feedLoadPromise')&&rede.includes('if(mediaLoadPromise)return mediaLoadPromise'),'Evita consultas duplicadas ao carregar Feed e Mídias'],
- [rede.includes('if(currentTab===tab)return;')&&rede.includes('if(!force&&feedLoadedAt&&Date.now()-feedLoadedAt<SOCIAL_VIEW_CACHE_MS)return;')&&rede.includes('if(!force&&mediaLoadedAt&&Date.now()-mediaLoadedAt<SOCIAL_VIEW_CACHE_MS)return;'),'Não recarrega uma área já aberta enquanto o cache estiver válido'],
+ [rede.includes('if(!force&&feedLoadedAt&&Date.now()-feedLoadedAt<SOCIAL_VIEW_CACHE_MS)return;')&&rede.includes('if(!force&&mediaLoadedAt&&Date.now()-mediaLoadedAt<SOCIAL_VIEW_CACHE_MS)return;'),'Reaproveita Feed e Mídias por 20 segundos sem bloquear novas tentativas após falha'],
  [rede.includes('feedLoadedAt=0;mediaLoadedAt=0;await loadFeed(true)')&&rede.includes('await api.deleteMyPost(post.id);feedLoadedAt=0;mediaLoadedAt=0;'),'Atualiza o Feed após publicar ou excluir sem deixar dados antigos'],
  [/const CACHE='capital-do-trem-v(\d+)'/.test(sw)&&Number(sw.match(/const CACHE='capital-do-trem-v(\d+)'/)?.[1]||0)>=297,'Atualiza a versão do cache para evitar arquivos antigos após a atualização']
 ];
