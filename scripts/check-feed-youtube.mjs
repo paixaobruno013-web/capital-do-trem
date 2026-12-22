@@ -13,4 +13,8 @@ assert.match(source, /stopFeedYouTubePlayers/);
 assert.match(source, /visibilitychange/);
 assert.match(source, /buildYouTubePostContent\(text,youtubeId\)/);
 assert.match(source, /frame\.allowFullscreen=true/);
+assert.match(socialFeed, /function parseRedeYouTubePost/);
+assert.match(socialFeed, /youtube-nocookie\\.com\\/embed\\//);
+assert.match(socialFeed, /buildRedeYouTubePostContent/);
+assert.match(socialFeed, /stopRedeYouTubePlayers/);
 console.log('Feed YouTube: verificações estáticas concluídas.');
