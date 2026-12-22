@@ -84,6 +84,8 @@ jobs:
         run: |
           node --check scripts/check-post-social.mjs
           node scripts/check-post-social.mjs
+      - name: Verificar sintaxe da navegação e das áreas sociais
+        run: node --input-type=module --check < rede.js
       - name: Verificar rede social, perfis e mídias privadas
         run: node scripts/check-rede-social.mjs
       - name: Verificar bucket correto das mídias sociais
