@@ -244,6 +244,8 @@ jobs:
         run: node scripts/check-content-ui.mjs
       - name: Verificar música persistente e controles de mídia
         run: node scripts/check-background-music.mjs
+      - name: Verificar retomada da última música e posição salva
+        run: node scripts/check-music-resume.mjs
 
       - name: Check screen organization
         run: node scripts/check-screen-organization.mjs
