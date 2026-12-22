@@ -190,31 +190,21 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
   }
   root.classList.add('ct-player-ready');
   document.body.classList.add('ct-has-floating-player');
-  status.textContent='Última música recuperada • toque em reproduzir para continuar.';
+  status.textContent='Última música recuperada • preparando o ponto salvo.';
+  if(pendingRestorePosition>0){audio.preload='metadata';ensureAudioSource();}
  }
- async function applyPendingRestorePosition(){
-  if(pendingRestorePosition<=0)return;
-  const target=pendingRestorePosition;
-  if(audio.readyState<1){
-   await new Promise((resolve,reject)=>{
-    let settled=false;
-    const finish=(error)=>{if(settled)return;settled=true;window.clearTimeout(timer);audio.removeEventListener('loadedmetadata',ready);audio.removeEventListener('error',failed);error?reject(error):resolve();};
-    const ready=()=>finish();
-    const failed=()=>finish(new Error('Não foi possível recuperar a posição desta música. Confira a conexão e tente novamente.'));
-    const timer=window.setTimeout(()=>finish(new Error('A música demorou para carregar. Sua posição foi preservada; tente reproduzir novamente.')),8000);
-    audio.addEventListener('loadedmetadata',ready,{once:true});
-    audio.addEventListener('error',failed,{once:true});
-   });
-  }
-  if(!Number.isFinite(audio.duration)||audio.duration<=0)throw new Error('Não foi possível confirmar a duração da faixa para retomar do ponto salvo.');
-  audio.currentTime=Math.min(target,Math.max(0,audio.duration-0.25));
+ function applyPendingRestorePosition(){
+  if(pendingRestorePosition<=0)return true;
+  if(audio.readyState<1||!Number.isFinite(audio.duration)||audio.duration<=0)return false;
+  audio.currentTime=Math.min(pendingRestorePosition,Math.max(0,audio.duration-0.25));
   pendingRestorePosition=0;pendingRestoreDuration=audio.duration;
   range.value=String(Math.round(audio.currentTime/audio.duration*1000));
   elapsed.textContent=formatTime(audio.currentTime);duration.textContent=formatTime(audio.duration);
   persistPlayerState(true);
+  return true;
  }
  function ensureAudioSource(){const url=safeAudioUrl(pendingAudioUrl||current()?.audio_url);if(!url)return false;if(audio.dataset.loadedUrl!==url){audio.src=url;audio.dataset.loadedUrl=url;audio.load()}return true}
- async function playCurrent(){if(!current()){status.textContent='Escolha uma música no catálogo ou uma playlist.';return}pauseRequested=false;if(!ensureAudioSource()){status.textContent='O áudio desta faixa está indisponível.';return}await applyPendingRestorePosition();if(nativeMediaSession)configureNativeMediaSession();await audio.play();setNativeState('playing');if(transition&&standby.paused)await standby.play().catch(()=>{transition=null;transitionFailed=true;});}
+ async function playCurrent(){if(!current()){status.textContent='Escolha uma música no catálogo ou uma playlist.';return}pauseRequested=false;if(!ensureAudioSource()){status.textContent='O áudio desta faixa está indisponível.';return}if(!applyPendingRestorePosition()){status.textContent='Preparando a retomada da música… aguarde carregar e toque em reproduzir novamente.';return}if(nativeMediaSession)configureNativeMediaSession();await audio.play();setNativeState('playing');if(transition&&standby.paused)await standby.play().catch(()=>{transition=null;transitionFailed=true;});}
  function pauseCurrent(){pauseRequested=true;audio.pause();standby.pause();shell.classList.remove('is-playing');play.textContent='▶';play.setAttribute('aria-label','Reproduzir');setNativeState('paused');if('mediaSession'in navigator){try{navigator.mediaSession.playbackState='paused'}catch{}}}
  function setCurrent(song,{autoplay=false}={}){
   if(!song){if(!restoringPlayerState)clearSavedPlayerState();pendingRestorePosition=0;pendingRestoreDuration=0;cancelTransition();standby.removeAttribute('src');lastRecordedSongId=null;delete audio.dataset.currentSongId;delete audio.dataset.currentSongUrl;audio.pause();pendingAudioUrl='';audio.removeAttribute('src');delete audio.dataset.loadedUrl;audio.load();title.textContent='Escolha uma música';artist.textContent='Artista da comunidade';producer.hidden=true;range.value='0';elapsed.textContent='0:00';duration.textContent='0:00';play.textContent='▶';status.textContent='Nenhuma faixa disponível nesta seleção.';return}
@@ -229,7 +219,7 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
   }
   if(!restoringPlayerState)restoredPlayerState=true;
   pendingRestorePosition=0;pendingRestoreDuration=0;lastRecordedSongId=null;audio.dataset.currentSongId=songId;audio.dataset.currentSongUrl=url;
-  audio.pause();try{audio.currentTime=0}catch{}pendingAudioUrl=url;audio.removeAttribute('src');delete audio.dataset.loadedUrl;audio.load();title.textContent=song.title||'Faixa sem título';artist.textContent=song.artist_name||'Artista da comunidade';producer.textContent=song.producer_name?'Produção: '+song.producer_name:'';producer.hidden=!song.producer_name;
+  audio.preload='none';audio.pause();try{audio.currentTime=0}catch{}pendingAudioUrl=url;audio.removeAttribute('src');delete audio.dataset.loadedUrl;audio.load();title.textContent=song.title||'Faixa sem título';artist.textContent=song.artist_name||'Artista da comunidade';producer.textContent=song.producer_name?'Produção: '+song.producer_name:'';producer.hidden=!song.producer_name;
   artTitle.textContent=song.title||'FAIXA MUSICAL';artArtist.textContent=(song.artist_name||'ARTISTA DA COMUNIDADE').toUpperCase();
   if(catalogSelect&&song.id)catalogSelect.value=song.id;
   art.dataset.songId=song.id||'';const trackHue=String((String(song.id||song.title||'trem').split('').reduce((n,ch)=>n+ch.charCodeAt(0),0)*7)%360);art.style.setProperty('--art-hue',trackHue);artWrap.style.setProperty('--art-hue',trackHue);
@@ -297,7 +287,7 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
     :'Não foi possível carregar esta música. Tente novamente; se persistir, confira o arquivo original.';
  });
  for(const deck of [audio,standby])deck.addEventListener('timeupdate',event=>{if(event.currentTarget!==audio)return;if(Number.isFinite(audio.duration)&&audio.duration>0){if((queue.length>1||(queueIsCatalog&&catalog.length>1))&&!transition&&audio.duration-audio.currentTime<=CROSSFADE_SECONDS)beginTransition();if(transition&&transitionFailed){cancelTransition();audio.volume=1;}if(transition?.armed){const progress=Math.min(1,Math.max(0,(audio.currentTime-transition.start)/transition.length));audio.volume=isMuted?0:1-progress;standby.volume=isMuted?0:progress;if(progress>=1&&incomingHasAdvanced()){promoteStandby();return;}}range.value=String(Math.round(audio.currentTime/audio.duration*1000));elapsed.textContent=formatTime(audio.currentTime);duration.textContent=formatTime(audio.duration);persistPlayerState();updateMediaPosition()}});
- for(const deck of [audio,standby])deck.addEventListener('loadedmetadata',event=>{if(event.currentTarget===audio){duration.textContent=formatTime(audio.duration);prepareStandby();}});
+ for(const deck of [audio,standby])deck.addEventListener('loadedmetadata',event=>{if(event.currentTarget===audio){duration.textContent=formatTime(audio.duration);if(pendingRestorePosition>0&&applyPendingRestorePosition())status.textContent='Faixa pronta • toque em reproduzir para continuar.';prepareStandby();}});
  range.addEventListener('input',()=>{if(Number.isFinite(audio.duration)&&audio.duration>0){cancelTransition();audio.volume=1;audio.currentTime=(Number(range.value)/1000)*audio.duration;pendingRestorePosition=0;pendingRestoreDuration=audio.duration;persistPlayerState(true);prepareStandby()}});
  window.addEventListener('capital:play-song',event=>{if(event.detail?.song)playSong(event.detail.song)});
  function setCatalog(items){
