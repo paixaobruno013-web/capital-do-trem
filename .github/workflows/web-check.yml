@@ -64,6 +64,7 @@ jobs:
         run: |
           node --check home-feed.js
           node scripts/check-feed-composer.mjs
+          node scripts/check-feed-youtube.mjs
       - name: Verificar capas pessoais de perfil, início e músicas
         run: node scripts/check-personal-area-covers.mjs
       - name: Verificar sintaxe do módulo Supabase
