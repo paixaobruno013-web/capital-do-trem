@@ -1070,11 +1070,15 @@ export async function saveMyBasicProfile(profile) {
 
 export async function getPublicProfiles() {
   const supabase = initSupabase();
-  const { data, error } = await supabase.from('profiles')
+  // A administração pode consultar todos os perfis para suporte e moderação.
+  // Para qualquer outra conta, a consulta continua restrita aos perfis públicos.
+  const isAdmin = await isCurrentUserAdmin();
+  let query = supabase.from('profiles')
     .select('user_id, display_name, username, account_type, bio, city, avatar_type, avatar_url, avatar_data')
-    .eq('is_public', true)
     .order('display_name', { ascending: true })
     .limit(100);
+  if (!isAdmin) query = query.eq('is_public', true);
+  const { data, error } = await query;
   if (error) throw error;
   return data || [];
 }
