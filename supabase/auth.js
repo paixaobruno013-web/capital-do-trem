@@ -1070,9 +1070,10 @@ export async function saveMyBasicProfile(profile) {
 
 export async function getPublicProfiles() {
   const supabase = initSupabase();
+  // A política RLS devolve perfis públicos para usuários comuns e todos os
+  // perfis para a administração, sem uma consulta extra de verificação.
   const { data, error } = await supabase.from('profiles')
     .select('user_id, display_name, username, account_type, bio, city, avatar_type, avatar_url, avatar_data')
-    .eq('is_public', true)
     .order('display_name', { ascending: true })
     .limit(100);
   if (error) throw error;

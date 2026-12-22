@@ -84,6 +84,8 @@ jobs:
         run: |
           node --check scripts/check-post-social.mjs
           node scripts/check-post-social.mjs
+      - name: Verificar sintaxe da navegação e das áreas sociais
+        run: node --input-type=module --check < rede.js
       - name: Verificar rede social, perfis e mídias privadas
         run: node scripts/check-rede-social.mjs
       - name: Verificar bucket correto das mídias sociais
@@ -202,6 +204,8 @@ jobs:
           grep -q 'subscribePrivateMessages' mensagens.html
           grep -q 'author_avatar_type' bate-papo.html
           echo "Políticas de perfil, configurações e avatar sincronizado verificadas."
+      - name: Verificar diretório administrativo de perfis e privacidade
+        run: node scripts/check-admin-profile-directory.mjs
       - name: Verificar selo de artista e privacidade de amizades
         run: node scripts/check-artist-verification.mjs
       - name: Verificar monitoramento local de falhas

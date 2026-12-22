@@ -274,6 +274,13 @@ create policy "profiles_read_public" on public.profiles
   for select to anon, authenticated
   using (is_public = true or user_id = (select auth.uid()));
 
+-- A administração pode consultar todos os perfis para suporte e moderação.
+-- Esta política não altera a visibilidade pública para os demais usuários.
+drop policy if exists "profiles_read_admin" on public.profiles;
+create policy "profiles_read_admin" on public.profiles
+  for select to authenticated
+  using ((select private.is_admin()));
+
 drop policy if exists "profile_insert_own" on public.profiles;
 create policy "profile_insert_own" on public.profiles
   for insert to authenticated
