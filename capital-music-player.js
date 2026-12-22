@@ -228,7 +228,7 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
    prepareStandby();return;
   }
   pendingRestorePosition=0;pendingRestoreDuration=0;lastRecordedSongId=null;audio.dataset.currentSongId=songId;audio.dataset.currentSongUrl=url;
-  audio.pause();pendingAudioUrl=url;audio.removeAttribute('src');delete audio.dataset.loadedUrl;audio.load();title.textContent=song.title||'Faixa sem título';artist.textContent=song.artist_name||'Artista da comunidade';producer.textContent=song.producer_name?'Produção: '+song.producer_name:'';producer.hidden=!song.producer_name;
+  audio.pause();try{audio.currentTime=0}catch{}pendingAudioUrl=url;audio.removeAttribute('src');delete audio.dataset.loadedUrl;audio.load();title.textContent=song.title||'Faixa sem título';artist.textContent=song.artist_name||'Artista da comunidade';producer.textContent=song.producer_name?'Produção: '+song.producer_name:'';producer.hidden=!song.producer_name;
   artTitle.textContent=song.title||'FAIXA MUSICAL';artArtist.textContent=(song.artist_name||'ARTISTA DA COMUNIDADE').toUpperCase();
   if(catalogSelect&&song.id)catalogSelect.value=song.id;
   art.dataset.songId=song.id||'';const trackHue=String((String(song.id||song.title||'trem').split('').reduce((n,ch)=>n+ch.charCodeAt(0),0)*7)%360);art.style.setProperty('--art-hue',trackHue);artWrap.style.setProperty('--art-hue',trackHue);
