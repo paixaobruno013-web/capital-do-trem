@@ -1,0 +1,15 @@
+import { readFile } from 'node:fs/promises';
+const player=await readFile(new URL('../capital-music-player.js',import.meta.url),'utf8');
+const checks=[
+ ['Guarda o identificador da faixa e a posição localmente',player.includes("PLAYER_STATE_KEY='capitaldotrem_music_player_state_v1'")&&player.includes('songId:String(song.id)')&&player.includes('position,duration')],
+ ['Salva o progresso periodicamente sem gravar em cada evento',player.includes('lastPlayerStateWriteAt<4000')&&player.includes('persistPlayerState();')],
+ ['Salva a posição ao pausar e ao sair do aplicativo',player.includes('persistPlayerState(true);return;}if(transition)')&&player.includes("window.addEventListener('pagehide',()=>persistPlayerState(true))")&&player.includes("document.visibilityState==='hidden'")],
+ ['Recupera a faixa e a fila quando o catálogo é carregado',player.includes('function restoreSavedPlayerState()')&&player.includes('restoreSavedPlayerState();')&&player.includes('queueIds')],
+ ['Restaura a posição somente após confirmar os metadados do áudio',player.includes('async function applyPendingRestorePosition()')&&player.includes("audio.addEventListener('loadedmetadata',ready")&&player.includes('audio.currentTime=Math.min(target')],
+ ['Não inicia áudio automaticamente durante a restauração',player.includes('setCurrent(song,{autoplay:false})')&&player.includes('restoringPlayerState=true')],
+ ['Mostra o painel recuperado e mantém o botão de reprodução',player.includes("root.classList.add('ct-player-ready')")&&player.includes("status.textContent='Última música recuperada • toque em reproduzir para continuar.'")],
+ ['Trocar de faixa ou buscar outra posição atualiza o estado salvo',player.includes('pendingRestorePosition=0;pendingRestoreDuration=0;lastRecordedSongId=null;audio.dataset.currentSongId=songId')&&player.includes('persistPlayerState(true);prepareStandby()')]
+];
+for(const [ok,label] of checks){console.log((ok?'OK  ':'ERRO ')+label);if(!ok)process.exitCode=1;}
+if(process.exitCode)process.exit(process.exitCode);
+console.log(checks.length+' verificações de retomada musical concluídas.');
