@@ -735,7 +735,7 @@ function createCapitalMusicPlayer(rootId, { showPlaylists = false, onPlay = null
   shell.append(progressWrap, controls, status, audio, standby);
   root.append(shell);
   let catalog = [], queue = [], index = 0, playlists = [], lastRecordedSongId = null, pendingAudioUrl = "", transition = null, isMuted = false, transitionFailed = false, queueIsCatalog = true, pauseRequested = false;
-  const CROSSFADE_SECONDS = 7;
+  const CROSSFADE_SECONDS = 9;
   const MIN_INCOMING_PLAYHEAD_SECONDS = 0.15;
   function cancelTransition() {
     transition = null;
