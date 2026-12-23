@@ -24,7 +24,8 @@ const checks = [
   ['next and previous controls move between catalog tracks even if a stale one-item queue remains', player.includes('if(queue.length<2&&queueIsCatalog&&catalog.length>1)') && player.includes('previous.addEventListener(\'click\',()=>step(-1))') && player.includes('next.addEventListener(\'click\',()=>step(1))')],
 
   ['player uses two independent audio decks for real overlap', player.includes('let standby=document.createElement(\'audio\')') && player.includes('shell.append(progressWrap,controls,status,audio,standby)')],
-  ['crossfade duration is configured to exactly seven seconds', player.includes('const CROSSFADE_SECONDS=7') && player.includes('audio.duration-audio.currentTime<=CROSSFADE_SECONDS')],
+  ['crossfade duration is configured to exactly nine seconds', player.includes('const CROSSFADE_SECONDS=9') && player.includes('audio.duration-audio.currentTime<=CROSSFADE_SECONDS')],
+  ['the three requested tracks are kept at the end of the published catalog in the agreed order', auth.includes("['MC Cemir Ar', 'Cadeia']") && auth.includes("['MCs Junior e Luciano', 'Sou do Buraco Sangue Bom']") && auth.includes("['MC Preto', 'Meu Morro']") && auth.includes('items.sort((a, b) =>')],
   ['seven-second transition restores the full catalog queue before preparing the next track', player.includes('function beginTransition(){') && player.includes('if(queue.length<2&&queueIsCatalog&&catalog.length>1)') && player.includes('prepareStandby()')],
   ['next track is preloaded before the transition', player.includes('function prepareStandby()') && player.includes('standby.load()') && player.includes('prepareStandby();')],
   ['crossfade changes both deck volumes progressively', player.includes('audio.volume=isMuted?0:1-progress') && player.includes('standby.volume=isMuted?0:progress')],
