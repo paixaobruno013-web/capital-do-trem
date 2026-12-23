@@ -893,6 +893,25 @@ export async function getPublishedSongs() {
     if (page.length < pageSize) break;
   }
   if (!items.length) return [];
+  // Mantém estas três faixas como encerramento fixo do catálogo público,
+  // sem alterar a ordem relativa das demais músicas.
+  const finalCatalogTracks = [
+    ['MC Cemir Ar', 'Cadeia'],
+    ['MCs Junior e Luciano', 'Sou do Buraco Sangue Bom'],
+    ['MC Preto', 'Meu Morro']
+  ];
+  const finalCatalogRank = song => finalCatalogTracks.findIndex(([artist, title]) =>
+    String(song.artist_name || '').trim().toLocaleLowerCase('pt-BR') === artist.toLocaleLowerCase('pt-BR') &&
+    String(song.title || '').trim().toLocaleLowerCase('pt-BR') === title.toLocaleLowerCase('pt-BR')
+  );
+  items.sort((a, b) => {
+    const rankA = finalCatalogRank(a);
+    const rankB = finalCatalogRank(b);
+    if (rankA < 0 && rankB < 0) return 0;
+    if (rankA < 0) return -1;
+    if (rankB < 0) return 1;
+    return rankA - rankB;
+  });
   const available = [];
   // A listagem pública não pode desaparecer se a assinatura em lote falhar.
   // Uma única consulta em lote para links de áudio. Nunca faça 70 requisições

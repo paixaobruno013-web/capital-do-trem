@@ -37,7 +37,7 @@ export function createCapitalMusicPlayer(rootId,{showPlaylists=false,onPlay=null
  let audio=document.createElement('audio');audio.preload='none';audio.hidden=true;let standby=document.createElement('audio');standby.preload='metadata';standby.hidden=true;standby.volume=0;
  shell.append(progressWrap,controls,status,audio,standby);root.append(shell);
  let catalog=[],queue=[],index=0,playlists=[],lastRecordedSongId=null,pendingAudioUrl='',transition=null,isMuted=false,transitionFailed=false,queueIsCatalog=true,pauseRequested=false,pendingRestorePosition=0,pendingRestoreDuration=0,restoredPlayerState=false,restoringPlayerState=false,lastPlayerStateWriteAt=0;
- const CROSSFADE_SECONDS=7;
+ const CROSSFADE_SECONDS=9;
  const MIN_INCOMING_PLAYHEAD_SECONDS=0.15;
  function cancelTransition(){transition=null;transitionFailed=false;audio.volume=1;standby.pause();standby.volume=0;standby.removeAttribute('src');delete standby.dataset.loadedUrl;standby.load();}
  function prepareStandby(){if(queue.length<2||!current())return false;const nextSong=queue[(index+1)%queue.length];const url=safeAudioUrl(nextSong?.audio_url);if(!url)return false;if(standby.dataset.loadedUrl!==url){standby.pause();standby.src=url;standby.dataset.loadedUrl=url;standby.dataset.songId=String(nextSong.id??'');standby.load();}return true;}
