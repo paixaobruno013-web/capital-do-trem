@@ -249,18 +249,22 @@ export async function signInAccount({ email, password }) {
 export async function signInWithGoogleAccount({ redirectTo = 'https://paixaobruno013-web.github.io/capital-do-trem/conta.html' } = {}) {
   const supabase = initSupabase();
   const native = Capacitor.getPlatform() === 'android';
+  // Controla o redirecionamento explicitamente: no Safari/iOS, depender do
+  // redirecionamento automático do SDK pode deixar o botão aparentemente inerte.
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: {
       redirectTo: native ? NATIVE_OAUTH_REDIRECT : redirectTo,
-      skipBrowserRedirect: native,
+      skipBrowserRedirect: true,
       queryParams: { prompt: 'select_account' }
     }
   });
   if (error) throw error;
+  if (!data?.url) throw new Error('O Google não forneceu o endereço de autenticação.');
   if (native) {
-    if (!data?.url) throw new Error('O Google não forneceu o endereço de autenticação.');
     await Browser.open({ url: data.url });
+  } else {
+    window.location.assign(data.url);
   }
   return data;
 }
