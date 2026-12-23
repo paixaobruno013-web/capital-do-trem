@@ -10,7 +10,7 @@ for (const file of files) {
   const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
   for (let index = 0; index < scripts.length; index += 1) {
     const [, attributes, source] = scripts[index];
-    // Import maps are JSON metadata, not executable JavaScript modules.\n    if (/\\btype\\s*=\\s*[\"']importmap[\"']/i.test(attributes)) continue;\n    if (/\\bsrc\\s*=/.test(attributes) || !source.trim()) continue;
+    if (/\btype\s*=\s*["']importmap["']/i.test(attributes)) continue;
     const result = spawnSync(process.execPath, ['--check', '--input-type=module'], {
       input: source,
       encoding: 'utf8'
