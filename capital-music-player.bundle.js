@@ -734,7 +734,7 @@ function createCapitalMusicPlayer(rootId, { showPlaylists = false, onPlay = null
   standby.volume = 0;
   shell.append(progressWrap, controls, status, audio, standby);
   root.append(shell);
-  let catalog = [], queue = [], index = 0, playlists = [], lastRecordedSongId = null, pendingAudioUrl = "", transition = null, isMuted = false, transitionFailed = false, queueIsCatalog = true, pauseRequested = false;
+  let catalog = [], queue = [], index = 0, playlists = [], lastRecordedSongId = null, pendingAudioUrl = "", transition = null, isMuted = false, transitionFailed = false, queueIsCatalog = true, pauseRequested = false, pendingRestorePosition = 0, pendingRestoreDuration = 0, restoredPlayerState = false, restoringPlayerState = false, lastPlayerStateWriteAt = 0;
   const CROSSFADE_SECONDS = 9;
   const MIN_INCOMING_PLAYHEAD_SECONDS = 0.15;
   function cancelTransition() {
@@ -908,6 +908,93 @@ function createCapitalMusicPlayer(rootId, { showPlaylists = false, onPlay = null
     return nativeHandlersPromise;
   }
   const current = () => queue[index] || null;
+  const PLAYER_STATE_KEY = "capitaldotrem_music_player_state_v1";
+  function readSavedPlayerState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PLAYER_STATE_KEY) || "null");
+      if (!saved || saved.version !== 1 || !saved.songId || Date.now() - Number(saved.updatedAt || 0) > 90 * 24 * 60 * 60 * 1e3) return null;
+      return saved;
+    } catch {
+      return null;
+    }
+  }
+  function clearSavedPlayerState() {
+    try {
+      localStorage.removeItem(PLAYER_STATE_KEY);
+    } catch {
+    }
+  }
+  function persistPlayerState(force = false) {
+    const song = current();
+    if (!song?.id) return;
+    const now = Date.now();
+    if (!force && now - lastPlayerStateWriteAt < 4e3) return;
+    const position = pendingRestorePosition > 0 ? pendingRestorePosition : Math.max(0, Number(audio.currentTime) || 0);
+    const savedDuration = Number(audio.duration) > 0 ? Number(audio.duration) : pendingRestoreDuration;
+    const state = { version: 1, songId: String(song.id), position, duration: savedDuration, queueIds: queue.map((item) => String(item.id)).filter(Boolean).slice(0, 300), queueIsCatalog, index, updatedAt: now };
+    try {
+      localStorage.setItem(PLAYER_STATE_KEY, JSON.stringify(state));
+      lastPlayerStateWriteAt = now;
+    } catch {
+    }
+  }
+  function restoreSavedPlayerState() {
+    if (restoredPlayerState || !catalog.length) return;
+    const saved = readSavedPlayerState();
+    if (!saved) {
+      restoredPlayerState = true;
+      return;
+    }
+    const song = catalog.find((item) => String(item.id) === String(saved.songId));
+    if (!song) return;
+    restoredPlayerState = true;
+    const restoredQueue = Array.isArray(saved.queueIds) ? saved.queueIds.map((id) => catalog.find((item) => String(item.id) === String(id))).filter(Boolean) : [];
+    if (restoredQueue.some((item) => String(item.id) === String(song.id))) {
+      queue = restoredQueue;
+      index = restoredQueue.findIndex((item) => String(item.id) === String(song.id));
+      queueIsCatalog = saved.queueIsCatalog !== false;
+    } else if (saved.queueIsCatalog !== false) {
+      queue = catalog.slice();
+      index = queue.findIndex((item) => String(item.id) === String(song.id));
+      queueIsCatalog = true;
+    } else {
+      queue = [song];
+      index = 0;
+      queueIsCatalog = false;
+    }
+    restoringPlayerState = true;
+    try {
+      setCurrent(song, { autoplay: false });
+    } finally {
+      restoringPlayerState = false;
+    }
+    pendingRestorePosition = Math.max(0, Number(saved.position) || 0);
+    pendingRestoreDuration = Math.max(0, Number(saved.duration) || 0);
+    if (pendingRestoreDuration > 0) {
+      duration.textContent = formatTime(pendingRestoreDuration);
+      elapsed.textContent = formatTime(pendingRestorePosition);
+      range.value = String(Math.round(Math.min(1, pendingRestorePosition / pendingRestoreDuration) * 1e3));
+    }
+    root.classList.add("ct-player-ready");
+    document.body.classList.add("ct-has-floating-player");
+    status.textContent = "\xDAltima m\xFAsica recuperada \u2022 preparando o ponto salvo.";
+    if (pendingRestorePosition > 0) {
+      audio.preload = "metadata";
+      ensureAudioSource();
+    }
+  }
+  function applyPendingRestorePosition() {
+    if (pendingRestorePosition <= 0) return true;
+    if (audio.readyState < 1 || !Number.isFinite(audio.duration) || audio.duration <= 0) return false;
+    audio.currentTime = Math.min(pendingRestorePosition, Math.max(0, audio.duration - 0.25));
+    pendingRestorePosition = 0;
+    pendingRestoreDuration = audio.duration;
+    range.value = String(Math.round(audio.currentTime / audio.duration * 1e3));
+    elapsed.textContent = formatTime(audio.currentTime);
+    duration.textContent = formatTime(audio.duration);
+    persistPlayerState(true);
+    return true;
+  }
   function ensureAudioSource() {
     const url = safeAudioUrl(pendingAudioUrl || current()?.audio_url);
     if (!url) return false;
@@ -926,6 +1013,10 @@ function createCapitalMusicPlayer(rootId, { showPlaylists = false, onPlay = null
     pauseRequested = false;
     if (!ensureAudioSource()) {
       status.textContent = "O \xE1udio desta faixa est\xE1 indispon\xEDvel.";
+      return;
+    }
+    if (!applyPendingRestorePosition()) {
+      status.textContent = "Preparando a retomada da m\xFAsica\u2026 aguarde carregar e toque em reproduzir novamente.";
       return;
     }
     if (nativeMediaSession) configureNativeMediaSession();
@@ -953,6 +1044,9 @@ function createCapitalMusicPlayer(rootId, { showPlaylists = false, onPlay = null
   }
   function setCurrent(song, { autoplay = false } = {}) {
     if (!song) {
+      if (!restoringPlayerState) clearSavedPlayerState();
+      pendingRestorePosition = 0;
+      pendingRestoreDuration = 0;
       cancelTransition();
       standby.removeAttribute("src");
       lastRecordedSongId = null;
@@ -988,10 +1082,18 @@ function createCapitalMusicPlayer(rootId, { showPlaylists = false, onPlay = null
       prepareStandby();
       return;
     }
+    if (!restoringPlayerState) restoredPlayerState = true;
+    pendingRestorePosition = 0;
+    pendingRestoreDuration = 0;
     lastRecordedSongId = null;
     audio.dataset.currentSongId = songId;
     audio.dataset.currentSongUrl = url;
+    audio.preload = "none";
     audio.pause();
+    try {
+      audio.currentTime = 0;
+    } catch {
+    }
     pendingAudioUrl = url;
     audio.removeAttribute("src");
     delete audio.dataset.loadedUrl;
@@ -1020,6 +1122,7 @@ function createCapitalMusicPlayer(rootId, { showPlaylists = false, onPlay = null
     }
     setNativeMetadata(song);
     nativeCall(configureNativeMediaSession());
+    if (!restoringPlayerState) persistPlayerState(true);
     if (autoplay) playCurrent().catch(() => {
       status.textContent = "Toque em reproduzir para ouvir esta faixa.";
     });
@@ -1057,8 +1160,8 @@ function createCapitalMusicPlayer(rootId, { showPlaylists = false, onPlay = null
       playCurrent().then(() => {
         if (transition && standby.paused) standby.play().catch(() => {
         });
-      }).catch(() => {
-        status.textContent = "N\xE3o foi poss\xEDvel iniciar a reprodu\xE7\xE3o. Tente novamente.";
+      }).catch((error) => {
+        status.textContent = error?.message || "N\xE3o foi poss\xEDvel iniciar a reprodu\xE7\xE3o. Tente novamente.";
       });
     } else {
       pauseCurrent();
@@ -1124,6 +1227,7 @@ function createCapitalMusicPlayer(rootId, { showPlaylists = false, onPlay = null
     setNativeMetadata(current());
     nativeCall(configureNativeMediaSession());
     setNativeState("playing");
+    persistPlayerState(true);
     shell.classList.add("is-playing");
     play.textContent = "\u2161";
     play.setAttribute("aria-label", "Pausar");
@@ -1152,6 +1256,7 @@ function createCapitalMusicPlayer(rootId, { showPlaylists = false, onPlay = null
         } catch {
         }
       }
+      persistPlayerState(true);
       return;
     }
     if (transition) {
@@ -1173,6 +1278,7 @@ function createCapitalMusicPlayer(rootId, { showPlaylists = false, onPlay = null
       } catch {
       }
     }
+    persistPlayerState(true);
   });
   for (const deck of [audio, standby]) deck.addEventListener("ended", (event) => {
     if (event.currentTarget !== audio) return;
@@ -1265,12 +1371,14 @@ function createCapitalMusicPlayer(rootId, { showPlaylists = false, onPlay = null
       range.value = String(Math.round(audio.currentTime / audio.duration * 1e3));
       elapsed.textContent = formatTime(audio.currentTime);
       duration.textContent = formatTime(audio.duration);
+      persistPlayerState();
       updateMediaPosition();
     }
   });
   for (const deck of [audio, standby]) deck.addEventListener("loadedmetadata", (event) => {
     if (event.currentTarget === audio) {
       duration.textContent = formatTime(audio.duration);
+      if (pendingRestorePosition > 0 && applyPendingRestorePosition()) status.textContent = "Faixa pronta \u2022 toque em reproduzir para continuar.";
       prepareStandby();
     }
   });
@@ -1279,6 +1387,9 @@ function createCapitalMusicPlayer(rootId, { showPlaylists = false, onPlay = null
       cancelTransition();
       audio.volume = 1;
       audio.currentTime = Number(range.value) / 1e3 * audio.duration;
+      pendingRestorePosition = 0;
+      pendingRestoreDuration = audio.duration;
+      persistPlayerState(true);
       prepareStandby();
     }
   });
@@ -1328,7 +1439,12 @@ function createCapitalMusicPlayer(rootId, { showPlaylists = false, onPlay = null
         prepareStandby();
       }
     } else if (!queue.length && catalog.length) setQueue(catalog, 0, { source: "catalog" });
+    restoreSavedPlayerState();
   }
+  window.addEventListener("pagehide", () => persistPlayerState(true));
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") persistPlayerState(true);
+  });
   function setPlaylists(items) {
     playlists = items || [];
     if (!playlistSelect) return;
