@@ -734,7 +734,7 @@ function createCapitalMusicPlayer(rootId, { showPlaylists = false, onPlay = null
   standby.volume = 0;
   shell.append(progressWrap, controls, status, audio, standby);
   root.append(shell);
-  let catalog = [], queue = [], index = 0, playlists = [], lastRecordedSongId = null, pendingAudioUrl = "", transition = null, isMuted = false, transitionFailed = false, queueIsCatalog = true, pauseRequested = false, pendingRestorePosition = 0, pendingRestoreDuration = 0, restoredPlayerState = false, restoringPlayerState = false, lastPlayerStateWriteAt = 0;
+  let catalog = [], queue = [], index = 0, playlists = [], lastRecordedSongId = null, pendingAudioUrl = "", transition = null, isMuted = false, transitionFailed = false, queueIsCatalog = true, pauseRequested = false, programmaticPausePending = false, programmaticPauseTimer = 0, pendingRestorePosition = 0, pendingRestoreDuration = 0, restoredPlayerState = false, restoringPlayerState = false, lastPlayerStateWriteAt = 0;
   const CROSSFADE_SECONDS = 9;
   const MIN_INCOMING_PLAYHEAD_SECONDS = 0.15;
   function cancelTransition() {
@@ -1027,6 +1027,17 @@ function createCapitalMusicPlayer(rootId, { showPlaylists = false, onPlay = null
       transitionFailed = true;
     });
   }
+  function pauseForTrackChange() {
+    if (!audio.paused) {
+      programmaticPausePending = true;
+      clearTimeout(programmaticPauseTimer);
+      programmaticPauseTimer = window.setTimeout(() => {
+        programmaticPausePending = false;
+        programmaticPauseTimer = 0;
+      }, 1e3);
+    }
+    audio.pause();
+  }
   function pauseCurrent() {
     pauseRequested = true;
     audio.pause();
@@ -1052,7 +1063,7 @@ function createCapitalMusicPlayer(rootId, { showPlaylists = false, onPlay = null
       lastRecordedSongId = null;
       delete audio.dataset.currentSongId;
       delete audio.dataset.currentSongUrl;
-      audio.pause();
+      pauseForTrackChange();
       pendingAudioUrl = "";
       audio.removeAttribute("src");
       delete audio.dataset.loadedUrl;
@@ -1089,7 +1100,7 @@ function createCapitalMusicPlayer(rootId, { showPlaylists = false, onPlay = null
     audio.dataset.currentSongId = songId;
     audio.dataset.currentSongUrl = url;
     audio.preload = "none";
-    audio.pause();
+    pauseForTrackChange();
     try {
       audio.currentTime = 0;
     } catch {
@@ -1243,6 +1254,12 @@ function createCapitalMusicPlayer(rootId, { showPlaylists = false, onPlay = null
   });
   for (const deck of [audio, standby]) deck.addEventListener("pause", (event) => {
     if (event.currentTarget !== audio) return;
+    if (programmaticPausePending) {
+      programmaticPausePending = false;
+      clearTimeout(programmaticPauseTimer);
+      programmaticPauseTimer = 0;
+      return;
+    }
     if (pauseRequested) {
       pauseRequested = false;
       if (transition) standby.pause();
