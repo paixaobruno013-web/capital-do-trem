@@ -220,5 +220,15 @@ if(root&&form){
   }
   form.addEventListener('submit',event=>{event.preventDefault();publishPost(false);});
   storyPublishButton?.addEventListener('click',()=>publishPost(true));
-  (async()=>{\n  // O Feed público não depende da sessão: pinta as publicações imediatamente.\n  // A sessão é consultada em paralelo e, se chegar, atualiza os controles privados.\n  await load();\n  try{\n   const session=await Promise.race([getCurrentSession(),new Promise(resolve=>window.setTimeout(()=>resolve(null),1800))]);\n   currentUser=session?.user||null;\n   if(!currentUser){status.textContent='Entre ou crie sua conta para publicar, curtir e comentar.';form.querySelector('button[type=submit]').disabled=true;if(storyPublishButton)storyPublishButton.disabled=true;}\n   else await load();\n  }catch(error){console.info('Sessão indisponível; Feed público mantido.',error?.message||error);}\n })();
+  (async()=>{
+  // O Feed público não depende da sessão: pinta as publicações imediatamente.
+  // A sessão é consultada em paralelo e, se chegar, atualiza os controles privados.
+  await load();
+  try{
+   const session=await Promise.race([getCurrentSession(),new Promise(resolve=>window.setTimeout(()=>resolve(null),1800))]);
+   currentUser=session?.user||null;
+   if(!currentUser){status.textContent='Entre ou crie sua conta para publicar, curtir e comentar.';form.querySelector('button[type=submit]').disabled=true;if(storyPublishButton)storyPublishButton.disabled=true;}
+   else await load();
+  }catch(error){console.info('Sessão indisponível; Feed público mantido.',error?.message||error);}
+ })();
 }
