@@ -1847,7 +1847,7 @@ function readOfflineJson(key,fallback=[]){
  const container=document.getElementById('published-song-catalog');
  try{
   const api=await import('./supabase/auth.js');api.initSupabase();
-  const session=await api.getCurrentSession().catch(()=>null);
+  const session=await Promise.race([api.getCurrentSession(),new Promise(resolve=>window.setTimeout(()=>resolve(null),1800))]).catch(()=>null);
   // Consultas privadas nunca podem segurar a vitrine pública. Se uma conta
   // comum tiver uma resposta lenta em playlists/biblioteca, a lista de faixas
   // continua sendo montada e exibida normalmente.
@@ -2642,7 +2642,7 @@ document.querySelectorAll('.home-youtube-load[data-youtube-id]').forEach(button=
   loading=true;status.textContent='Carregando músicas e perfis públicos…';
   try{
    const auth=await import('./supabase/auth.js');
-   const session=await auth.getCurrentSession();me=session?.user||null;
+   const session=await Promise.race([auth.getCurrentSession(),new Promise(resolve=>window.setTimeout(()=>resolve(null),1800))]);me=session?.user||null;
    const profileResult=await auth.getPublicProfiles();
    profiles=Array.isArray(profileResult)?profileResult:[];
    try{songs=await auth.getPublishedSongs();}catch(error){songs=[];console.info('Busca de músicas indisponível:',error?.message||error);}
