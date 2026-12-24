@@ -220,5 +220,15 @@ if(root&&form){
   }
   form.addEventListener('submit',event=>{event.preventDefault();publishPost(false);});
   storyPublishButton?.addEventListener('click',()=>publishPost(true));
-  (async()=>{try{const session=await getCurrentSession();currentUser=session?.user||null;if(!currentUser){status.textContent='Entre ou crie sua conta para publicar, curtir e comentar.';form.querySelector('button[type=submit]').disabled=true;if(storyPublishButton)storyPublishButton.disabled=true}}catch{}await load()})();
+  (async()=>{
+  // O Feed público não depende da sessão: pinta as publicações imediatamente.
+  // A sessão é consultada em paralelo e, se chegar, atualiza os controles privados.
+  await load();
+  try{
+   const session=await Promise.race([getCurrentSession(),new Promise(resolve=>window.setTimeout(()=>resolve(null),1800))]);
+   currentUser=session?.user||null;
+   if(!currentUser){status.textContent='Entre ou crie sua conta para publicar, curtir e comentar.';form.querySelector('button[type=submit]').disabled=true;if(storyPublishButton)storyPublishButton.disabled=true;}
+   else await load();
+  }catch(error){console.info('Sessão indisponível; Feed público mantido.',error?.message||error);}
+ })();
 }
