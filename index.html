@@ -1274,11 +1274,11 @@ body.light #musicas,body.light #pesquisa,body.light #musicas::before,body.light 
    #pesquisa .research-person-actions .btn{padding:8px 10px;font-size:12px}
    @media(max-width:520px){#pesquisa .research-person{grid-template-columns:42px minmax(0,1fr)}#pesquisa .research-person-avatar{width:42px;height:42px}#pesquisa .research-person-actions{grid-column:1/-1;justify-content:stretch}#pesquisa .research-person-actions .btn{flex:1;text-align:center}}
   </style>
-  <span class="eyebrow">ENCONTRE MÚSICAS E PESSOAS</span>
+  <span class="eyebrow">ENCONTRE PERFIS</span>
   <h2 id="research-title">Pesquisar</h2>
-  <p class="muted">Uma busca só para encontrar músicas, artistas e usuários do Capital do Trem.</p>
-  <label class="research-search-label" for="research-people-query">O que você procura?</label>
-  <div class="research-search-field"><span class="research-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="10.5" cy="10.5" r="7.1"></circle><path d="m15.8 15.8 5 5"></path></svg></span><input id="research-people-query" type="search" inputmode="search" autocomplete="off" placeholder="Buscar música, artista ou @usuário..." aria-label="Buscar músicas, artistas e usuários" aria-controls="research-people-results"></div>
+  <p class="muted">Encontre perfis de usuários, MCs e DJs do Capital do Trem. Para procurar faixas, use a área Música.</p>
+  <label class="research-search-label" for="research-people-query">Qual perfil você procura?</label>
+  <div class="research-search-field"><span class="research-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="10.5" cy="10.5" r="7.1"></circle><path d="m15.8 15.8 5 5"></path></svg></span><input id="research-people-query" type="search" inputmode="search" autocomplete="off" placeholder="Buscar nome ou @usuário..." aria-label="Buscar perfis de usuários, MCs e DJs" aria-controls="research-people-results"></div>
   <p id="research-people-status" class="muted" role="status" aria-live="polite">Abra Pesquisa para carregar perfis públicos e economizar dados.</p>
   <div id="research-people-results" class="research-people-results" aria-live="polite"></div>
  </section>
@@ -2635,17 +2635,16 @@ document.querySelectorAll('.home-youtube-load[data-youtube-id]').forEach(button=
  const status=document.getElementById('research-people-status');
  const navButton=document.querySelector('#nav button[data-page="pesquisa"]');
  if(!query||!results||!status||!navButton)return;
- let profiles=[],songs=[],me=null,following=new Set(),loaded=false,loading=false;
+ let profiles=[],me=null,following=new Set(),loaded=false,loading=false;
  const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  async function loadProfiles(){
   if(loaded||loading)return;
-  loading=true;status.textContent='Carregando músicas e perfis públicos…';
+  loading=true;status.textContent='Carregando perfis públicos…';
   try{
    const auth=await import('./supabase/auth.js');
    const session=await Promise.race([auth.getCurrentSession(),new Promise(resolve=>window.setTimeout(()=>resolve(null),1800))]);me=session?.user||null;
    const profileResult=await auth.getPublicProfiles();
    profiles=Array.isArray(profileResult)?profileResult:[];
-   try{songs=await auth.getPublishedSongs();}catch(error){songs=[];console.info('Busca de músicas indisponível:',error?.message||error);}
    if(me){
     const supabase=auth.initSupabase();
     const {data,error}=await supabase.from('profile_follows').select('followed_id').eq('follower_id',me.id).limit(500);
@@ -2661,22 +2660,7 @@ document.querySelectorAll('.home-youtube-load[data-youtube-id]').forEach(button=
  function render(){
   const raw=query.value.trim(),term=normalize(raw.replace(/^@/,''));
   const profileMatches=profiles.filter(p=>p.user_id!==me?.id&&(!term||normalize(p.display_name).includes(term)||normalize(p.username).includes(term))).slice(0,30);
-  const songMatches=songs.filter(song=>!term||normalize([song.title,song.artist_name,song.producer_name,song.description].filter(Boolean).join(' ')).includes(term)).slice(0,30);
   results.replaceChildren();
-  if(songMatches.length){
-   const heading=document.createElement('p');heading.className='eyebrow';heading.textContent='♫ MÚSICAS';results.append(heading);
-   for(const song of songMatches){
-    const row=document.createElement('article');row.className='research-person research-song-result';
-    const cover=document.createElement('div');cover.className='research-person-avatar';cover.textContent='♫';
-    const copy=document.createElement('div');copy.className='research-person-copy';
-    const name=document.createElement('strong');name.textContent=song.title||'Música do Capital';
-    const artist=document.createElement('small');artist.textContent=song.artist_name||'Artista do Capital do Trem';copy.append(name,artist);
-    const actions=document.createElement('div');actions.className='research-person-actions';
-    const open=document.createElement('button');open.type='button';open.className='btn alt';open.textContent='▶ Ouvir';
-    open.addEventListener('click',()=>{document.querySelector('#nav button[data-page="musicas"]')?.click();const field=document.getElementById('song-catalog-search');if(field){field.value=song.title||song.artist_name||'';field.dispatchEvent(new Event('input',{bubbles:true}));}document.getElementById('published-song-catalog')?.scrollIntoView({behavior:'smooth',block:'start'});});
-    actions.append(open);row.append(cover,copy,actions);results.append(row);
-   }
-  }
   if(profileMatches.length){
    const heading=document.createElement('p');heading.className='eyebrow';heading.textContent='👤 PESSOAS E ARTISTAS';results.append(heading);
    for(const profile of profileMatches){
@@ -2697,8 +2681,7 @@ document.querySelectorAll('.home-youtube-load[data-youtube-id]').forEach(button=
     actions.append(follow);row.append(avatar,copy,actions);results.append(row);
    }
   }
-  const total=songMatches.length+profileMatches.length;
-  status.textContent=total?songMatches.length+' música(s) e '+profileMatches.length+' perfil(is) encontrado(s).':(term?'Nenhuma música ou pessoa encontrada com essa busca.':'Digite o nome de uma música, artista ou usuário.');
+  status.textContent=profileMatches.length?profileMatches.length+' perfil(is) encontrado(s).':(term?'Nenhum perfil encontrado com essa busca.':'Digite o nome ou @usuário para encontrar um perfil.');
  }
  navButton.addEventListener('click',loadProfiles);
  query.addEventListener('input',()=>{if(loaded)render();});
