@@ -123,11 +123,12 @@ if(root&&form){
     supabase.from('artists').select('user_id').eq('status','published').in('user_id',authors)
    ]);
    if(mediaQ.error)throw mediaQ.error;if(profilesQ.error)throw profilesQ.error;
-   const urls=await signedMedia(mediaQ.data||[]);const postMusic=await loadPostMusic(supabase,ids);
+   const renderableMediaRows=(mediaQ.data||[]).filter(row=>row.media_type==='image'||row.media_type==='video');
+   const urls=await signedMedia(renderableMediaRows);const postMusic=await loadPostMusic(supabase,ids);
    const people=new Map((profilesQ.data||[]).map(p=>[p.user_id,p]));
    const verified=new Set((artistsQ.data||[]).map(a=>a.user_id));
    const media=new Map();
-   for(const row of mediaQ.data||[]){const key=row.post_id,list=media.get(key)||[];list.push({...row,url:urls.get((row.bucket_id||'capital-do-trem-social')+':'+row.storage_path)});media.set(key,list)}
+   for(const row of renderableMediaRows){const key=row.post_id,list=media.get(key)||[];list.push({...row,url:urls.get((row.bucket_id||'capital-do-trem-social')+':'+row.storage_path)});media.set(key,list)}
    root.replaceChildren();
    const visiblePosts=posts.filter(post=>(media.get(post.id)||[]).some(item=>item.url&&['image','video'].includes(item.media_type))||Boolean(extractYouTubePost(post.content).youtubeId));
    for(const post of visiblePosts){

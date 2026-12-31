@@ -18,6 +18,8 @@ assert.match(auth, /expiresAt: now \+ Math\.max\(30, expiresIn - 120\) \* 1000/,
 assert.match(auth, /getCachedPublishedMediaUrls\('capital-do-trem-audio'/, 'o catálogo público de músicas deve reutilizar links válidos');
 
 assert.match(feed, /getCachedPublishedMediaUrls/, 'o Feed deve reutilizar links assinados das mídias publicadas');
+assert.match(feed, /const renderableMediaRows=\(mediaQ\.data\|\|\[\]\)\.filter\(row=>row\.media_type==='image'\|\|row\.media_type==='video'\)/, 'o Feed deve solicitar URLs assinadas apenas para imagens e vídeos exibidos');
+assert.match(feed, /signedMedia\(renderableMediaRows\)/, 'o Feed não deve assinar URLs de tipos de mídia que não renderiza');
 assert.match(feed, /video\.preload='none'/, 'vídeos do Feed não devem ser baixados automaticamente');
 
 console.log('Trava de armazenamento, cache de mídias publicadas e proteção contra tráfego automático verificados.');
