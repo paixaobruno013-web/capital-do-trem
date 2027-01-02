@@ -4,6 +4,7 @@ const manifest = JSON.parse(await readFile('manifest.webmanifest', 'utf8'));
 const html = await readFile('index.html', 'utf8');
 const sw = await readFile('sw.js', 'utf8');
 const info = await readFile('scripts/prepare-ios-info.py', 'utf8');
+const auth = await readFile('supabase/auth.js', 'utf8');
 
 const assert = (condition, message) => {
   if (!condition) throw new Error(message);
@@ -21,5 +22,8 @@ assert(sw.includes("response.headers.has('Set-Cookie')"), 'Service worker precis
 assert(info.includes('NSCameraUsageDescription') && info.includes('NSMicrophoneUsageDescription'), 'Descrições de câmera/microfone ausentes.');
 assert(info.includes('background_modes.append("audio")') && info.includes('info["UIBackgroundModes"]'), 'Modo de áudio em segundo plano ausente na preparação nativa do iOS.');
 assert(info.includes('somente quando você toca'), 'Permissão de localização precisa explicar ação explícita do usuário.');
+assert(!/from\\s*['"]@capacitor\\//.test(auth), 'Safari/PWA não pode resolver imports npm estáticos do Capacitor.');
+assert(auth.includes("import('@capacitor/app')") && auth.includes("import('@capacitor/browser')"), 'Plugins nativos devem ser carregados dinamicamente somente nos fluxos Android.');
+assert(auth.includes("const isAndroidNative = () => getCapacitorPlatform() === 'android'"), 'A detecção nativa precisa ter fallback web para Safari/PWA.');
 
 console.log('iOS/PWA: manifesto, metadados Apple, consentimento e proteções básicas de cache verificados.');
