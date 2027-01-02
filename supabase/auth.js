@@ -3,9 +3,13 @@
 // Nunca inserir a chave service_role neste arquivo.
 
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { Capacitor } from '@capacitor/core';
-import { App } from '@capacitor/app';
-import { Browser } from '@capacitor/browser';
+// O site público (Safari/PWA) não tem resolução de pacotes npm no navegador.
+// Os plugins Capacitor só são importados dinamicamente dentro do app Android nativo.
+const getCapacitorPlatform = () => {
+  try { return globalThis.Capacitor?.getPlatform?.() || window.Capacitor?.getPlatform?.() || 'web'; }
+  catch { return 'web'; }
+};
+const isAndroidNative = () => getCapacitorPlatform() === 'android';
 
 const SUPABASE_URL = 'https://zmjxkfjzrbbxyvgkwirv.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_FLbDg6UCePQHb7s0wkywng_J9pNKlsP';
@@ -107,23 +111,27 @@ async function completeNativeAuthUrl(rawUrl) {
   const { data: { session }, error: sessionError } = await initSupabase().auth.getSession();
   if (sessionError) throw sessionError;
   if (!session?.user) throw new Error('O e-mail foi confirmado, mas a sessão não foi iniciada. Entre com seu e-mail e senha.');
-  try { await Browser.close(); } catch {}
+  try { const { Browser } = await import('@capacitor/browser'); await Browser.close(); } catch {}
   window.location.replace('./');
   return true;
 }
 
-function startNativeOAuthListener() {
-  if (nativeOAuthListenerStarted || Capacitor.getPlatform() !== 'android') return;
+async function startNativeOAuthListener() {
+  if (nativeOAuthListenerStarted || !isAndroidNative()) return;
   nativeOAuthListenerStarted = true;
-  App.addListener('appUrlOpen', ({ url }) => {
-    completeNativeAuthUrl(url).catch(error => {
-      console.error('[Capital do Trem] Falha ao concluir retorno Google:', error);
-      window.dispatchEvent(new CustomEvent('capital:auth-error', { detail: { message: error.message || 'Não foi possível concluir o acesso pelo Google.' } }));
+  try {
+    const { App } = await import('@capacitor/app');
+    App.addListener('appUrlOpen', ({ url }) => {
+      completeNativeAuthUrl(url).catch(error => {
+        console.error('[Capital do Trem] Falha ao concluir retorno Google:', error);
+        window.dispatchEvent(new CustomEvent('capital:auth-error', { detail: { message: error.message || 'Não foi possível concluir o acesso pelo Google.' } }));
+      });
     });
-  });
-  App.getLaunchUrl().then(launch => {
-    if (launch?.url) return completeNativeAuthUrl(launch.url);
-  }).catch(error => console.error('[Capital do Trem] Não foi possível verificar o link inicial:', error));
+    const launch = await App.getLaunchUrl();
+    if (launch?.url) await completeNativeAuthUrl(launch.url);
+  } catch (error) {
+    console.error('[Capital do Trem] Não foi possível iniciar o retorno nativo do Google:', error);
+  }
 }
 
 export function initSupabase() {
@@ -230,7 +238,7 @@ export async function registerAccount({ email, password, displayName, username, 
     password,
     options: {
       data: { name: String(displayName || cleanEmail.split('@')[0]).trim().slice(0, 80), username: cleanUsername, account_type: accountType === 'artist' ? 'artist' : 'user' },
-      emailRedirectTo: Capacitor.getPlatform() === 'android' ? NATIVE_OAUTH_REDIRECT : window.location.href
+      emailRedirectTo: isAndroidNative() ? NATIVE_OAUTH_REDIRECT : window.location.href
     }
   });
   if (error) throw error;
@@ -262,6 +270,7 @@ export async function signInWithGoogleAccount({ redirectTo = 'https://paixaobrun
   if (error) throw error;
   if (!data?.url) throw new Error('O Google não forneceu o endereço de autenticação.');
   if (native) {
+    const { Browser } = await import('@capacitor/browser');
     await Browser.open({ url: data.url });
   } else {
     window.location.assign(data.url);
@@ -290,6 +299,7 @@ export async function linkGoogleIdentityToCurrentAccount({ redirectTo = 'https:/
   if (error) throw error;
   if (native) {
     if (!data?.url) throw new Error('O Google não forneceu o endereço de autenticação.');
+    const { Browser } = await import('@capacitor/browser');
     await Browser.open({ url: data.url });
   }
   return data;
